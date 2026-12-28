@@ -11,7 +11,7 @@ from gi.repository import Gdk, GLib, Gtk
 from focus import duration
 from schedule import WARNING
 from settings import DEFAULT_MINUTES, MAX_MINUTES, valid_interval
-from surprise import CATS, REGULAR, SECRET
+from surprise import ALBUM, PAGE_SIZE, PAGE_TITLES, SECRETS
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
@@ -53,6 +53,16 @@ def portrait(kitten, height):
     art.set_size_request(round(800 * unit), height)
     eyes = None
     if kitten:
+        from costumes import OUTFITS, render_kitten
+        if kitten.key in OUTFITS:
+            frame = Gtk.Overlay(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+            pix = render_kitten(kitten.key, round(800 * unit), height)
+            frame.add(Gtk.Image.new_from_pixbuf(pix))
+            eyes = style(Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.START,
+                                 margin_top=round(216 * unit)), "eyes")
+            eyes.set_size_request(round(210 * unit), round(64 * unit))
+            frame.add_overlay(eyes)
+            return frame, eyes
         style(art, kitten.key)
         eyes = style(Gtk.Box(halign=Gtk.Align.CENTER, margin_top=round(216 * unit)), "eyes")
         eyes.set_size_request(round(210 * unit), round(64 * unit))
@@ -64,14 +74,14 @@ def portrait(kitten, height):
 
 class Card(Gtk.Window):
     def __init__(self, mode, title, command, focus=None, minutes=DEFAULT_MINUTES,
-                 kitten=None, seen=()):
+                 kitten=None, collection=None):
         super().__init__(title="望远喵", name="miaobreak", decorated=False, resizable=False)
         self.mode = mode
         self.command = command
         self.focus_log = focus
         self.minutes = minutes
         self.blink_timer = self.reveal_timer = 0
-        self.kitten = kitten or REGULAR[0]
+        self.kitten = kitten or ALBUM[0]
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_keep_above(True)
         self.set_focus_on_map(mode != "warning")
@@ -107,7 +117,7 @@ class Card(Gtk.Window):
             style(self.card, "large")
             self.large_layout(w, h)
         elif mode == "album":
-            self.album(seen)
+            self.album(collection)
         else:
             self.small_layout(title)
         if composed:
@@ -245,11 +255,11 @@ class Card(Gtk.Window):
     def reveal(self):
         self.reveal_timer = 0
         self.stage.set_visible_child_name("cat")
-        if self.kitten == SECRET:
+        if self.kitten in SECRETS:
             style(self.tag, "secret")
             prefix = "✦ 隐藏款"
         else:
-            prefix = f"No. {REGULAR.index(self.kitten) + 1:02}"
+            prefix = f"No. {ALBUM.index(self.kitten) + 1:02}"
         self.tag.set_text(f"{prefix}   ·   {self.kitten.name}")
         self.headline.set_text(self.kitten.greeting)
         return False
@@ -280,31 +290,67 @@ class Card(Gtk.Window):
                 self.focus_badge.set_text("本次专注  " + duration(self.focus_log.elapsed))
         self.progress.set_fraction(max(0, min(1, remaining / WARNING)))
 
-    def album(self, seen):
+    def album(self, collection):
+        self.collection = collection
         self.card.add(self.header())
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24, margin_end=24)
         self.card.add(body)
         body.add(style(Gtk.Label(label="小猫图鉴"), "title"))
-        body.add(style(Gtk.Label(label=f"已遇见 {len(seen)} / {len(CATS)} 只  ·  正式休息时解锁",
-                                 margin_top=3), "info"))
-        grid = Gtk.Grid(column_spacing=12, row_spacing=13, margin_top=18)
-        body.add(grid)
-        for i, cat in enumerate(CATS.values()):
-            known = cat.key in seen
-            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+        total = f"已遇见 {len(collection.seen)} / {len(ALBUM)} 只  ·  卡片下方记录初遇时间"
+        body.add(style(Gtk.Label(label=total, margin_top=3), "info"))
+        row = Gtk.Box(halign=Gtk.Align.CENTER, spacing=18, margin_top=14)
+        self.previous = style(Gtk.Button(label="上一页"), "pager")
+        self.next_page = style(Gtk.Button(label="下一页"), "pager")
+        self.previous.connect("clicked", lambda *_: self.turn_page(self.page - 1))
+        self.next_page.connect("clicked", lambda *_: self.turn_page(self.page + 1))
+        self.page_label = style(Gtk.Label(width_chars=20), "page-title")
+        for widget in (self.previous, self.page_label, self.next_page):
+            row.add(widget)
+        body.add(row)
+        self.grid = Gtk.Grid(column_spacing=12, row_spacing=15, margin_top=17,
+                             column_homogeneous=True, row_homogeneous=True)
+        body.add(self.grid)
+        display = self.get_display()
+        _, x, y = display.get_default_seat().get_pointer().get_position()
+        area = display.get_monitor_at_point(x, y).get_workarea()
+        self.thumb_h = max(60, min(92, int((area.width-160)/5*460/800), (area.height-465)//2))
+        self.turn_page(next(i for i,c in enumerate(ALBUM) if c.key == collection.last) // PAGE_SIZE)
+        controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER)
+        controls.set_size_request(426, -1)
+        body.add(controls)
+        self.actions(controls, ("返回", "go-previous-symbolic", "show"),
+                     ("试抽一只", "view-refresh-symbolic", "preview"))
+
+    def turn_page(self, page):
+        if not 0 <= page < len(PAGE_TITLES):
+            return
+        self.page = page
+        self.page_label.set_text(f"{PAGE_TITLES[page]}   ·   {page+1} / {len(PAGE_TITLES)}")
+        self.previous.set_sensitive(page > 0)
+        self.next_page.set_sensitive(page+1 < len(PAGE_TITLES))
+        for tile in self.grid.get_children():
+            tile.destroy()
+        start = page * PAGE_SIZE
+        for i, cat in enumerate(ALBUM[start:start+PAGE_SIZE]):
+            known = cat.key in self.collection.seen
+            special = cat in SECRETS
+            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
             scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
             style(scene, cat.scene if known else "unseen")
-            if cat == SECRET:
+            if special:
                 style(scene, "secret")
-            scene.add(portrait(cat if known else None, 92)[0])
+            scene.add(portrait(cat if known else None, self.thumb_h)[0])
             tile.add(scene)
-            name = cat.name if known else "未遇见"
-            if cat == SECRET:
-                name = "✦ 隐藏款" + (f" · {cat.name}" if known else "")
-            tile.add(style(Gtk.Label(label=name), "collected" if known else "info"))
-            grid.attach(tile, i % 3, i // 3, 3 if cat == SECRET else 1, 1)
-        self.actions(body, ("返回", "go-previous-symbolic", "show"),
-                     ("试抽一只", "view-refresh-symbolic", "preview"))
+            prefix = "★" if special else f"{start+i+1:02}"
+            name = cat.name if known else "隐藏款" if special else "未遇见"
+            tile.add(style(Gtk.Label(label=f"{prefix}  {name}"), "collected" if known else "info"))
+            stamp = self.collection.obtained.get(cat.key)
+            date = "旧版已收集" if known else ""
+            if stamp:
+                date = datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M:%S")
+            tile.add(style(Gtk.Label(label=date), "first-met"))
+            self.grid.attach(tile, i % 5, i // 5, 1, 1)
+        self.grid.show_all()
 
     def small_layout(self, title):
         hero = style(self.header(), "hero")
@@ -451,6 +497,13 @@ class Card(Gtk.Window):
         return True
 
     def key_press(self, widget, event):
+        if self.mode == "album":
+            if event.keyval in (Gdk.KEY_Left, Gdk.KEY_Page_Up):
+                self.turn_page(self.page - 1)
+                return True
+            if event.keyval in (Gdk.KEY_Right, Gdk.KEY_Page_Down):
+                self.turn_page(self.page + 1)
+                return True
         if event.keyval == Gdk.KEY_Escape:
             return self.close_card()
         return False

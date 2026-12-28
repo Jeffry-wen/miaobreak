@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffd89b"/><stop offset="1" stop-color="#ffefce"/></linearGradient>
+ <pattern id="wall" width="78" height="80" patternUnits="userSpaceOnUse"><path d="M0 0V80" stroke="#f7b785" stroke-width="9" opacity=".38"/></pattern>
+ <pattern id="checks" width="65" height="65" patternUnits="userSpaceOnUse"><rect width="65" height="65" fill="#fff8da"/><path stroke="#ed8370" opacity=".51" stroke-width="32" d="M16 0V65M0 16H65"/></pattern>
+ <g id="window">
+  <rect width="357" height="297" rx="25" fill="#ba7851"/><rect x="16" y="16" width="325" height="263" rx="16" fill="#94dce0"/>
+  <circle cx="234" cy="96" r="52" fill="#fff1a5"/>
+  <path d="M16 142Q22 100 65 109Q86 48 150 87Q192 84 216 142ZM187 197Q189 138 262 151Q273 93 341 130V197Z" fill="#fff9e7"/>
+  <path d="M16 190Q78 150 184 213Q263 149 341 187V279H16Z" fill="#92c977"/>
+  <path stroke="#e8a96b" stroke-width="15" d="M178 12V285M8 134H350"/>
+  <path d="M-12 12H369V72Q335 133 305 73Q274 128 209 72Q167 130 122 72Q79 122 49 70Q10 119-12 77Z" fill="#ed8069"/>
+  <path d="M49 12H122V72Q79 122 49 70ZM209 12H305V73Q274 128 209 72Z" fill="#ffefcd"/>
+ </g>
+ <g id="cup"><ellipse cx="0" cy="42" rx="79" ry="10" fill="#c55e51"/><circle cx="51" r="25" stroke-width="13" stroke="#449d92" fill="none"/><path d="M-58-17H57Q57 48 0 45Q-58 48-58-17Z" fill="#68bca8"/><ellipse cy="-16" rx="57" ry="13" fill="#d8fff1"/><ellipse cy="-16" rx="46" ry="8" fill="#a26a4e"/><path d="M-19-43Q-9-52-20-70M11-46Q-5-66 13-78" stroke="#fffcdf" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/><rect width="1600" height="460" fill="url(#wall)"/>
+<use xlink:href="#window" x="34" y="37"/><use xlink:href="#window" x="1209" y="37"/>
+<path d="M0 305H1600V460H0Z" fill="#e5a16d"/><path d="M0 327H1600V460H0Z" fill="url(#checks)"/>
+<use xlink:href="#cup" x="247" y="333"/><use xlink:href="#cup" x="1427" y="342"/>
+<g fill="#ffce70" stroke="#c37b42" stroke-width="6"><circle cx="83" cy="371" r="40"/><circle cx="1269" cy="379" r="36"/></g>
+<path d="M67 357H68M93 368H94M76 391H77M1262 360H1263M1253 383H1254M1281 388H1282" stroke="#874b38" stroke-width="11" stroke-linecap="round"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

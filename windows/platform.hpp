@@ -49,10 +49,7 @@ struct Store {
         if (dir.empty()) return;
         if (auto f = _wfopen(file(L"cats.txt").c_str(), L"rb")) {
             KittenBox saved;
-            char extra;
-            if (std::fscanf(f, "v1 %u %u %u %u %c", &saved.seen, &saved.remaining,
-                            &saved.last, &saved.untilSecret, &extra) == 4 && saved.validSave())
-                box = saved;
+            if (saved.restore(f)) box = saved;
             std::fclose(f);
         }
     }
@@ -93,7 +90,7 @@ struct Store {
     }
     bool saveAlbum(const KittenBox& box) const {
         return replace(L"cats.txt", [&](FILE* f) {
-            std::fprintf(f, "v1 %u %u %u %u\n", box.seen, box.remaining, box.last, box.untilSecret);
+            box.write(f);
         });
     }
     bool save(const Focus& focus, Tick time) const {

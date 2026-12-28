@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ed929c"/><stop offset="1" stop-color="#ffd792"/></linearGradient>
+ <path id="cloud" d="M0 0Q42-39 90-27Q115-98 194-56Q257-71 304 0Z" fill="#ffdcad"/>
+ <path id="cactus" d="M0 0V-181M0-60Q-58-61-54-118M0-95Q45-95 44-149" stroke="#664a65" stroke-width="25" fill="none" stroke-linecap="round"/>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<circle cx="1291" cy="142" r="115" fill="#ffdd99"/><circle cx="1291" cy="142" r="93" fill="#fff0bc"/>
+<use xlink:href="#cloud" x="14" y="147"/><use xlink:href="#cloud" transform="translate(327 91) scale(.53)"/>
+<use xlink:href="#cloud" transform="translate(1316 132) scale(.91)"/>
+<path fill="#da7765" d="M0 219L121 153L188 149L223 264L294 193L410 162L502 241H1037L1260 183L1329 203L1455 142L1570 160L1600 221V460H0"/>
+<path fill="#ab5862" d="M0 155L93 178L143 279L264 214L362 208L499 302H1186L1325 235L1411 239L1508 197L1600 163V460H0"/>
+<path fill="#f7ab64" d="M0 329Q236 264 462 320L1101 304Q1352 260 1600 345V460H0"/>
+<use xlink:href="#cactus" x="108" y="361"/><use xlink:href="#cactus" transform="translate(291 352) scale(-.61 .61)"/>
+<use xlink:href="#cactus" x="1496" y="383"/><use xlink:href="#cactus" transform="translate(1338 363) scale(.49)"/>
+<path fill="#77516a" d="M0 353Q200 303 443 410L1136 413Q1407 317 1600 352V460H0"/>
+<path fill="#493953" d="M0 390Q102 342 383 425L1154 428Q1357 364 1600 388V460H0"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

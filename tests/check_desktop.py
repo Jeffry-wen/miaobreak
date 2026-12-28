@@ -8,7 +8,8 @@ from unittest.mock import Mock, patch
 from focus import Focus
 from miaobreak import GLib, Gtk, MiaoBreak
 from settings import load_interval
-from surprise import KEYS, SECRET, Box, album_path
+from surprise import ALBUM, KEYS, SECRETS, Box, album_path
+from gi.repository import Gdk
 
 
 def find_button(widget, text):
@@ -97,11 +98,12 @@ class DesktopTests(unittest.TestCase):
         self.click("试抽一只")
         self.click("结束预览")
         app.box.until_secret = 1
+        app.box.rare_remaining = [SECRETS[0].key]
         app.command("break")
-        self.assertEqual(app.window.kitten, SECRET)
+        self.assertEqual(app.window.kitten, SECRETS[0])
         self.click("推迟 5 分钟")
         app.command("album")
-        self.assertEqual(Box(album_path()).seen, {SECRET.key})
+        self.assertEqual(Box(album_path()).seen, {SECRETS[0].key})
         self.click("返回")
         self.assertEqual(app.window.mode, "snoozed")
 
@@ -116,6 +118,35 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(card.stage.get_visible_child_name(), "cat")
         self.assertIn(card.kitten.name, card.tag.get_text())
         self.assertEqual(card.kitten.greeting, card.headline.get_text())
+
+    def test_all_five_pages_buttons_dates_and_keys(self):
+        app = self.app
+        app.box.obtained = {c.key: 1700000000 for c in ALBUM}
+        app.box.obtained["wizard"] = 0
+        app.box.last = ALBUM[-1].key
+        deadline = app.schedule.deadline
+        app.command("album")
+        win = app.window
+        self.assertEqual(win.page, 4)
+        self.assertFalse(win.next_page.get_sensitive())
+        for page in reversed(range(5)):
+            self.assertEqual(win.page, page)
+            tiles = win.grid.get_children()
+            self.assertEqual(len(tiles), 10)
+            for tile in tiles:
+                text = tile.get_children()[-1].get_text()
+                self.assertRegex(text, r"^(旧版已收集|\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)$")
+            if page:
+                self.click("上一页")
+        self.assertFalse(win.previous.get_sensitive())
+        self.click("下一页")
+        win.key_press(win, Mock(keyval=Gdk.KEY_Right))
+        self.assertEqual(win.page, 2)
+        win.key_press(win, Mock(keyval=Gdk.KEY_Page_Up))
+        self.assertEqual(win.page, 1)
+        self.assertFalse(album_path().exists())
+        self.assertEqual(app.schedule.deadline, deadline)
+        app.screen.lock.assert_not_called()
 
     def test_warning_locks_once_even_if_closed_before_reveal(self):
         app = self.app

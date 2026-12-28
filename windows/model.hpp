@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <ctime>
+#include <cstdio>
 #include <random>
 #include <vector>
 
@@ -14,39 +15,84 @@ inline bool valid(int minutes) { return minutes >= 1 && minutes <= 1440; }
 enum class Phase { Waiting, Snoozed, Warning, Paused, Locked };
 enum class Event { None, Remind, Lock };
 
-// Bit positions are the permanent album numbers in surprise.py, starting at zero.
-constexpr unsigned RegularCount = 6, Secret = RegularCount;
-constexpr unsigned RegularMask = (1u << RegularCount) - 1;
-constexpr unsigned AlbumMask = RegularMask | (1u << Secret);
+// Album IDs are permanent and match ALBUM in surprise.py. Every page ends in a rare cat.
+using Mask = unsigned long long;
+constexpr unsigned PageSize = 10, PageCount = 5, CatCount = PageSize * PageCount;
+static_assert(CatCount < 64);
+constexpr Mask bit(unsigned id) { return 1ULL << id; }
+constexpr bool special(unsigned id) { return id % PageSize == PageSize - 1; }
+constexpr Mask AlbumMask = bit(CatCount) - 1;
+constexpr Mask secretMask() {
+    Mask result = 0;
+    for (unsigned i = 0; i < CatCount; ++i)
+        if (special(i)) result |= bit(i);
+    return result;
+}
+constexpr Mask RareMask = secretMask(), RegularMask = AlbumMask & ~RareMask;
 
 struct KittenBox {
-    unsigned seen = 0, remaining = 0, last = 0, untilSecret = 0;
+    Mask seen = 0, remaining = 0, rareRemaining = 0;
+    unsigned last = 0, untilSecret = 0;
+    // Zero with a set 'seen' bit means the user collected the cat before dates existed.
+    long long obtained[CatCount]{};
 
-    bool collected(unsigned id) const { return seen & (1u << id); }
+    bool collected(unsigned id) const { return seen & bit(id); }
     bool validSave() const {
-        return last <= Secret && collected(last) && !(seen & ~AlbumMask)
-            && !(remaining & ~RegularMask) && !(remaining & (1u << last))
-            && untilSecret >= 1 && untilSecret <= 12;
+        if (last >= CatCount || !collected(last) || (seen & ~AlbumMask)
+                || (remaining & ~RegularMask) || (rareRemaining & ~RareMask)
+                || ((remaining | rareRemaining) & bit(last))
+                || untilSecret < 1 || untilSecret > 12) return false;
+        for (unsigned i=0; i<CatCount; ++i)
+            if (obtained[i] < 0 || obtained[i] >= 32503680000LL || (obtained[i] && !collected(i)))
+                return false;
+        return true;
+    }
+    bool restore(FILE* f) {
+        unsigned version;
+        char extra;
+        if (std::fscanf(f,"v%u",&version)!=1) return false;
+        if (version==1) {
+            // The seventh entry in v1.0 was the wizard, now at the end of page one.
+            if (std::fscanf(f,"%llu %llu %u %u",&seen,&remaining,&last,&untilSecret)!=4
+                    || seen>127 || remaining>63 || last>6) return false;
+            if (seen & bit(6)) seen=(seen & 63) | bit(PageSize-1);
+            if (last==6) last=PageSize-1;
+            remaining |= RegularMask & ~63ULL;
+            rareRemaining = RareMask & ~seen;
+        } else if (version==2) {
+            if (std::fscanf(f,"%llu %llu %llu %u %u",&seen,&remaining,&rareRemaining,
+                            &last,&untilSecret)!=5) return false;
+            for (auto& stamp : obtained)
+                if (std::fscanf(f,"%lld",&stamp)!=1) return false;
+        } else return false;
+        return std::fscanf(f," %c",&extra)==EOF && validSave();
+    }
+    void write(FILE* f) const {
+        std::fprintf(f,"v2 %llu %llu %llu %u %u\n",seen,remaining,rareRemaining,last,untilSecret);
+        for (auto stamp : obtained) std::fprintf(f,"%lld\n",stamp);
     }
 
-    template<class Generator> unsigned draw(Generator& rng, bool preview) {
+    template<class Generator> unsigned draw(Generator& rng, bool preview,
+                                            std::time_t wall=std::time(nullptr)) {
         auto choose = [&](unsigned low, unsigned high) {
             return std::uniform_int_distribution<unsigned>(low, high)(rng);
         };
         if (!preview && !untilSecret) untilSecret = choose(1, 12);
-        if (!preview && untilSecret == 1) {
-            last = Secret;
-            untilSecret = choose(7, 12);
-        } else {
-            if (!remaining) remaining = RegularMask;
-            unsigned options[RegularCount], count = 0;
-            for (unsigned i = 0; i < RegularCount; ++i)
-                if ((remaining & (1u << i)) && i != last) options[count++] = i;
-            last = options[choose(0, count - 1)];
-            remaining &= ~(1u << last);
-            if (!preview) --untilSecret;
+        bool rare = !preview && untilSecret==1;
+        Mask& bag = rare ? rareRemaining : remaining;
+        if (!bag) bag = rare ? RareMask : RegularMask;
+        Mask candidates=bag & ~bit(last);
+        if (candidates & ~seen) candidates &= ~seen;
+        unsigned options[CatCount], count = 0;
+        for (unsigned i=0; i<CatCount; ++i)
+            if (candidates & bit(i)) options[count++] = i;
+        last=options[choose(0,count-1)];
+        bag &= ~bit(last);
+        if (!preview) {
+            untilSecret=rare ? choose(7,12) : untilSecret-1;
+            if (!collected(last)) obtained[last]=wall;
+            seen |= bit(last);
         }
-        if (!preview) seen |= 1u << last;
         return last;
     }
 };

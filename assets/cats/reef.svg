@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#64dcdb"/><stop offset="1" stop-color="#3074bb"/></linearGradient>
+ <g id="coral" fill="none" stroke-width="24" stroke-linecap="round"><path d="M0 8V-152M0-54Q-61-66-57-116M0-85Q51-108 53-171M-36-68Q-96-69-92-153"/></g>
+ <g id="fish"><path fill="#ffb446" d="M29 0L68-28V29Z"/><ellipse rx="48" ry="28" fill="#ff9053"/><path d="M-12-27Q-24 7-13 27M11-25Q3 5 12 26" stroke="#fff8dd" stroke-width="9" fill="none"/><circle cx="-31" cy="-7" r="5" fill="#464055"/></g>
+ <g id="b" stroke="#e8fff8" stroke-width="4" fill="none" opacity=".68"><circle r="24"/><circle cy="-51" cx="23" r="8"/><circle cx="-60" cy="-44" r="14"/></g>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<path fill="#cbffef" opacity=".26" d="M120 0H239L0 390V185ZM324 0H381L82 380ZM650 0H862L330 389ZM1380 0H1436L1180 345ZM1541 0H1600V222L1320 406Z"/>
+<path d="M0 306Q153 238 417 324L1211 292Q1456 226 1600 297V460H0Z" fill="#479baf"/>
+<use xlink:href="#fish" transform="translate(226 191) rotate(-12)"/><use xlink:href="#fish" transform="translate(334 217) scale(.67)"/>
+<use xlink:href="#fish" transform="translate(1324 184) scale(-1.12 1.12)"/>
+<use xlink:href="#fish" transform="translate(1218 231) scale(-.55 .55)"/>
+<use xlink:href="#coral" transform="translate(87 415) rotate(18)" stroke="#ff8e87"/>
+<use xlink:href="#coral" transform="translate(296 435) scale(-.73 .83)" stroke="#bd92dc"/>
+<use xlink:href="#coral" transform="translate(1483 401) rotate(-15)" stroke="#ffc974"/>
+<use xlink:href="#coral" transform="translate(1309 426) scale(.64)" stroke="#f98395"/>
+<use xlink:href="#b" x="352" y="128"/><use xlink:href="#b" x="139" y="226"/><use xlink:href="#b" x="1470" y="140"/><use xlink:href="#b" x="1169" y="117"/>
+<path d="M0 382Q178 353 427 411H1180Q1410 355 1600 387V460H0Z" fill="#f2d397"/>
+<path d="M142 409L180 418L203 394L204 418L248 424L210 437L189 453L172 427Z" fill="#fb896d"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

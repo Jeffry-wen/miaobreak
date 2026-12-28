@@ -6,16 +6,17 @@
 using namespace miao;
 
 void testKittens() {
+    static_assert(CatCount==50 && PageCount==5 && PageSize==10);
     std::minstd_rand rng(75);
     KittenBox preview;
-    unsigned group=0;
-    for (unsigned i=1; i<=60; ++i) {
+    Mask group=0;
+    for (unsigned i=1; i<=135; ++i) {
         unsigned before=preview.last;
         auto cat=preview.draw(rng,true);
-        assert(cat<Secret && cat!=before && !preview.seen && !preview.untilSecret);
-        assert(!(group & (1u<<cat)));
-        group|=1u<<cat;
-        if (i%RegularCount==0) {
+        assert(!special(cat) && cat!=before && !preview.seen && !preview.untilSecret);
+        assert(!(group & bit(cat)));
+        group|=bit(cat);
+        if (i%45==0) {
             assert(group==RegularMask);
             group=0;
         }
@@ -23,35 +24,61 @@ void testKittens() {
     for (unsigned first : {0u,1u,12u}) {
         KittenBox box;
         box.untilSecret=first;
-        unsigned priorSecret=0, regular=0;
-        group=0;
+        unsigned priorSecret=0;
+        Mask normal=0, rare=0;
         for (unsigned i=1; i<=240; ++i) {
-            auto before=box.last, beforeRemaining=box.remaining;
-            unsigned id=box.draw(rng,false);
+            auto before=box.last;
+            auto old=box;
+            auto id=box.draw(rng,false,1700000000+i);
             assert(id!=before && box.validSave() && box.collected(id));
-            if (id==Secret) {
-                assert(box.remaining==beforeRemaining);
+            assert(box.obtained[id]==(old.collected(id) ? old.obtained[id] : 1700000000+i));
+            if (special(id)) {
+                assert(box.remaining==old.remaining);
                 if (!priorSecret && first) assert(i==first);
                 if (priorSecret) assert(i-priorSecret>=7);
                 assert(i-priorSecret<=12);
                 priorSecret=i;
+                assert(!(rare & bit(id)));
+                rare|=bit(id);
+                if (rare==RareMask) rare=0;
             } else {
-                assert(!(group & (1u<<id)));
-                group|=1u<<id;
-                if (++regular%RegularCount==0) {
-                    assert(group==RegularMask);
-                    group=0;
-                }
+                assert(!(normal & bit(id)));
+                normal|=bit(id);
+                if (normal==RegularMask) normal=0;
             }
+            if (i==60) assert(box.seen==AlbumMask);
         }
         assert(box.seen==AlbumMask && priorSecret>=228);
+        FILE* f=std::tmpfile();
+        assert(f);
+        box.write(f);
+        std::rewind(f);
+        KittenBox restored;
+        assert(restored.restore(f));
+        std::fclose(f);
+        assert(restored.last==box.last && restored.seen==box.seen);
+        assert(restored.remaining==box.remaining && restored.rareRemaining==box.rareRemaining);
+        for (unsigned i=0; i<CatCount; ++i) assert(restored.obtained[i]==box.obtained[i]);
     }
-    KittenBox corrupt;
-    assert(!corrupt.validSave());
-    corrupt.seen=1; corrupt.untilSecret=1; corrupt.remaining=1;
-    assert(!corrupt.validSave());
-    corrupt.remaining=0; corrupt.last=300;
-    assert(!corrupt.validSave());
+    auto read=[](const char* raw,KittenBox& box) {
+        FILE* f=std::tmpfile();
+        assert(f);
+        std::fputs(raw,f);
+        std::rewind(f);
+        bool ok=box.restore(f);
+        std::fclose(f);
+        return ok;
+    };
+    KittenBox migrated;
+    assert(read("v1 127 0 6 1\n",migrated));
+    assert(migrated.last==9 && migrated.seen==(63|bit(9)) && !migrated.collected(6));
+    assert(migrated.draw(rng,false)!=9);
+    for (int i=0;i<120;i++) migrated.draw(rng,false);
+    assert(migrated.seen==AlbumMask && !migrated.obtained[9] && !migrated.obtained[0]);
+    for (auto invalid : {"v1 1 1 0 5","v1 127 0 7 1","v2 7 8 1 0 3","v1 1 0 0 12 junk"}) {
+        KittenBox corrupt;
+        assert(!read(invalid,corrupt));
+    }
 }
 
 int main() {

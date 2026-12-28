@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8dd9ed"/><stop offset="1" stop-color="#edfff3"/></linearGradient>
+ <pattern id="fans" width="51" height="42" patternUnits="userSpaceOnUse">
+ <circle cx="9" cy="8" r="7" fill="#ffdb93"/><circle cx="30" cy="8" r="8" fill="#ff836c"/><circle cx="22" cy="30" r="8" fill="#fff8de"/><circle cx="45" cy="30" r="7" fill="#6c99c3"/></pattern>
+ <g id="lights"><path d="M0 0V161" stroke="#4c7795" stroke-width="23"/><rect x="-83" y="-26" width="166" height="64" rx="9" fill="#456b8c"/><path d="M-59-8H65M-59 19H65" stroke="#fffbc0" stroke-dasharray="3 23" stroke-width="16" stroke-linecap="round"/></g>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<path fill="#fffced" d="M0 91Q171 3 218 113Q295 90 392 146H0ZM1205 153Q1300 65 1379 85Q1443 18 1492 95Q1577 61 1600 112V153Z"/>
+<use xlink:href="#lights" transform="translate(297 102) rotate(-11)"/><use xlink:href="#lights" transform="translate(1352 89) rotate(11)"/>
+<path fill="#9abbcc" d="M0 126Q770 280 1600 126V305H0"/>
+<path fill="url(#fans)" d="M0 126Q770 280 1600 126V305H0"/>
+<path fill="#4f91bc" d="M0 258Q800 301 1600 258V315H0"/>
+<path fill="#8bcd71" d="M0 300H1600V460H0"/>
+<path fill="#e07364" d="M0 346Q817 403 1600 346V460H0"/>
+<path fill="none" stroke="#fff7dc" stroke-width="6" d="M0 347Q817 403 1600 347M0 382Q817 438 1600 382M0 419Q817 475 1600 419"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

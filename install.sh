@@ -9,7 +9,7 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py)
+files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py costumes.py)
 cats=(assets/cats/*.svg)
 assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
@@ -35,7 +35,7 @@ if [[ ${1:-} == --uninstall ]]; then
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
     for file in "${files[@]}" "${assets[@]}" "${cats[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise}.cpython-*.pyc
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise,costumes}.cpython-*.pyc
     rmdir -- "$app/__pycache__" "$app/assets/cats" "$app/assets" "$app" 2>/dev/null || true
     echo "已移除望远喵及登录自启动项，保留提醒设置、小猫图鉴和本地专注记录。"
     exit 0
@@ -54,10 +54,20 @@ if ! /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0")' 2>/dev/nu
     exit 1
 fi
 /usr/bin/python3 miaobreak.py --check
-# Continue a running focus session only during an in-place upgrade.
+# Carry over the current focus and the displayed reminder minute during an upgrade.
 export MIAOBREAK_CONTINUE_FOCUS=0
-if [[ -x "$app/miaobreak.py" ]] && [[ $("$app/miaobreak.py" --status || true) == *专注中* ]]; then
-    MIAOBREAK_CONTINUE_FOCUS=1
+export MIAOBREAK_NEXT=""
+if [[ -x "$app/miaobreak.py" ]]; then
+    status=$("$app/miaobreak.py" --status || true)
+    if [[ $status == *专注中* ]]; then MIAOBREAK_CONTINUE_FOCUS=1; fi
+    if [[ $status =~ 下次提醒[[:space:]]+([0-9]{2}:[0-9]{2}) ]]; then
+        # Older versions report no seconds. Use the end of that minute, never earlier.
+        when=${BASH_REMATCH[1]}:59
+        MIAOBREAK_NEXT=$(date -d "$when" +%s || true)
+        if [[ -n "$MIAOBREAK_NEXT" && "$MIAOBREAK_NEXT" -lt $(date +%s) ]]; then
+            MIAOBREAK_NEXT=$(date -d "tomorrow $when" +%s || true)
+        fi
+    fi
 fi
 stop_app
 install -d "$app/assets/cats" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$autostart")"
@@ -127,7 +137,8 @@ EOF
 if command -v systemd-run >/dev/null && systemctl --user is-active --quiet graphical-session.target &&
     systemctl --user show-environment | grep -Fx "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-}" >/dev/null &&
     systemd-run --user --collect --quiet --unit=miaobreak --property=PartOf=graphical-session.target \
-        --setenv="MIAOBREAK_CONTINUE_FOCUS=$MIAOBREAK_CONTINUE_FOCUS" --description=望远喵 "$bin" --background; then
+        --setenv="MIAOBREAK_CONTINUE_FOCUS=$MIAOBREAK_CONTINUE_FOCUS" --setenv="MIAOBREAK_NEXT=$MIAOBREAK_NEXT" \
+        --description=望远喵 "$bin" --background; then
     :
 elif ! gio launch "$autostart" </dev/null >/dev/null 2>&1; then
     nohup "$bin" --background </dev/null >/dev/null 2>&1 &

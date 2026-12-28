@@ -10,7 +10,8 @@ from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
-from surprise import REGULAR, SECRET
+from surprise import ALBUM, PAGE_TITLES
+from costumes import OUTFITS, render_kitten
 
 assets = root / "assets"
 out = Path(sys.argv[1])
@@ -20,7 +21,10 @@ def render(name, width):
     source = assets / (name + ".svg")
     if not source.exists():
         source = assets / "cats" / (name + ".svg")
-    pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source), width, -1, True)
+    if name in OUTFITS:
+        pix = render_kitten(name, width, round(width * 460/800))
+    else:
+        pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(source), width, -1, True)
     pix.savev(str(out / (name + ".png")), "png", ["compression"], ["9"])
 
 
@@ -34,13 +38,20 @@ with Image.open(out / "miaobreak.png") as icon:
 # Keep one source of truth for both platforms, including the order of the album.
 resources = ['109 RCDATA "parcel.png"']
 catalog = ['constexpr KittenInfo Kittens[] = {']
-for index, cat in enumerate((*REGULAR, SECRET)):
-    scene_id = 110 + 2 * index
-    render(cat.scene, 2080)
-    render(cat.key, 1200)
-    resources += [f'{scene_id} RCDATA "{cat.scene}.png"', f'{scene_id + 1} RCDATA "{cat.key}.png"']
+scenes = {}
+for index, cat in enumerate(ALBUM):
+    if cat.scene not in scenes:
+        scenes[cat.scene] = 110 + len(scenes)
+        render(cat.scene, 2080)
+        resources.append(f'{scenes[cat.scene]} RCDATA "{cat.scene}.png"')
+    art_id = 110 + len(ALBUM) + index
+    render(cat.key, 1040)
+    resources.append(f'{art_id} RCDATA "{cat.key}.png"')
     name, greeting = (json.dumps(s, ensure_ascii=False) for s in (cat.name, cat.greeting))
-    catalog.append(f'    {{L{name}, L{greeting}, {scene_id}, {scene_id + 1}}},')
+    catalog.append(f'    {{L{name}, L{greeting}, {scenes[cat.scene]}, {art_id}}},')
+catalog.append('};')
+catalog.append('constexpr const wchar_t* PageTitles[] = {')
+catalog.extend('    L' + json.dumps(title, ensure_ascii=False) + ',' for title in PAGE_TITLES)
 catalog.append('};')
 (out / "kittens.rc").write_text("\n".join(resources) + "\n", encoding="ascii")
 (out / "kittens.hpp").write_text("\n".join(catalog) + "\n", encoding="utf-8")

@@ -35,6 +35,11 @@ class MiaoBreak:
         self.screen.watch_sleep(self.finish_focus, self.resume_from_sleep)
         self.tray = Tray(ICON, self.command)
         self.schedule.screen_changed(self.screen.active())
+        previous = os.environ.pop("MIAOBREAK_NEXT", "")
+        if previous.isdecimal() and len(previous) <= 12 and not self.schedule.locked:
+            remaining = int(previous) - time.time()
+            if 0 < remaining < self.schedule.remaining:
+                self.schedule.deadline = self.schedule.clock() + remaining
         if os.environ.pop("MIAOBREAK_CONTINUE_FOCUS", "") == "1" and not self.schedule.locked:
             try:
                 self.focus.continue_after_update()
@@ -75,7 +80,7 @@ class MiaoBreak:
         elif mode == "preview":
             kitten = self.preview_box.draw()
         self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes,
-                           kitten=kitten, seen=self.box.seen)
+                           kitten=kitten, collection=self.box)
         self.window.show_all()
         if mode != "warning":
             self.window.present()
@@ -288,7 +293,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
-    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.0")
+    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.1")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

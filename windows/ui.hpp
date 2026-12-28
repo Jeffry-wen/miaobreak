@@ -12,7 +12,7 @@ struct KittenInfo {
     int scene, art;
 };
 #include "kittens.hpp"
-static_assert(std::size(Kittens) == Secret + 1);
+static_assert(std::size(Kittens) == CatCount && std::size(PageTitles) == PageCount);
 constexpr int Parcel = 109;
 constexpr Tick RevealDuration = 260;
 constexpr unsigned Ink=0x173f37, Green=0x18745b, Muted=0x526d63, Cream=0xfffdf7,
@@ -83,7 +83,7 @@ struct View {
     Schedule schedule;
     Focus focus;
     KittenBox collection;
-    unsigned kitten = 0;
+    unsigned kitten = 0, albumPage = 0;
     Tick revealAt = 0;
     Page page = Page::Hidden;
     Tick previewEnd = 0;
@@ -140,6 +140,7 @@ struct View {
         hover = keyboard = pressed = offset = 0;
         message.clear();
         page = next;
+        if (next==Page::Album) albumPage=collection.last/PageSize;
         if (page == Page::Hidden) {
             ShowWindow(window, SW_HIDE);
             return;
@@ -158,8 +159,8 @@ struct View {
         } else {
             UINT dpi = 96, y = 96;
             GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi, &y);
-            int baseH = page==Page::Main ? 510 : page==Page::Album ? 625 : page==Page::Error ? 402 : 566;
-            int baseW = page==Page::Album ? 552 : 432;
+            int baseH = page==Page::Main ? 510 : page==Page::Album ? 579 : page==Page::Error ? 402 : 566;
+            int baseW = page==Page::Album ? 896 : 432;
             scale = std::min({dpi/96.f, workW/float(baseW), workH/float(baseH)});
             width = roundi(baseW*scale);
             height = roundi(baseH*scale);
@@ -294,30 +295,42 @@ struct View {
     void album(gd::Graphics& g) {
         image(g,105,22,20,18,18);
         text(g,AppName,44,13,64,31,16,Ink,true);
-        button(g,Hide,L"×",502,13,32,32,Mint,Green,21);
-        text(g,L"小猫图鉴",0,59,552,42,27,Ink,true);
+        button(g,Hide,L"×",846,13,32,32,Mint,Green,21);
+        text(g,L"小猫图鉴",0,48,896,42,27,Ink,true);
         unsigned discovered=0;
-        for (unsigned i=0; i<std::size(Kittens); ++i) {
+        for (unsigned i=0; i<CatCount; ++i) discovered+=collection.collected(i);
+        text(g,L"已遇见 "+to_wstring(discovered)+L" / "+to_wstring(CatCount)
+             +L" 只  ·  卡片下方记录初遇时间",0,93,896,28,15,Muted);
+        text(g,wstring(PageTitles[albumPage])+L"   ·   "+to_wstring(albumPage+1)+L" / "
+             +to_wstring(PageCount),308,137,280,35,18,Green,true);
+        if (albumPage>0) button(g,Previous,L"上一页",211,137,97,35,Mint,Green,14);
+        else text(g,L"上一页",211,137,97,35,14,0xa3b8af,true);
+        if (albumPage+1<PageCount) button(g,Next,L"下一页",588,137,97,35,Mint,Green,14);
+        else text(g,L"下一页",588,137,97,35,14,0xa3b8af,true);
+        for (unsigned slot=0; slot<PageSize; ++slot) {
+            unsigned i=albumPage*PageSize+slot;
             const auto& cat=Kittens[i];
-            bool special=i==Secret, known=collection.collected(i);
-            if (known) ++discovered;
-            const float x=special ? 24 : 24+172*(i%3), y=147+133*(i/3), w=special ? 504 : 160;
+            bool rare=special(i), known=collection.collected(i);
+            const float x=24+172*(slot%5), y=190+154*(slot/5), w=160;
             gd::GraphicsPath tile;
             rounded(tile,x,y,w,92,16);
             auto state=g.Save();
             g.SetClip(&tile);
             if (known) image(g,cat.scene,x,y,w,92);
-            else box(g,x,y,w,92,16,special ? 0xfff0c8 : Mint);
+            else box(g,x,y,w,92,16,rare ? 0xfff0c8 : Mint);
             portrait(g,known ? cat.art : Parcel,x+w/2,y,.2f);
             g.Restore(state);
-            wstring caption=known ? cat.name : L"未遇见";
-            if (special) caption=known ? L"★ 隐藏款 · "+caption : L"★ 隐藏款";
-            text(g,caption,x,y+94,w,29,15,known ? Ink : Muted,known);
+            wstring prefix=rare ? L"★" : (i<9 ? L"0" : L"")+to_wstring(i+1);
+            wstring caption=known ? cat.name : rare ? L"隐藏款" : L"未遇见";
+            text(g,prefix+L"  "+caption,x,y+94,w,28,15,known ? Ink : Muted,known);
+            if (known) {
+                auto first=collection.obtained[i];
+                text(g,first ? stamp(first,L"%Y-%m-%d %H:%M:%S") : L"旧版已收集",
+                     x,y+120,w,22,12,Muted);
+            }
         }
-        text(g,L"已遇见 "+to_wstring(discovered)+L" / "+to_wstring(std::size(Kittens))
-             +L" 只  ·  正式休息时解锁",0,105,552,28,15,Muted);
-        button(g,Back,L"返回",24,551,246,48);
-        button(g,Preview,L"试抽一只",282,551,246,48,Green,White);
+        button(g,Back,L"返回",235,507,207,46);
+        button(g,Preview,L"试抽一只",454,507,207,46,Green,White);
     }
     void reminder(gd::Graphics& g, Tick time) {
         const bool preview = page == Page::Preview;
@@ -340,12 +353,12 @@ struct View {
             text(g,L"本次专注  "+duration(focus.elapsed(time)),width-248*s,24*s,220*s,44*s,18*s,Green,true);
         }
         const float y = scene + (height-scene-352*s)/2 + 30*s;
-        bool special=!opening && kitten==Secret;
-        wstring tag=opening ? L"休息盲盒" : special ? wstring(L"★ 隐藏款  ·  ")+cat.name
-                         : L"No. 0"+to_wstring(kitten+1)+L"   ·   "+cat.name;
-        float tagWidth=(opening ? 118 : special ? 236 : 202)*s;
-        box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,special ? 0xfff0c8 : Mint);
-        text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,special ? 0x8f5220 : Green,true);
+        bool rare=!opening && special(kitten);
+        wstring tag=opening ? L"休息盲盒" : rare ? wstring(L"★ 隐藏款  ·  ")+cat.name
+                         : (kitten<9 ? L"No. 0" : L"No. ")+to_wstring(kitten+1)+L"   ·   "+cat.name;
+        float tagWidth=(opening ? 118 : rare ? 236 : 202)*s;
+        box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0xfff0c8 : Mint);
+        text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0x8f5220 : Green,true);
         text(g,opening ? L"猜猜谁来啦？" : cat.greeting,0,y+8*s,width,65*s,43*s,Ink,true);
         const wchar_t* prompts[] = {L"看看远处",L"起身动一动",L"喝杯水"};
         const float positions[] = {-322, -86, 176};

@@ -26,7 +26,7 @@ struct App : View {
         tray.uCallbackMessage=TrayEvent;
         tray.hIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
         tray.uFlags=NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        wstring tip=wstring(AppName)+L" v1.0 · "+title(now());
+        wstring tip=wstring(AppName)+L" v1.1 · "+title(now());
         if (focus.running) tip+=L" · 专注中";
         lstrcpynW(tray.szTip,tip.c_str(),128);
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY,&tray);
@@ -179,8 +179,17 @@ struct App : View {
             if (page==Page::Reminder || page==Page::Error) lock();
             break;
         case Hide: case SnoozeNow: closePage(); break;
-        case Previous: offset=std::max(0,offset-5); break;
-        case Next: offset=std::min(25,offset+5); break;
+        case Previous: case Next:
+            if (page==Page::Album) {
+                if ((c==Previous && albumPage==0) || (c==Next && albumPage+1>=PageCount)) break;
+                if (c==Previous) --albumPage; else ++albumPage;
+                // Don't accumulate decoded thumbnails while browsing all five pages.
+                for (auto& sprite : sprites) sprite.release();
+                hover=keyboard=0;
+            } else if (page==Page::History) {
+                offset=std::clamp(offset+(c==Previous ? -5 : 5),0,25);
+            }
+            break;
         case Save: {
             int value=minutes();
             if (!valid(value)) { SetFocus(input); break; }
@@ -228,6 +237,10 @@ struct App : View {
     }
     bool key(WPARAM vk) {
         if (vk==VK_ESCAPE) { command(Hide); return true; }
+        if (page==Page::Album) {
+            if (vk==VK_LEFT || vk==VK_PRIOR) { command(Previous); return true; }
+            if (vk==VK_RIGHT || vk==VK_NEXT) { command(Next); return true; }
+        }
         if (vk==VK_TAB && !controls.empty()) {
             int count=int(controls.size()), i=0;
             while (i<count && controls[i].cmd!=keyboard) i++;
