@@ -11,7 +11,7 @@ from gi.repository import Gdk, GLib, Gtk
 from focus import duration
 from schedule import BREAK_SECONDS
 from settings import DEFAULT_MINUTES, MAX_MINUTES, valid_interval
-from surprise import ALBUM, PAGE_SIZE, PAGE_TITLES, SECRETS
+from surprise import ALBUM, PAGE_SIZE, Catalog
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
@@ -63,9 +63,13 @@ def portrait(kitten, height):
     eyes = None
     if kitten:
         from costumes import OUTFITS, render_kitten
-        if kitten.key in OUTFITS:
+        if kitten.png or kitten.key in OUTFITS:
             frame = Gtk.Overlay(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
-            pix = render_kitten(kitten.key, round(800 * unit), height)
+            if kitten.png:
+                from series_sync import decode_png
+                pix = decode_png(kitten.png, round(800 * unit), height)
+            else:
+                pix = render_kitten(kitten.key, round(800 * unit), height)
             frame.add(Gtk.Image.new_from_pixbuf(pix))
             eyes = style(Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.START,
                                  margin_top=round(216 * unit)), "eyes")
@@ -91,6 +95,7 @@ class Card(Gtk.Window):
         self.minutes = minutes
         self.blink_timer = self.reveal_timer = 0
         self.kitten = kitten or ALBUM[0]
+        self.catalog = collection.catalog if collection else Catalog()
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_keep_above(True)
         self.set_focus_on_map(mode != "resting")
@@ -261,11 +266,11 @@ class Card(Gtk.Window):
     def reveal(self):
         self.reveal_timer = 0
         self.stage.set_visible_child_name("cat")
-        if self.kitten in SECRETS:
+        if self.kitten.key in self.catalog.rare:
             style(self.tag, "secret")
             prefix = "✦ 隐藏款"
         else:
-            prefix = f"No. {ALBUM.index(self.kitten) + 1:02}"
+            prefix = f"No. {self.catalog.album.index(self.kitten) + 1:02}"
         self.tag.set_text(f"{prefix}   ·   {self.kitten.name}")
         self.headline.set_text(self.kitten.greeting)
         return False
@@ -303,8 +308,8 @@ class Card(Gtk.Window):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24, margin_end=24)
         self.card.add(body)
         body.add(style(Gtk.Label(label="小猫图鉴"), "title"))
-        total = f"已遇见 {len(collection.seen)} / {len(ALBUM)} 只  ·  卡片下方记录初遇时间"
-        body.add(style(Gtk.Label(label=total, margin_top=3), "info"))
+        self.album_info = style(Gtk.Label(margin_top=3), "info")
+        body.add(self.album_info)
         row = Gtk.Box(halign=Gtk.Align.CENTER, spacing=18, margin_top=14)
         self.previous = style(Gtk.Button(label="上一页"), "pager")
         self.next_page = style(Gtk.Button(label="下一页"), "pager")
@@ -319,26 +324,38 @@ class Card(Gtk.Window):
         body.add(self.grid)
         area = card_monitor(self.get_display()).get_workarea()
         self.thumb_h = max(60, min(92, int((area.width-160)/5*460/800), (area.height-465)//2))
-        self.turn_page(next(i for i,c in enumerate(ALBUM) if c.key == collection.last) // PAGE_SIZE)
+        self.turn_page(next(i for i,c in enumerate(self.catalog.album) if c.key == collection.last) // PAGE_SIZE)
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER)
-        controls.set_size_request(426, -1)
+        row = Gtk.Box(homogeneous=True, spacing=12, margin_top=20)
+        row.set_size_request(522, -1)
         body.add(controls)
-        self.actions(controls, ("返回", "go-previous-symbolic", "show"),
-                     ("试抽一只", "view-refresh-symbolic", "preview"))
+        controls.add(row)
+        row.add(button("返回", "go-previous-symbolic", lambda: self.command("show")))
+        row.add(button("试抽一只", "face-smile-symbolic", lambda: self.command("preview")))
+        self.sync_button = button("更新盲盒", "view-refresh-symbolic",
+                                  lambda: self.command("update-series"))
+        row.add(style(self.sync_button, "primary"))
+        self.sync_status(False, "")
+
+    def sync_status(self, busy, message):
+        self.sync_button.set_sensitive(not busy)
+        subtitle = message or "卡片下方记录初遇时间"
+        self.album_info.set_text(
+            f"已遇见 {len(self.collection.seen)} / {len(self.catalog.album)} 只  ·  {subtitle}")
 
     def turn_page(self, page):
-        if not 0 <= page < len(PAGE_TITLES):
+        if not 0 <= page < len(self.catalog.titles):
             return
         self.page = page
-        self.page_label.set_text(f"{PAGE_TITLES[page]}   ·   {page+1} / {len(PAGE_TITLES)}")
+        self.page_label.set_text(f"{self.catalog.titles[page]}   ·   {page+1} / {len(self.catalog.titles)}")
         self.previous.set_sensitive(page > 0)
-        self.next_page.set_sensitive(page+1 < len(PAGE_TITLES))
+        self.next_page.set_sensitive(page+1 < len(self.catalog.titles))
         for tile in self.grid.get_children():
             tile.destroy()
         start = page * PAGE_SIZE
-        for i, cat in enumerate(ALBUM[start:start+PAGE_SIZE]):
+        for i, cat in enumerate(self.catalog.album[start:start+PAGE_SIZE]):
             known = cat.key in self.collection.seen
-            special = cat in SECRETS
+            special = cat.key in self.catalog.rare
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
             scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
             style(scene, cat.scene if known else "unseen")

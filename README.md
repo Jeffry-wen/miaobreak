@@ -12,71 +12,72 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.1">下载 v1.1 · Windows x64 和 Linux 版</a> ·
+  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.3">下载 v1.3 · Windows x64 和 Linux 版</a> ·
   <a href="https://github.com/Jeffry-wen/miaobreak/issues/new">提 Issue</a> ·
   <a href="https://github.com/Jeffry-wen/miaobreak/compare">提交 PR</a>
 </p>
 
-## Linux 本地版 v1.2
+## v1.3 · 小猫图鉴可以更新了
 
-在这份源码目录运行 `./install.sh` 即可升级。GitHub 上的双平台安装包仍为 v1.1。
+在 Windows 或 Linux 上打开 **小猫图鉴 → 更新盲盒**。第一期「星夜好眠」会带来 10 只新小猫，图鉴从 50 只扩展到 60 只。下载完成会自动翻到新的一页。每只小猫仍需通过正式休息来遇见，已收集的小猫和初遇时间都会保留。
 
-<p align="center">
-  <img src="docs/reminder-linux-v1.2.png" width="644" alt="Linux v1.2 休息弹窗，30 秒后自动关闭。可以推迟 5 分钟或提前结束休息。">
-</p>
+旧版用户请先按下面的提示词升级一次。之后有新系列时，直接点图鉴里的按钮就可以了。想发布自己的系列，请看[系列发布指南](series/README.md)。
 
-- 每次定时提醒到点时，望远喵只向桌面查询一次空闲时长。**判断窗口始终等于提醒间隔**。例如设为 20 分钟，过去 20 分钟内完全没有输入就跳过这一轮，20 分钟后再检查。跳过时不弹窗、不抽猫、不改变专注计时。
-- **弹窗出现就开始休息，30 秒后自动关闭，全程不锁屏**。可以点「休息好了」或在窗口获得焦点后按 Esc 提前结束，也可以推迟 5 分钟。休息结束后按原间隔重新计时。「现在休息」和预览都可以直接打开，预览不写入图鉴。
-- 空闲检测只判断这段时间里有没有输入，不监听键鼠事件，不保存输入内容、鼠标轨迹或空闲时长，也不联网。多显示器下，窗口打开时仍由 GTK 根据当时的指针位置选择屏幕。
+<p align="center"><img src="docs/series.png" width="800" alt="图鉴第六页「星夜好眠」及右下角的更新盲盒按钮，收集情况为示例"></p>
 
-## 给 Codex 一句话安装已发布的 v1.1
+## 给 Codex 一句话安装或升级
 
 ### Windows 10 / 11（x64）
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.1 下载 MiaoBreak.exe 和 SHA256SUMS，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.3 下载 MiaoBreak.exe 和 SHA256SUMS，
 按 README 校验后用 --install 安装到当前用户，启用登录自启动，
-确认托盘进程在运行且 --check 返回 0，测试时不要真的锁屏。
+确认托盘进程在运行且 --check 返回 0，保留已有图鉴、提醒设置和专注记录。
 ```
 
 ### Linux 桌面
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.1 下载 MiaoBreak-linux-v1.1.tar.gz 和 SHA256SUMS，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.3 下载 MiaoBreak-linux-v1.3.tar.gz 和 SHA256SUMS，
 按 README 校验、解压，用 ./install.sh 安装到这台 Linux 的当前用户，启用登录自启动并立即在后台运行，
-用 --version、--check 和 --status 验证，测试时不要真的锁屏。
+用 --version、--check 和 --status 验证，保留已有图鉴、提醒设置和专注记录。
 ```
 
 复制对应系统的提示词给 Codex 即可。安装包可以直接下载，无需登录 GitHub。
 
-<details>
-  <summary>查看 v1.1 的锁屏提醒截图</summary>
-  <img src="docs/reminder.png" width="880" alt="v1.1 提醒可以推迟 5 分钟或立即锁屏。">
-</details>
+## 怎么休息
 
-## 怎么用
+<p align="center">
+  <img src="docs/reminder-linux-v1.2.png" width="644" alt="休息弹窗会在 30 秒后自动关闭，可以推迟 5 分钟或提前结束休息。">
+</p>
 
+- **弹窗出现就开始休息，30 秒后自动关闭，望远喵不再锁屏**。点「休息好了」或在窗口获得焦点后按 Esc 可以提前结束，也可以推迟 5 分钟。休息结束后按原间隔重新计时。
+- **整段空闲就跳过**。判断窗口和提醒间隔相同。例如每 20 分钟提醒一次，过去 20 分钟完全没有输入就跳过本轮，20 分钟后再检查。跳过时不弹窗、不抽猫，专注计时不受影响。无法读取系统空闲计数时照常提醒。
+- 空闲检测只在定时提醒到点时查询系统提供的空闲信息，不监听全局键鼠事件，不保存输入内容、鼠标轨迹或空闲时长。多显示器下，打开窗口时根据当时的指针位置选择屏幕。
 - 登录桌面后静默运行。在 Windows 通知区域左键点击小猫打开状态窗口，右键打开菜单。Linux 可以点击顶栏小猫。两个系统都可以搜索 **望远喵**，可以查看下次提醒时间、暂停或恢复。
 - 提醒会在鼠标所在的显示器上居中，约占屏幕面积的 80%。小猫偶尔眨一下眼睛。关闭桌面动画后它会保持静止。
-- **仅 v1.1** 收到提醒后可以 **立即锁屏**，也可以 **推迟 5 分钟**。如果没有操作，20 秒后调用桌面锁屏。按 Esc 可推迟已获得焦点的提醒。
 - 正在开会时可以暂停。恢复提醒、解锁或从休眠中唤醒后按已保存的间隔重新计时。暂停后可手动恢复，也可点 **现在休息** 开始新一轮提醒。
-- 托盘里的 **预览提醒** 只展示效果。**现在休息** 会立即触发一次正式提醒。
+- **现在休息** 会立即触发一次正式提醒。只想看看效果，可以在图鉴里点 **试抽一只**。
 - 关闭状态窗口后继续计时。要结束本次运行，选择 **退出望远喵**。下次登录会重新启动。
 
 ## 休息盲盒和小猫图鉴
 
 每次正式提醒，礼盒里都会跳出一只小猫。它可能带着蛋糕来找你，也可能正要把船靠岸。每只都有自己的场景和招呼语。关掉系统动画后，提醒会直接显示小猫。
 
-- **50 款小猫，5 页图鉴**。小镇日常、出发旅行、喵喵食堂、运动乐园、四季童话，每页 9 款常规猫和 1 款隐藏猫。
-- 45 款常规猫和 5 款隐藏猫各自随机轮换，同一轮内不重复。首次收集最晚第 12 次正式提醒就能遇见隐藏款。
+- **内置 50 款小猫，5 页图鉴**。小镇日常、出发旅行、喵喵食堂、运动乐园、四季童话，每页 9 款常规猫和 1 款隐藏猫。
+- 常规猫和隐藏猫各自随机轮换，同一轮内不重复。首次收集最晚第 12 次正式提醒就能遇见隐藏款。
 - 打开托盘菜单里的 **小猫图鉴**，也可以点状态窗口右上角的 **小猫图鉴**（Windows）或方格图标（Linux）。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
 - 图鉴默认打开最近一次抽到的小猫所在页。点击 **上一页 / 下一页**，或在图鉴窗口中按 **← / →**、**Page Up / Page Down** 翻页。
 - **初遇时间**按本地时间显示到秒，再次抽到不会覆盖。升级会保留 v1.0 的已有小猫，原先没有记录日期的卡片显示「旧版已收集」。
-- 想先看看效果，可以点 **试抽一只** 或 **预览提醒**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序或触发锁屏。
+- 想先看看效果，可以在图鉴点 **试抽一只**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序。
 
-两个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。下面是示例图鉴。
+两个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。
 
-<p align="center"><img src="docs/kittens.png" width="800" alt="小猫图鉴示例，第 1 页展示已收集的小猫、初遇时间和未开启的礼盒。"></p>
+### 更新与隐私
+
+- 提醒、专注、抽取和翻图鉴都可离线使用。只有点击 **更新盲盒** 时，才会通过 HTTPS 从本项目的 GitHub 仓库读取[系列包](series/collection.miao)。请求不包含图鉴、专注记录、提醒设置或输入信息。GitHub 会收到普通下载请求所需的网络信息。
+- 更新包只包含系列信息、文字和 PNG 插画。程序校验大小、SHA-256、版本、角色 ID 和图片格式，成功后一次替换本地系列包。断网、校验或保存失败仍可使用原来的系列。重复点击不会重复添加小猫。
+- 下载的系列保存在图鉴文件旁的 `series.miao`。重启自动从本地读取，不需要账号或订阅。卸载保留图鉴、系列包、专注记录和设置。
 
 ## 提醒设置
 
@@ -104,12 +105,12 @@ Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的�
 
 ## Windows 手动安装
 
-[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.1)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。原生 Windows 机器的锁屏、休眠和重新登录仍需实机验证。
+[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.3)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。安装、更新盲盒和重启读取已在 Wine 验证，原生 Windows 的空闲检测、休眠和登录自启动仍需实机验证。
 
-下载 [MiaoBreak.exe](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/MiaoBreak.exe) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/SHA256SUMS)，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+下载 [MiaoBreak.exe](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.3/MiaoBreak.exe) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.3/SHA256SUMS)，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```powershell
-gh release download v1.1 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
+gh release download v1.3 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
 ```
 
 核对文件，安装并验证。请用当前桌面用户执行。
@@ -128,30 +129,28 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 ```
 
 - `--install` 会复制程序，在当前用户的开始菜单和启动文件夹创建快捷方式，并立即启动托盘进程。更新时从下载目录重新运行安装命令。
-- `--check` 检查安装文件、两个快捷方式、后台进程和锁屏接口，成功时退出码为 0，不会触发锁屏。`--status` 只检查当前会话的实例是否响应。图形程序不输出终端文本。
+- `--check` 检查安装文件、两个快捷方式、后台进程和系统空闲检测接口，成功时退出码为 0。`--status` 只检查当前会话的实例是否响应。图形程序不输出终端文本。
 - 直接双击下载的 EXE 也可以打开状态窗口，但只有 `--install` 会配置自启动。用 `--album` 打开小猫图鉴，`--preview` 试抽。其他命令包括 `--settings`、`--history`、`--pause`、`--resume`、`--focus-start`、`--focus-stop` 和 `--quit`。
 - 卸载时在**下载目录**执行 `.\MiaoBreak.exe --uninstall`，程序会退出并移除安装文件和快捷方式，保留个人设置、图鉴及专注记录。
 
 ## Linux 手动安装
 
-安装本地 v1.2 时直接在源码目录运行 `./install.sh`，或解压本地构建的 `MiaoBreak-linux-v1.2.tar.gz` 后在解压目录执行同一命令。
-
-如需安装已发布的 v1.1，可下载 [MiaoBreak-linux-v1.1.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/MiaoBreak-linux-v1.1.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+在已登录的 Linux 桌面下载 [MiaoBreak-linux-v1.3.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.3/MiaoBreak-linux-v1.3.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.3/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```bash
-gh release download v1.1 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.1.tar.gz -p SHA256SUMS
+gh release download v1.3 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.3.tar.gz -p SHA256SUMS
 ```
 
-在下载目录执行以下命令，校验通过后解压并安装。已有源码的用户也可以在 v1.1 源码目录直接运行 `./install.sh`。
+在下载目录执行以下命令，校验通过后解压并安装。已有源码的用户也可以在 v1.3 源码目录直接运行 `./install.sh`。
 
 ```bash
-grep '  MiaoBreak-linux-v1\.1\.tar\.gz$' SHA256SUMS | sha256sum --check - &&
-tar -xzf MiaoBreak-linux-v1.1.tar.gz &&
-cd MiaoBreak-linux-v1.1 &&
+grep '  MiaoBreak-linux-v1\.3\.tar\.gz$' SHA256SUMS | sha256sum --check - &&
+tar -xzf MiaoBreak-linux-v1.3.tar.gz &&
+cd MiaoBreak-linux-v1.3 &&
 ./install.sh
 ```
 
-已在 Ubuntu 22.04 GNOME（X11）验证。程序使用系统 Python 3、GTK 3、PyGObject 和 SVG 加载器。v1.2 优先读取 GNOME Mutter 的空闲计数器，X11 会话也可使用 `libXss.so.1`。无法读取时仍按时提醒。系统自行锁屏时，兼容的 ScreenSaver 服务可通知望远喵暂停提醒并保存专注记录。v1.1 还需要该服务提供锁屏接口。
+已在 Ubuntu 22.04 GNOME（X11）验证。程序使用系统 Python 3、GTK 3、PyGObject 和 SVG 加载器。优先读取 GNOME Mutter 的空闲计数器，X11 会话也可使用 `libXss.so.1`。无法读取时仍按时提醒。系统自行锁屏时，兼容的 ScreenSaver 服务可通知望远喵暂停提醒并保存专注记录。
 
 Ubuntu / Debian 若缺少依赖，可按需安装。
 
@@ -161,13 +160,13 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 
 托盘可选，需要桌面支持 AppIndicator 以及 `libayatana-appindicator3-1` 或兼容库。即使桌面没有托盘，也可以使用应用菜单和命令行。
 
-程序离线运行，不收集键盘、鼠标或屏幕内容。空闲时通过 GLib 等待计时或系统事件。安装脚本复制运行文件，不依赖源码目录长期保留。再次运行脚本即可更新。更新时会尝试接续正在进行的专注，并保留下一次提醒所在的分钟。
+空闲时通过 GLib 等待计时或系统事件。安装脚本复制运行文件，不依赖源码目录长期保留。再次运行脚本即可更新。更新时会尝试接续正在进行的专注，并保留下一次提醒所在的分钟。
 
 ### Linux 验证与管理
 
 ```bash
 ~/.local/bin/miaobreak --version     # 显示已安装的版本
-~/.local/bin/miaobreak --check       # v1.2 检查桌面和空闲检测是否可用
+~/.local/bin/miaobreak --check       # 检查桌面和空闲检测是否可用
 ~/.local/bin/miaobreak --status      # 查询下一次提醒
 ~/.local/bin/miaobreak --settings    # 打开提醒设置
 ~/.local/bin/miaobreak --preview     # 试抽小猫，不触发锁屏

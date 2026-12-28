@@ -19,7 +19,7 @@ constexpr wchar_t AppName[] = L"望远喵";
 constexpr UINT Control = WM_APP + 10, TrayEvent = WM_APP + 11;
 enum Command {
     Ping = 1, Show, Settings, History, Preview, Pause, Resume, StartFocus, StopFocus,
-    Rest, Quit, Album, Hide, SnoozeNow, LockNow, Save, Minus, Plus, Previous, Next, Back,
+    Rest, Quit, Album, Hide, SnoozeNow, SyncSeries, Save, Minus, Plus, Previous, Next, Back,
     Preset20 = 120, Preset30 = 130, Preset45 = 145, Preset60 = 160
 };
 inline Tick now() { return GetTickCount64(); }
@@ -159,7 +159,7 @@ public:
     bool check() const {
         return validPaths() && PathFileExistsW(dest.c_str())
             && link(launcher, L"--show", false) && link(login, L"--background", false)
-            && GetProcAddress(GetModuleHandleW(L"user32.dll"), "LockWorkStation")
+            && GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetLastInputInfo")
             && send(instance(), Ping);
     }
     // Run the downloaded copy, never delete the caller or the user's settings and focus history.

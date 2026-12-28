@@ -26,8 +26,12 @@ class MiaoBreak:
     def __init__(self, bus, focus=None):
         self.schedule = Schedule(minutes=load_interval())
         self.focus = focus or Focus()
-        self.box = Box(album_path())
-        self.preview_box = Box()
+        from series_sync import load_catalog
+        catalog = load_catalog()
+        self.box = Box(album_path(), catalog=catalog)
+        self.preview_box = Box(catalog=catalog)
+        self.syncing = False
+        self.sync_message = ""
         self.focus_timer = self.clock_timer = 0
         self.window = None
         self.timer = self.preview_timer = 0
@@ -82,6 +86,8 @@ class MiaoBreak:
             kitten = self.preview_box.draw()
         self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes,
                            kitten=kitten, collection=self.box)
+        if mode == "album":
+            self.window.sync_status(self.syncing, self.sync_message)
         self.window.show_all()
         if mode == "resting":
             # Do not spend any of the break drawing the kitten or loading GTK.
@@ -93,6 +99,47 @@ class MiaoBreak:
             self.preview_timer = GLib.timeout_add(1000, self.update_preview)
         elif self.focus.running and mode in (*STATUS, "history"):
             self.clock_timer = GLib.timeout_add(1000, self.update_clock)
+
+    def update_series(self):
+        if self.syncing:
+            return
+        import threading
+        from series_sync import sync
+        current, keys = self.box.catalog, self.box.saved_keys
+        self.syncing = True
+        self.sync_message = "正在从 GitHub 检查新系列…"
+        self.window.sync_status(True, self.sync_message)
+
+        def worker():
+            catalog = None
+            try:
+                catalog = sync(current, keys)
+                message = "已是最新系列"
+                if catalog:
+                    added = len(catalog.album) - len(current.album)
+                    message = f"新来了 {added} 只小猫，休息时来相遇吧！" if added else "盲盒内容已更新"
+            except ValueError:
+                message = "更新包校验失败，已保留原有盲盒"
+            except Exception:
+                message = "更新失败，请检查网络或存储空间后重试"
+            GLib.idle_add(self.finish_sync, catalog, message)
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def finish_sync(self, catalog, message):
+        self.syncing = False
+        self.sync_message = message
+        first_new = len(self.box.catalog.titles)
+        if catalog:
+            self.box.set_catalog(catalog)
+            self.preview_box.set_catalog(catalog)
+        if self.window and self.window.mode == "album":
+            if catalog:
+                self.window.catalog = catalog
+                page = first_new if first_new < len(catalog.titles) else self.window.page
+                self.window.turn_page(page)
+            self.window.sync_status(False, message)
+        return False
 
     def update_clock(self):
         self.window.update_focus()
@@ -223,7 +270,9 @@ class MiaoBreak:
             self.show(self.schedule.phase)
             self.window.info.set_text(f"已保存，每 {minutes} 分钟提醒一次")
             return self.title
-        if action == "quit":
+        if action == "update-series" and self.window and self.window.mode == "album":
+            self.update_series()
+        elif action == "quit":
             self.finish_focus()
             Gtk.main_quit()
         elif action == "toggle" or action in ("pause", "resume"):
@@ -277,7 +326,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
-    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.2")
+    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.3")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

@@ -37,7 +37,7 @@ with Image.open(out / "miaobreak.png") as icon:
 
 # Keep one source of truth for both platforms, including the order of the album.
 resources = ['109 RCDATA "parcel.png"']
-catalog = ['constexpr KittenInfo Kittens[] = {']
+catalog = ['const KittenInfo Kittens[] = {']
 scenes = {}
 for index, cat in enumerate(ALBUM):
     if cat.scene not in scenes:
@@ -52,6 +52,12 @@ for index, cat in enumerate(ALBUM):
 catalog.append('};')
 catalog.append('constexpr const wchar_t* PageTitles[] = {')
 catalog.extend('    L' + json.dumps(title, ensure_ascii=False) + ',' for title in PAGE_TITLES)
+catalog.append('};')
+catalog.append('constexpr const char* BuiltInKeys[] = {')
+catalog.extend(f'    "{cat.key}",' for cat in ALBUM)
+catalog.append('};')
+catalog.append('constexpr const char* SceneNames[] = {')
+catalog.extend(f'    "{scene}",' for scene in scenes)
 catalog.append('};')
 (out / "kittens.rc").write_text("\n".join(resources) + "\n", encoding="ascii")
 (out / "kittens.hpp").write_text("\n".join(catalog) + "\n", encoding="utf-8")

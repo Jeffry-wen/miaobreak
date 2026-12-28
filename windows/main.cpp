@@ -11,7 +11,7 @@ struct App : View {
     UINT taskbar = RegisterWindowMessageW(L"TaskbarCreated");
     Tick checkpoint=0;
     bool animations=true, subscribed=false;
-    enum { Wake=1, Blink, Verify, Subscribe };
+    enum { Wake=1, Blink, SyncPoll, Subscribe };
 
     void notify(const wchar_t* note) {
         tray.uFlags = NIF_INFO;
@@ -27,7 +27,7 @@ struct App : View {
         tray.uCallbackMessage=TrayEvent;
         tray.hIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
         tray.uFlags=NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        wstring tip=wstring(AppName)+L" v1.1 · "+title(now());
+        wstring tip=wstring(AppName)+L" v1.3 · "+title(now());
         if (focus.running) tip+=L" · 专注中";
         lstrcpynW(tray.szTip,tip.c_str(),128);
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY,&tray);
@@ -41,6 +41,12 @@ struct App : View {
         chooseFont();
         data.load(schedule,focus);
         data.loadAlbum(collection);
+        Series cached;
+        if (cached.parse(Series::cached(data),false) && collection.accepts(cached.keys)) {
+            series=std::move(cached);
+            collection.extend(series.keys);
+            previewBox.extend(series.keys);
+        }
         schedule.restart(now());
         if (resume && !focus.past.empty()) {
             const auto last=focus.past.back();
@@ -76,6 +82,7 @@ struct App : View {
             revealAt=animations ? now()+440 : 0;
         }
         layout(target);
+        if (target==Page::Reminder) schedule.deadline=now()+BreakTime;
         if (large() && animations) SetTimer(window,Blink,2600,nullptr);
     }
     // No polling in the background. Only wake for a scheduled event or a visible clock.
@@ -95,13 +102,60 @@ struct App : View {
         }
         if (next) SetTimer(window,Wake,UINT(next>time ? next-time : 1),nullptr);
     }
-    void lock() {
-        schedule.restart(now());
-        // Hiding a foreground window can block while the desktop transfers focus.
-        if (LockWorkStation()) {
-            SetTimer(window,Verify,5000,nullptr);
-            show(Page::Hidden);
-        } else show(Page::Error);
+    std::shared_ptr<Download> job;
+    HANDLE worker=nullptr;
+
+    void startSync() {
+        if (syncing || page!=Page::Album) return;
+        job=std::make_shared<Download>();
+        auto context=new std::shared_ptr<Download>(job);
+        worker=CreateThread(nullptr,0,Download::run,context,0,nullptr);
+        if (!worker) {
+            delete context;
+            syncMessage=L"无法开始更新，请稍后重试";
+            return;
+        }
+        syncing=true;
+        syncMessage=L"正在从 GitHub 检查新系列…";
+        SetTimer(window,SyncPoll,180,nullptr);
+    }
+    void applySeries(const std::string& bytes) {
+        Series next;
+        syncMessage=L"更新包校验失败，已保留原有盲盒";
+        if (!next.parse(bytes,true) || !collection.accepts(next.keys) || next.revision<series.revision)
+            return;
+        if (next.revision==series.revision) {
+            if (next.digest==series.digest) syncMessage=L"已是最新系列";
+            return;
+        }
+        if (!data.replace(L"series.miao",[&](FILE* f) {
+            std::fwrite(bytes.data(),1,bytes.size(),f);
+        })) {
+            syncMessage=L"保存失败，请检查存储空间后重试";
+            return;
+        }
+        unsigned oldCount=collection.count;
+        collection.extend(next.keys);
+        previewBox.extend(next.keys);
+        series=std::move(next);
+        for (auto& sprite : sprites) sprite.release();
+        if (collection.count>oldCount) {
+            if (page==Page::Album) albumPage=oldCount/PageSize;
+            syncMessage=L"新来了 "+to_wstring(collection.count-oldCount)+L" 只小猫，休息时来相遇吧！";
+        } else syncMessage=L"盲盒内容已更新";
+    }
+    void finishSync() {
+        if (!worker || WaitForSingleObject(worker,0)!=WAIT_OBJECT_0) return;
+        KillTimer(window,SyncPoll);
+        DWORD ok=0;
+        GetExitCodeThread(worker,&ok);
+        CloseHandle(worker);
+        worker=nullptr;
+        syncing=false;
+        if (ok==1) applySeries(job->bytes);
+        else syncMessage=L"更新失败，请检查网络后重试";
+        job.reset();
+        if (page==Page::Album) InvalidateRect(window,nullptr,FALSE);
     }
     void timer(UINT id) {
         if (id==Subscribe) { subscribe(); return; }
@@ -112,23 +166,23 @@ struct App : View {
             InvalidateRect(window,nullptr,FALSE);
             return;
         }
-        if (id==Verify) {
-            KillTimer(window,Verify);
-            if (!schedule.locked && page==Page::Hidden) show(Page::Error);
-            return;
-        }
+        if (id==SyncPoll) { finishSync(); return; }
         Tick time=now();
         if (focus.running && time>=checkpoint) saveFocus(false);
         if (page==Page::Preview && time>=previewEnd) show(Page::Hidden);
-        Event event=schedule.tick(time);
+        bool idle=false;
+        if (schedule.deadline && time>=schedule.deadline && schedule.phase!=Phase::Resting) {
+            LASTINPUTINFO last{sizeof(last),0};
+            if (GetLastInputInfo(&last)) idle=DWORD(GetTickCount()-last.dwTime)>=schedule.minutes*60000u;
+        }
+        Event event=schedule.tick(time,idle);
         if (event==Event::Remind) show(Page::Reminder);
-        if (event==Event::Lock) lock();
+        if (event==Event::Close) show(Page::Hidden);
         if (event!=Event::None) updateTray();
         if (page!=Page::Hidden) InvalidateRect(window,nullptr,FALSE);
         arm();
     }
     void session(bool locked, bool waking=false) {
-        KillTimer(window,Verify);
         show(Page::Hidden);
         if (locked || waking) saveFocus(true);
         if (waking) schedule.restart(now());
@@ -137,7 +191,7 @@ struct App : View {
         arm();
     }
     void closePage() {
-        if (page==Page::Reminder) schedule.snooze(now());
+        if (page==Page::Reminder) schedule.restart(now());
         show(Page::Hidden);
     }
     LRESULT command(Command c) {
@@ -148,14 +202,14 @@ struct App : View {
             return focus.running ? 2 : 1;
         }
         if (schedule.locked && c!=Pause && c!=Resume) return 0;
-        if (page==Page::Reminder && c!=Pause && c!=StopFocus && c!=SnoozeNow && c!=LockNow && c!=Hide)
+        if (page==Page::Reminder && c!=Pause && c!=StopFocus && c!=SnoozeNow && c!=Hide)
             return 0;
         switch (c) {
         case Show: case Back: show(Page::Main); break;
         case Settings: show(Page::Settings); break;
         case History: show(Page::History); break;
         case Album: show(Page::Album); break;
-        case Preview: previewEnd=now()+Warning; show(Page::Preview); break;
+        case Preview: previewEnd=now()+BreakTime; show(Page::Preview); break;
         case Pause: case Resume:
             schedule.pause(c==Pause,now());
             if (page==Page::Reminder) show(Page::Hidden);
@@ -176,15 +230,14 @@ struct App : View {
             }
             break;
         case Rest: schedule.remind(now()); show(Page::Reminder); break;
-        case LockNow:
-            if (page==Page::Reminder || page==Page::Error) lock();
-            break;
-        case Hide: case SnoozeNow: closePage(); break;
+        case SyncSeries: startSync(); break;
+        case SnoozeNow: schedule.snooze(now()); show(Page::Hidden); break;
+        case Hide: closePage(); break;
         case Previous: case Next:
             if (page==Page::Album) {
-                if ((c==Previous && albumPage==0) || (c==Next && albumPage+1>=PageCount)) break;
+                if ((c==Previous && albumPage==0) || (c==Next && albumPage+1>=collection.count/PageSize)) break;
                 if (c==Previous) --albumPage; else ++albumPage;
-                // Don't accumulate decoded thumbnails while browsing all five pages.
+                // Don't accumulate decoded thumbnails while browsing the album.
                 for (auto& sprite : sprites) sprite.release();
                 hover=keyboard=0;
             } else if (page==Page::History) {
@@ -225,7 +278,6 @@ struct App : View {
         item(schedule.paused ? Resume : Pause,schedule.paused ? L"恢复提醒" : L"暂停提醒");
         item(Settings,L"提醒设置…",normal);
         item(Album,L"小猫图鉴…",normal);
-        item(Preview,L"预览提醒（不锁屏）",normal);
         AppendMenuW(popup,MF_SEPARATOR,0,nullptr);
         item(Quit,L"退出望远喵");
         POINT p{};
@@ -321,6 +373,7 @@ struct App : View {
         case WM_QUERYENDSESSION: return TRUE;
         case WM_ENDSESSION: if (w) saveFocus(true); return 0;
         case WM_DESTROY:
+            if (worker) CloseHandle(worker);
             saveFocus(true);
             removeInput();
             if (subscribed) WTSUnRegisterSessionNotification(window);

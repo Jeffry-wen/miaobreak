@@ -13,8 +13,8 @@ void testKittens() {
     for (unsigned i=1; i<=135; ++i) {
         unsigned before=preview.last;
         auto cat=preview.draw(rng,true);
-        assert(!special(cat) && cat!=before && !preview.seen && !preview.untilSecret);
-        assert(!(group & bit(cat)));
+        assert(!special(cat) && cat!=before && preview.seen.none() && !preview.untilSecret);
+        assert(!group[cat]);
         group|=bit(cat);
         if (i%45==0) {
             assert(group==RegularMask);
@@ -38,11 +38,11 @@ void testKittens() {
                 if (priorSecret) assert(i-priorSecret>=7);
                 assert(i-priorSecret<=12);
                 priorSecret=i;
-                assert(!(rare & bit(id)));
+                assert(!rare[id]);
                 rare|=bit(id);
                 if (rare==RareMask) rare=0;
             } else {
-                assert(!(normal & bit(id)));
+                assert(!normal[id]);
                 normal|=bit(id);
                 if (normal==RegularMask) normal=0;
             }
@@ -69,9 +69,31 @@ void testKittens() {
         std::fclose(f);
         return ok;
     };
+    KittenBox expanded;
+    std::string old="v2 1 2 0 0 6\n1700000000";
+    for (unsigned i=1;i<50;i++) old+=" 0";
+    assert(read(old.c_str(),expanded));
+    std::vector<std::string> keys;
+    for (unsigned i=0;i<30;i++) keys.push_back("night_"+std::to_string(i));
+    expanded.extend(keys);
+    assert(expanded.count==80 && expanded.remaining[78]);
+    for (int i=0;i<140;++i) expanded.draw(rng,false);
+    assert(expanded.obtained[0]==1700000000 && expanded.seen.count()==80);
+    FILE* out=std::tmpfile();
+    expanded.write(out);
+    std::rewind(out);
+    KittenBox loaded;
+    assert(loaded.restore(out));
+    std::fclose(out);
+    loaded.extend(keys);
+    assert(loaded.count==80 && loaded.seen==expanded.seen);
+    assert(loaded.obtained[79]==expanded.obtained[79]);
+    std::swap(keys[1],keys[2]);
+    assert(!loaded.accepts(keys));
+
     KittenBox migrated;
     assert(read("v1 127 0 6 1\n",migrated));
-    assert(migrated.last==9 && migrated.seen==(63|bit(9)) && !migrated.collected(6));
+    assert(migrated.last==9 && migrated.seen==(Mask(63)|bit(9)) && !migrated.collected(6));
     assert(migrated.draw(rng,false)!=9);
     for (int i=0;i<120;i++) migrated.draw(rng,false);
     assert(migrated.seen==AlbumMask && !migrated.obtained[9] && !migrated.obtained[0]);
@@ -88,10 +110,10 @@ int main() {
     assert(s.deadline == 3600000 && s.tick(3599999)==Event::None);
     assert(s.tick(3600000)==Event::Remind);
     s.remind(3601000);
-    assert(s.deadline==3620000);
-    assert(s.tick(3619999)==Event::None && s.tick(3620000)==Event::Lock);
-    assert(s.tick(3620000)==Event::None && s.deadline==7220000);
-    assert(s.tick(7450000)==Event::Remind && s.deadline==7470000);
+    assert(s.deadline==3630000);
+    assert(s.tick(3629999)==Event::None && s.tick(3630000)==Event::Close);
+    assert(s.tick(3630000)==Event::None && s.deadline==7230000);
+    assert(s.tick(7450000)==Event::Remind && s.deadline==7480000);
     s.snooze(7459000);
     assert(s.deadline==7759000 && s.tick(7759000)==Event::Remind);
     s.screen(true,7761000);
@@ -111,6 +133,10 @@ int main() {
     assert(s.minutes==37 && valid(1) && valid(1440));
     s.configure(1,12000004);
     assert(s.deadline==12060004);
+
+    s.restart(0);
+    assert(s.tick(60000,true)==Event::Skip && s.deadline==120000);
+    assert(s.tick(120000)==Event::Remind && s.tick(150000,true)==Event::Close);
 
     Focus f;
     std::tm midnight{};

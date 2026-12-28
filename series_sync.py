@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 from surprise import ALBUM, Catalog, Kitten, PAGE_SIZE, PAGE_TITLES, album_path
 
 SOURCE = "https://raw.githubusercontent.com/Jeffry-wen/miaobreak/main/series/collection.miao"
+FALLBACK = "https://api.github.com/repos/Jeffry-wen/miaobreak/contents/series/collection.miao?ref=main"
 MAX_BYTES = 16 * 1024 * 1024
 MAX_EXTRA = 200
 SCENES = {cat.scene for cat in ALBUM}
@@ -22,11 +23,18 @@ def download():
         def redirect_request(self, *args):
             return None
 
-    request = Request(SOURCE, headers={"User-Agent": "MiaoBreak-Series/1", "Cache-Control": "no-cache"})
-    with build_opener(NoRedirect).open(request, timeout=12) as response:
-        if response.status != 200:
-            raise OSError("GitHub unavailable")
-        return response.read(MAX_BYTES + 1)
+    opener = build_opener(NoRedirect)
+    headers = {"User-Agent": "MiaoBreak-Series/1", "Cache-Control": "no-cache",
+               "Accept": "application/vnd.github.raw+json"}
+    for url in (SOURCE, FALLBACK):
+        try:
+            with opener.open(Request(url, headers=headers), timeout=12) as response:
+                if response.status != 200:
+                    raise OSError("GitHub unavailable")
+                return response.read(MAX_BYTES + 1)
+        except OSError:
+            if url == FALLBACK:
+                raise
 
 
 def decode_png(png, width=800, height=460):

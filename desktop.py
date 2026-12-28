@@ -144,7 +144,6 @@ class Tray:
         self.pause = item("暂停提醒", "toggle")
         item("提醒设置…", "settings")
         item("小猫图鉴…", "album")
-        item("预览提醒", "preview")
         self.menu.append(Gtk.SeparatorMenuItem())
         item("退出望远喵", "quit")
         self.menu.show_all()

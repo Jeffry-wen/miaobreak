@@ -9,7 +9,7 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py costumes.py)
+files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py costumes.py series_sync.py)
 cats=(assets/cats/*.svg)
 assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
@@ -35,7 +35,7 @@ if [[ ${1:-} == --uninstall ]]; then
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
     for file in "${files[@]}" "${assets[@]}" "${cats[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise,costumes}.cpython-*.pyc
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise,costumes,series_sync}.cpython-*.pyc
     rmdir -- "$app/__pycache__" "$app/assets/cats" "$app/assets" "$app" 2>/dev/null || true
     echo "已移除望远喵及登录自启动项，保留提醒设置、小猫图鉴和本地专注记录。"
     exit 0
@@ -92,7 +92,7 @@ StartupNotify=false
 StartupWMClass=miaobreak
 Categories=Utility;
 Keywords=护眼;提醒;休息;专注;MiaoBreak;Eyes;Focus;
-Actions=Focus;History;Settings;Preview;Pause;Resume;Quit;
+Actions=Focus;History;Settings;Pause;Resume;Quit;
 
 [Desktop Action Focus]
 Name=开始专注
@@ -105,10 +105,6 @@ Exec="$exe" --history
 [Desktop Action Settings]
 Name=提醒设置
 Exec="$exe" --settings
-
-[Desktop Action Preview]
-Name=预览提醒
-Exec="$exe" --preview
 
 [Desktop Action Pause]
 Name=暂停提醒

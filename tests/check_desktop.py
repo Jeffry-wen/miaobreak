@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest.mock import Mock, patch
 
@@ -75,6 +76,58 @@ class DesktopTests(unittest.TestCase):
         button = find_button(self.app.window, text)
         self.assertIsNotNone(button, text)
         button.clicked()
+
+    def wait_for_sync(self):
+        timeout = time.monotonic() + 6
+        while self.app.syncing and time.monotonic() < timeout:
+            GLib.MainContext.default().iteration(False)
+            time.sleep(.005)
+        self.assertFalse(self.app.syncing)
+
+    def test_one_click_update_opens_page_and_keeps_timer(self):
+        app = self.app
+        pack = Path(__file__).resolve().parents[1] / "series" / "collection.miao"
+        deadline = app.schedule.deadline
+        with patch("series_sync.download", return_value=pack.read_bytes()) as download:
+            app.command("album")
+            download.assert_not_called()
+            self.click("更新盲盒")
+            app.command("update-series")
+            self.assertFalse(app.window.sync_button.get_sensitive())
+            self.wait_for_sync()
+            download.assert_called_once()
+            self.assertEqual(app.window.page, 5)
+            self.assertEqual(len(app.window.grid.get_children()), 10)
+            self.assertIn("新来了", app.window.album_info.get_text())
+            self.assertTrue(app.window.sync_button.get_sensitive())
+            self.click("更新盲盒")
+            self.wait_for_sync()
+            self.assertIn("已是最新", app.window.album_info.get_text())
+        self.assertIs(app.preview_box.catalog, app.box.catalog)
+        self.assertEqual(app.schedule.deadline, deadline)
+        self.assertFalse(album_path().exists())
+        self.assertFalse(app.box.seen)
+        app.box.remaining = [app.box.catalog.extra_keys[0]]
+        app.box.until_secret = 6
+        app.command("break")
+        self.assertTrue(app.window.kitten.png)
+        self.click("休息好了")
+        app.command("album")
+        self.assertEqual(app.window.page, 5)
+        self.assertEqual(len(app.box.seen), 1)
+
+    def test_download_error_after_closing_does_not_reopen_album(self):
+        app = self.app
+        app.command("album")
+        with patch("series_sync.download", side_effect=TimeoutError()):
+            self.click("更新盲盒")
+            app.command("close")
+            self.wait_for_sync()
+        self.assertIsNone(app.window)
+        self.assertFalse(album_path().exists())
+        app.command("album")
+        self.assertIn("更新失败", app.window.album_info.get_text())
+        self.assertTrue(app.window.sync_button.get_sensitive())
 
     def test_preview_does_not_touch_timer_or_lock(self):
         app = self.app
