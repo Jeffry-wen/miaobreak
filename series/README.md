@@ -1,6 +1,6 @@
 # 发布或更新盲盒系列
 
-从 v1.3 起，Windows 和 Linux 共用 `main` 分支的 [collection.miao](collection.miao)。合并更新到这里后，用户在 **小猫图鉴 → 更新盲盒** 就能获取新内容。无需重新构建程序或发布 GitHub Release。只发布 Release 附件不会更改更新源。v1.4 起，点击同一个按钮还会检查最新正式版。系列版本号和程序版本号相互独立。
+Windows 和 Linux 从 v1.3 起、macOS 从 v1.4 起共用 `main` 分支的 [collection.miao](collection.miao)。合并更新到这里后，用户在 **小猫图鉴 → 更新盲盒** 就能获取新内容。无需重新构建程序或发布 GitHub Release。只发布 Release 附件不会更改更新源。v1.4 起，点击同一个按钮还会检查最新正式版。系列版本号和程序版本号相互独立。
 
 ## 给 Codex 的提示词
 

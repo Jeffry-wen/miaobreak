@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4">下载 v1.4 · Windows x64 和 Linux</a> ·
+  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4">下载 v1.4 · Windows、macOS 和 Linux</a> ·
   <a href="#给-codex-一句话安装或升级">一句话安装</a> ·
   <a href="#更新日志">更新日志</a>
 </p>
@@ -32,6 +32,15 @@
 确认托盘进程在运行且 --check 返回 0，保留已有图鉴、提醒设置和专注记录。
 ```
 
+### macOS 12 及以上（Apple 芯片和 Intel）
+
+```text
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4 下载 MiaoBreak-macOS-v1.4.zip 和 SHA256SUMS，
+按仓库 main 分支 README 校验、解压，在已登录的 Mac 桌面运行包内 ./install.sh，
+安装到当前用户，启用登录自启动，验证 --version、--check 和 --status，保留已有图鉴、设置和专注记录。
+遇到 macOS 安全提示时请交给我确认，不要更改系统安全设置。
+```
+
 ### Linux 桌面
 
 ```text
@@ -41,13 +50,15 @@
 用 --version、--check 和 --status 验证，保留已有图鉴、提醒设置和专注记录。
 ```
 
-复制对应系统的提示词给 Codex 即可，无需登录 GitHub。也可以按 [Windows](#windows-手动安装) 或 [Linux](#linux-手动安装) 的步骤手动安装。已有用户直接覆盖安装即可，图鉴、初遇时间、设置和专注记录都会保留。
+复制对应系统的提示词给 Codex 即可，无需登录 GitHub。也可以按 [Windows](#windows-手动安装)、[macOS](#macos-手动安装) 或 [Linux](#linux-手动安装) 的步骤手动安装。已有用户直接覆盖安装即可，图鉴、初遇时间、设置和专注记录都会保留。
 
 ## 更新日志
 
 ### [v1.4](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4) · 重温初遇与版本检查
 
-2026 年 12 月 28 日 · Windows x64 和 Linux
+2026 年 12 月 28 日 · Windows x64、macOS 和 Linux
+
+- **新增 Mac 版**。同一个安装包支持 Apple 芯片和 Intel。通过菜单栏使用提醒、专注计时和小猫图鉴，支持登录自启动。[查看安装与验证说明](#macos-手动安装)。
 
 - **重温初遇**。在图鉴点开已收集的小猫，放大看它的场景、问候语和初遇时间。点击「重播动效」可以再看一次开盒，按 Esc 回到刚才那一页。
 - **开盒动画**。正式休息、试抽和图鉴回放都有约 1.5 秒的开场。礼盒轻晃，盒盖弹起，小猫从星光里探出头。动画计入原有的 30 秒休息时间。
@@ -75,7 +86,7 @@
 - **弹窗出现就开始休息，30 秒后自动关闭，望远喵不再锁屏**。点「休息好了」或在窗口获得焦点后按 Esc 可以提前结束，也可以推迟 5 分钟。休息结束后按原间隔重新计时。
 - **整段空闲就跳过**。判断窗口和提醒间隔相同。例如每 20 分钟提醒一次，过去 20 分钟完全没有输入就跳过本轮，20 分钟后再检查。跳过时不弹窗、不抽猫，专注计时不受影响。无法读取系统空闲计数时照常提醒。
 - 空闲检测只在定时提醒到点时查询系统提供的空闲信息，不监听全局键鼠事件，不保存输入内容、鼠标轨迹或空闲时长。多显示器下，打开窗口时根据当时的指针位置选择屏幕。
-- 登录桌面后静默运行。在 Windows 通知区域左键点击小猫打开状态窗口，右键打开菜单。Linux 可以点击顶栏小猫。两个系统都可以搜索 **望远喵**，可以查看下次提醒时间、暂停或恢复。
+- 登录桌面后静默运行。在 Windows 通知区域左键点击小猫打开状态窗口，右键打开菜单。在 Mac 菜单栏或 Linux 顶栏点击小猫，可以查看下次提醒时间、暂停或恢复。
 - 提醒会在鼠标所在的显示器上居中，约占屏幕面积的 80%。小猫偶尔眨一下眼睛。关闭桌面动画后它会保持静止。
 - 正在开会时可以暂停。恢复提醒、解锁或从休眠中唤醒后按已保存的间隔重新计时。暂停后可手动恢复，也可点 **现在休息** 开始新一轮提醒。
 - **现在休息** 会立即触发一次正式提醒。只想看看效果，可以在图鉴里点 **试抽一只**。
@@ -87,7 +98,7 @@
 
 - **内置 50 款小猫，5 页图鉴**。小镇日常、出发旅行、喵喵食堂、运动乐园、四季童话，每页 9 款常规猫和 1 款隐藏猫。
 - 常规猫和隐藏猫各自随机轮换，同一轮内不重复。首次收集最晚第 12 次正式提醒就能遇见隐藏款。
-- 打开托盘菜单里的 **小猫图鉴**，也可以点状态窗口右上角的 **小猫图鉴**（Windows）或方格图标（Linux）。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
+- 在托盘或菜单栏打开 **小猫图鉴**，也可以点状态窗口右上角的 **小猫图鉴**（Windows 和 macOS）或方格图标（Linux）。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
 - 图鉴默认打开最近一次抽到的小猫所在页。点击 **上一页 / 下一页**，或在图鉴窗口中按 **← / →**、**Page Up / Page Down** 翻页。
 - **初遇时间**按本地时间显示到秒，再次抽到不会覆盖。升级会保留 v1.0 的已有小猫，原先没有记录日期的卡片显示「旧版已收集」。
 - 想先看看效果，可以在图鉴点 **试抽一只**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序。
@@ -95,7 +106,7 @@
 
 在图鉴点击 **更新盲盒**，即可下载第一期「星夜好眠」，把图鉴从 50 只扩展到 60 只。首次更新后会自动翻到新的一页，新猫仍需通过正式休息来遇见。想发布自己的系列，请看[系列发布指南](series/README.md)。
 
-两个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。
+三个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，macOS 使用 `~/Library/Application Support/MiaoBreak/cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。
 
 ### 更新与隐私
 
@@ -109,7 +120,7 @@
 
 更改间隔后从保存时重新计时，专注计时不受影响。暂停时保存会保持暂停。取消或保存原值不会重置本轮计时。
 
-Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的设置存放在 `${XDG_CONFIG_HOME:-$HOME/.config}/miaobreak/settings.json`。下次启动自动读取，更新和卸载均保留。配置缺失或无效时使用默认值。
+Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，macOS 的设置存放在 `~/Library/Application Support/MiaoBreak/interval.txt`，Linux 的设置存放在 `${XDG_CONFIG_HOME:-$HOME/.config}/miaobreak/settings.json`。下次启动自动读取，更新和卸载均保留。配置缺失或无效时使用默认值。
 
 <p align="center"><img src="docs/settings.png" width="380" alt="可直接输入提醒间隔，或选择常用分钟数"></p>
 
@@ -125,7 +136,7 @@ Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的�
 
 - 专注计时和护眼提醒独立运行。开始专注不会推迟下一次提醒。推迟或暂停提醒也会保留正在进行的专注。
 - 锁屏、休眠或正常退出会结束并保存当前这段专注。解锁后可以手动开启下一段。跨午夜的记录保留为一段，每日时长按本地日期分别计算。
-- 专注记录仅保存在本机。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\focus.tsv`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/focus.sqlite3`。计时期间约每分钟保存一次进度，意外退出时保留最近一次写入的时长。更新和卸载都保留记录。
+- 专注记录仅保存在本机。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\focus.tsv`，macOS 使用 `~/Library/Application Support/MiaoBreak/focus.tsv`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/focus.sqlite3`。计时期间约每分钟保存一次进度，意外退出时保留最近一次写入的时长。更新和卸载都保留记录。
 
 ## Windows 手动安装
 
@@ -156,6 +167,33 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 - `--check` 检查安装文件、两个快捷方式、后台进程和系统空闲检测接口，成功时退出码为 0。`--status` 只检查当前会话的实例是否响应。图形程序不输出终端文本。
 - 直接双击下载的 EXE 也可以打开状态窗口，但只有 `--install` 会配置自启动。用 `--album` 打开小猫图鉴，`--preview` 试抽。其他命令包括 `--settings`、`--history`、`--pause`、`--resume`、`--focus-start`、`--focus-stop` 和 `--quit`。
 - 卸载时在**下载目录**执行 `.\MiaoBreak.exe --uninstall`，程序会退出并移除安装文件和快捷方式，保留个人设置、图鉴及专注记录。
+
+## macOS 手动安装
+
+适用于 **macOS 12 及以上版本**，Apple 芯片与 Intel Mac 共用一个通用安装包（约 6.33 MiB）。程序使用原生 AppKit，无需另装 Python 或其他运行时。
+
+下载 [MiaoBreak-macOS-v1.4.zip](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/MiaoBreak-macOS-v1.4.zip) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/SHA256SUMS)。请保留原始 ZIP 文件。在这两个文件所在的目录打开终端，执行以下命令。
+
+```bash
+grep '  MiaoBreak-macOS-v1\.4\.zip$' SHA256SUMS | shasum -a 256 -c - &&
+ditto -x -k MiaoBreak-macOS-v1.4.zip . &&
+cd MiaoBreak-macOS-v1.4 &&
+./install.sh
+```
+
+> **首次打开前请留意**。这个版本在 Linux 上交叉编译，使用临时签名，未经 Apple Developer ID 签名或公证。已检查两个架构的程序和资源完整性，并模拟测试了安装流程。尚未在 Mac 实机验证界面、空闲检测、睡眠唤醒和登录自启动。如果系统拦截，请先核对来源和校验值，并参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。无需关闭系统安全保护。
+
+- 安装脚本把应用放在 `~/Applications/MiaoBreak.app`，在 `~/Library/LaunchAgents/` 创建登录自启动项，随后启动菜单栏小猫。无需 sudo。只双击应用可以体验功能，不会设置自启动。
+- 点击菜单栏的小猫即可打开状态、图鉴、专注记录和提醒设置。要在终端验证，请使用下方命令。`--check` 检查对应安装路径的后台进程和必要资源。
+- 更新时重新运行新版安装脚本。要卸载，请在解压后的目录运行 `./uninstall.sh`。图鉴、扩展包、设置和专注记录保留在 `~/Library/Application Support/MiaoBreak/`。
+
+```bash
+app="$HOME/Applications/MiaoBreak.app/Contents/MacOS/MiaoBreak"
+"$app" --version
+"$app" --check
+"$app" --status
+launchctl print "gui/$(id -u)/io.github.JeffryWen.MiaoBreak"
+```
 
 ## Linux 手动安装
 
@@ -213,6 +251,10 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 librsvg2-common
 
 修复问题、改进文档、绘制原创小猫，都欢迎 [提交 Pull Request（PR）](https://github.com/Jeffry-wen/miaobreak/compare)。可以先 Fork 仓库，在自己的分支上修改，再向 `main` 发起 PR。请简单说明改了什么、在哪个平台上验证过。界面改动可以附一张预览图。
 
+### [Contributors](https://github.com/Jeffry-wen/miaobreak/graphs/contributors)
+
+[Jeffry-wen](https://github.com/Jeffry-wen) 发起并维护望远喵，[Codex](https://github.com/codex) 作为 AI 编程助手参与功能开发、测试和打包。
+
 ## 开发与测试
 
 ### Linux
@@ -236,3 +278,20 @@ sudo apt install g++ g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64 python3-gi g
 g++ -std=c++17 tests/windows_model.cpp -o dist/test-model
 ./dist/test-model
 ```
+
+### macOS
+
+[Mac 源码](macos/)与 Windows 版共用计时、抽取和专注逻辑，并使用同一份插画和图鉴数据。Mac 版在 v1.4 发布后补充到同一个 Release，原始 v1.4 标签保持不变。[查看对应的 Mac 构建提交](https://github.com/Jeffry-wen/miaobreak/tree/030a5cd425e174836c5f56c63eea3ec2cab8de2e)。
+
+在 Mac 上用 Xcode 命令行工具构建时，可复用已校验的 v1.4 安装包内的资源目录。下面假设已把安装包解压到下载目录，命令在仓库根目录运行。
+
+```bash
+export MIAOBREAK_ART_PATH="$HOME/Downloads/MiaoBreak-macOS-v1.4/MiaoBreak.app/Contents/Resources"
+./release.sh --macos
+xcrun clang++ -std=c++17 -fobjc-arc tests/mac_catalog.mm macos/Catalog.mm \
+  -framework Foundation -framework ImageIO -framework CoreGraphics -o dist/test-catalog
+./dist/test-catalog "$MIAOBREAK_ART_PATH"
+c++ -std=c++17 tests/mac_state.cpp -o dist/test-state && ./dist/test-state
+```
+
+在 Linux 上交叉编译需要可用的 macOS SDK（设置 `SDKROOT`）、Clang、LLD、`llvm-lipo`、`rcodesign`、`zip` 和 `shasum`。未指定 `MIAOBREAK_ART_PATH` 时，脚本会用 Python、PyGObject、GdkPixbuf、SVG 加载器和 Pillow 生成资源。准备好全部平台的构建环境后，执行 `./release.sh --all` 生成三个安装包和统一的 `SHA256SUMS`。
