@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1296" height="660" viewBox="0 0 432 220">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#abe2df"/><stop offset=".66" stop-color="#fff5cd"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#afdeda"/><stop offset="1" stop-color="#56b2aa"/>
+    </linearGradient>
+    <linearGradient id="fur" x2="0" y2="1">
+      <stop stop-color="#fffdf0"/><stop offset="1" stop-color="#ffe9cb"/>
+    </linearGradient>
+    <g id="fir">
+      <path d="M0 0 Q-4 13-11 20L-6 19Q-9 26-16 33L-8 31L-20 47Q-8 44-2 45V53H2V45Q12 45 20 47L9 31L16 33Q9 26 7 19L12 20Q5 13 0 0"/>
+    </g>
+    <g id="flower">
+      <path fill="#fff9dc" d="M0-2C-7-11-10 0-4 1C-13 7-2 11 0 5C4 13 11 5 5 2C15-2 6-9 3-4C4-13-5-11 0-2"/>
+      <circle cy="1" r="2.8" fill="#ffbc57"/>
+    </g>
+    <path id="shine" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#fffbe1"/>
+    <path id="cloud" d="M0 12C2 5 12 4 18 6C19-8 40-10 46 3C57-2 65 7 64 9Q73 8 77 12Z" fill="#ffffed"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H432V220H0z"/>
+  <circle fill="#fff7d5" opacity=".36" cx="328" cy="65" r="41"/>
+  <circle fill="#ffefb6" cx="328" cy="65" r="30"/>
+  <circle fill="#ffce72" cx="328" cy="65" r="26"/>
+  <g opacity=".93">
+    <use xlink:href="#cloud" x="276" y="69" transform="translate(44 12) scale(.82)"/>
+    <use xlink:href="#cloud" x="-28" y="57" transform="scale(1.3 1.2)"/>
+    <use xlink:href="#cloud" x="78" y="53"/>
+    <use xlink:href="#cloud" x="363" y="75"/>
+    <use xlink:href="#cloud" transform="translate(165 29) scale(.58)"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#fffff0" stroke-width="2" d="M52 78H91M109 70H132M341 81H365M375 63H401M147 41H175M271 52H279"/>
+    <path stroke="#508887" stroke-width="2.2" d="M232 37Q238 35 243 40Q244 33 251 30M209 49Q215 47 218 52Q220 47 224 46M258 55Q263 54 266 58Q267 53 272 52"/>
+  </g>
+  <!-- Distant snowy ridges and lake -->
+  <path fill="#a4cfbf" d="M0 99L50 82L85 102L122 76Q125 73 130 76L170 104L200 90L242 112L311 83L342 110L389 77L432 93V175H0"/>
+  <path fill="#7dbab2" d="M0 125L52 100L68 105L109 83Q114 80 119 84L186 130L255 120L285 94L297 98L341 72Q346 69 350 72L418 126L432 118V166H0"/>
+  <path fill="#fff7df" d="M83 97L109 83Q114 80 119 84L146 103L125 97L120 101L109 94L100 99L97 95ZM314 88L341 72Q346 69 350 72L376 93L352 85L347 89L337 84L328 89L325 86Z"/>
+  <path fill="#58a397" d="M0 95Q47 82 95 122Q120 138 170 132L254 139Q290 119 334 120Q389 119 432 91V174H0"/>
+  <path fill="url(#lake)" d="M0 142H432V214H0z"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2" stroke="#fffbdb" opacity=".85">
+    <path d="M77 149H134M118 155H151M305 146H387M317 151H337M299 158H357M316 166H352M319 175H326M110 175H123M89 162H100M329 181H346"/>
+  </g>
+  <path fill="#388b7b" d="M0 105Q66 118 119 150Q69 152 0 166ZM432 109Q393 109 357 143L327 151L432 156Z"/>
+  <g fill="#388b7b">
+    <use xlink:href="#fir" transform="translate(56 106) scale(.68)"/><use xlink:href="#fir" transform="translate(77 119) scale(.54)"/>
+    <use xlink:href="#fir" transform="translate(361 121) scale(.52)"/><use xlink:href="#fir" transform="translate(382 102) scale(.72)"/>
+    <use xlink:href="#fir" transform="translate(399 92) scale(.97)"/>
+  </g>
+  <g fill="#216f65">
+    <use xlink:href="#fir" transform="translate(7 80) scale(1.64)"/><use xlink:href="#fir" transform="translate(33 101) scale(1.39)"/>
+    <use xlink:href="#fir" transform="translate(53 132) scale(1)"/><use xlink:href="#fir" transform="translate(426 84) scale(1.77)"/>
+    <use xlink:href="#fir" transform="translate(396 118) scale(1.3)"/>
+  </g>
+  <path fill="#569f66" d="M0 136Q65 142 129 197L264 215Q345 166 432 145V220H0"/>
+  <path fill="#246b54" d="M0 169Q29 148 54 174Q80 159 94 186Q110 174 139 207H283Q319 175 350 181Q362 156 390 167Q410 149 432 154V220H0"/>
+  <path fill="#9dce79" d="M0 220V170Q19 163 31 194Q28 145 48 150Q66 155 53 190Q80 164 86 180Q91 190 66 204Q86 191 109 211L155 220ZM432 220V162Q422 158 409 190Q406 145 390 154Q378 162 394 191Q359 167 358 184Q358 196 379 205Q365 200 341 215L299 220Z"/>
+  <path fill="#469365" d="M0 172Q20 174 24 202Q43 172 52 188Q55 195 44 205Q72 190 89 203Q110 194 133 220H0ZM432 179Q405 169 397 203Q373 180 364 201Q342 193 308 220H432Z"/>
+  <use xlink:href="#flower" x="24" y="181"/><use xlink:href="#flower" transform="translate(71 194) scale(.7)"/>
+  <use xlink:href="#flower" x="395" y="193"/><use xlink:href="#flower" transform="translate(420 172) scale(.65)"/>
+  <use xlink:href="#flower" transform="translate(352 201) scale(.68)"/>
+  <use xlink:href="#shine" x="116" y="116"/><use xlink:href="#shine" x="312" y="103"/>
+  <use xlink:href="#shine" transform="translate(133 103) scale(.54)"/><use xlink:href="#shine" transform="translate(325 113) scale(.6)"/>
+  <!-- Marmalade kitten -->
+  <g stroke="#744834" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffb55f" d="M261 211Q307 212 307 175C307 142 344 144 340 177Q333 224 285 226H257Z"/>
+    <path stroke="#e18442" stroke-width="8" d="M313 176L334 180M306 194L323 202"/>
+    <path fill="url(#fur)" d="M148 220Q153 161 216 155Q283 162 286 220"/>
+    <path fill="#659e79" d="M156 172Q204 197 273 170L262 194Q212 215 166 195Z"/>
+    <circle cx="216" cy="201" r="10" fill="#ffd067" stroke-width="3"/>
+    <path stroke-width="3" d="M216 205V210"/>
+    <path fill="#fff4db" d="M143 124Q139 101 148 70Q152 60 161 65Q180 72 193 86Q216 81 239 86Q254 71 273 65Q282 61 285 71Q294 101 289 125C306 167 274 191 216 191C157 191 126 167 143 124Z"/>
+    <path stroke="none" fill="#ffb65f" d="M145 125Q141 101 150 71Q152 62 160 67Q180 74 192 88Q208 85 222 86C215 119 199 135 181 146Q160 158 139 149Q138 137 145 125Z"/>
+    <path stroke="none" fill="#ffb65f" d="M240 88Q256 72 274 67Q282 64 283 73Q292 101 287 125Q264 119 240 88Z"/>
+    <path stroke="none" fill="#ed8d47" d="M183 88Q197 85 200 87Q187 116 183 88ZM166 112Q166 122 144 129L147 115Q155 111 166 112ZM166 129Q172 136 140 145L141 134Z"/>
+    <path fill="#ffac98" stroke-width="2.6" d="M155 106Q154 95 159 79Q173 85 178 93Q166 97 155 106ZM255 93Q261 86 274 80Q279 92 278 107Q268 98 255 93Z"/>
+    <g stroke="none" fill="#f79b84" opacity=".78">
+      <ellipse cx="167" cy="153" rx="14" ry="7"/><ellipse cx="265" cy="153" rx="14" ry="7"/>
+    </g>
+    <g fill="none" stroke-width="3">
+      <path d="M153 143L125 137M152 151L122 154M154 159L132 169M279 143L307 137M280 151L310 154M278 159L300 169"/>
+    </g>
+    <path fill="none" stroke-width="5.2" d="M171 140Q181 126 192 140M240 140Q251 126 261 140"/>
+    <path fill="#ff9392" stroke-width="2.8" d="M206 157Q216 181 226 157L216 151Z"/>
+    <path fill="none" d="M201 153Q208 163 216 152Q224 163 231 153"/>
+    <path fill="#744834" d="M212 148Q216 147 220 148L216 151Z"/>
+  </g>
+  <!-- Sunlit sill -->
+  <path fill="#fffdf7" d="M0 218Q221 203 432 218V220H0Z"/>
+  <g stroke="#744834" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#fff4db" stroke-width="3.4" d="M127 211C129 188 170 187 174 209Q177 219 150 219Q126 220 127 211ZM258 209C262 187 303 188 305 211Q306 220 282 219Q255 219 258 209Z"/>
+    <path fill="none" stroke-width="2.7" d="M141 217L142 210M155 217L155 210M277 217L277 210M291 217L290 210"/>
+  </g>
+</svg>

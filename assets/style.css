@@ -1,0 +1,75 @@
+window#miaobreak, #miaobreak * {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+  border: none;
+  color: #204e44;
+  font-family: "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
+}
+#miaobreak .card {
+  background-color: #fffdf7;
+  padding-bottom: 26px;
+}
+#miaobreak .rounded {
+  border-radius: 26px;
+  box-shadow: 0 8px 25px alpha(#193630, .25), 0 1px 4px alpha(#18372d, .12);
+}
+#miaobreak .hero {
+  background-image: url("valley.svg");
+  background-size: 100% 100%;
+  min-width: 432px;
+  min-height: 220px;
+}
+#miaobreak .rounded .hero { border-radius: 26px 26px 0 0; }
+#miaobreak .brand {
+  background-image: url("paw.svg");
+  background-size: 17px 17px;
+  background-position: left center;
+  background-repeat: no-repeat;
+  padding-left: 23px;
+  color: #205f54;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+#miaobreak .title {
+  color: #173f37;
+  font-size: 26px;
+  font-weight: 800;
+}
+#miaobreak .info {
+  color: #526d63;
+  font-size: 15px;
+  font-weight: 500;
+}
+#miaobreak progressbar { padding: 0; min-height: 6px; }
+#miaobreak trough, #miaobreak progress {
+  min-height: 6px;
+  border-radius: 4px;
+  background-color: #e5eee6;
+}
+#miaobreak progress { background-color: #58aa8a; }
+#miaobreak button {
+  padding: 0 6px;
+  min-height: 46px;
+  border-radius: 14px;
+  background-color: #e6f1e9;
+  transition: background-color 140ms ease-out;
+}
+#miaobreak button * { font-size: 15px; font-weight: 700; color: #226854; }
+#miaobreak button:hover { background-color: #d5e9dd; }
+#miaobreak button:active { background-color: #c4dfce; }
+#miaobreak button.primary { background-color: #18745b; }
+#miaobreak button.primary * { color: #ffffff; }
+#miaobreak button.primary:hover { background-color: #126049; }
+#miaobreak button.primary:active { background-color: #10533f; }
+#miaobreak button:focus { outline: 2px solid #efaa59; outline-offset: 2px; }
+#miaobreak button.close {
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: alpha(#fffdf7, .63);
+}
+#miaobreak button.close:hover { background-color: #fffdf7; }
