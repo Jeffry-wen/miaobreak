@@ -14,9 +14,7 @@
 <p align="center">
   <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4">下载 v1.4 · Windows x64 和 Linux</a> ·
   <a href="#给-codex-一句话安装或升级">一句话安装</a> ·
-  <a href="#更新日志">更新日志</a> ·
-  <a href="https://github.com/Jeffry-wen/miaobreak/issues/new">提 Issue</a> ·
-  <a href="https://github.com/Jeffry-wen/miaobreak/compare">提交 PR</a>
+  <a href="#更新日志">更新日志</a>
 </p>
 
 <p align="center">
