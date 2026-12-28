@@ -1,3 +1,4 @@
+# MiaoBreak · Jeffry＆Lumos
 """Vector parts for the illustrated visitors. Render one SVG at the requested size.
 Both GTK and the Windows compiler use the same geometry, including the blinking eyes.
 """

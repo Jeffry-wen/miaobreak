@@ -1,3 +1,4 @@
+# MiaoBreak · Jeffry＆Lumos
 """Shared album order and local draws. Each page ends with a hidden kitten."""
 import json
 import os

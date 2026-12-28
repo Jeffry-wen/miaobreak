@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+# MiaoBreak · Jeffry＆Lumos
 """望远喵 · a small, offline desktop break timer."""
 import argparse
 import os
