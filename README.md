@@ -4,9 +4,18 @@
 
 <h1 align="center">望远喵 · MiaoBreak v1.0</h1>
 
-<p align="center">让小猫陪你专注，定时提醒你看看远处、起身动一动、喝杯水。</p>
+<p align="center"><strong>AI 时代「大睡理论」和「健身理论」的践行者</strong></p>
 
-<p align="center"><a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0">下载 v1.0 · Windows x64 和 Linux 版</a></p>
+<p align="center">
+  让 AI 跑任务，咱们去跑两步。该练就练，该睡就睡，身体健康排第一。<br>
+  你专注时，望远喵会定时喊你看看远处、起身动一动、喝口水。
+</p>
+
+<p align="center">
+  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0">下载 v1.0 · Windows x64 和 Linux 版</a> ·
+  <a href="https://github.com/Jeffry-wen/miaobreak/issues/new">提 Issue</a> ·
+  <a href="https://github.com/Jeffry-wen/miaobreak/compare">提交 PR</a>
+</p>
 
 ## 给 Codex 一句话安装
 
@@ -26,7 +35,7 @@
 用 --version、--check 和 --status 验证，测试时不要真的锁屏。
 ```
 
-私有仓库需要在目标机器上登录有访问权限的 GitHub 账号。可以直接复制对应系统的整句给 Codex。
+复制对应系统的提示词给 Codex 即可。安装包可以直接下载，无需登录 GitHub。
 
 <p align="center">
   <img src="docs/reminder.png" width="880" alt="小猫举起肉垫，头顶一只小黄鸟，提醒你远眺、活动、喝水。可以推迟 5 分钟或立即锁屏。">
@@ -81,7 +90,7 @@ Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的�
 
 [下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。原生 Windows 机器的锁屏、休眠和重新登录仍需实机验证。
 
-在有仓库访问权限的机器上下载 `MiaoBreak.exe` 和 `SHA256SUMS`，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+下载 [MiaoBreak.exe](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.0/MiaoBreak.exe) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.0/SHA256SUMS)，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```powershell
 gh release download v1.0 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
@@ -109,7 +118,7 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 
 ## Linux 手动安装
 
-在已登录的 Linux 图形桌面，使用当前用户从 [v1.0 发布页](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0) 下载 `MiaoBreak-linux-v1.0.tar.gz` 和 `SHA256SUMS`。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+在 Linux 图形桌面上下载 [MiaoBreak-linux-v1.0.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.0/MiaoBreak-linux-v1.0.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.0/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```bash
 gh release download v1.0 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.0.tar.gz -p SHA256SUMS
@@ -156,6 +165,12 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ```
 
 安装位置默认为 `~/.local/share/miaobreak/`，应用入口在 `~/.local/share/applications/`，登录自启动项在 `~/.config/autostart/`。支持 `XDG_DATA_HOME` 和 `XDG_CONFIG_HOME`。卸载时在解压目录或源码目录执行 `./install.sh --uninstall`。
+
+## 反馈与贡献
+
+遇到问题，或想让哪只新小猫来敲屏幕？欢迎 [提 Issue](https://github.com/Jeffry-wen/miaobreak/issues/new)。如果是程序故障，请附上操作系统、望远喵版本、复现步骤和实际现象。贴截图或日志前，记得遮住个人信息。
+
+修复问题、改进文档、绘制原创小猫，都欢迎 [提交 Pull Request（PR）](https://github.com/Jeffry-wen/miaobreak/compare)。可以先 Fork 仓库，在自己的分支上修改，再向 `main` 发起 PR。请简单说明改了什么、在哪个平台上验证过。界面改动可以附一张预览图。
 
 ## 开发与测试
 

@@ -1,6 +1,6 @@
 # 望远喵的安装与验证
 
-先阅读 README，按用户目标系统选用对应的安装步骤。Windows 和 Linux 当前版本均为 v1.0，安装包来自同一个 GitHub Release。安装到当前桌面用户，不需要切换到管理员或 root。私有仓库需使用有权访问的账号。
+先阅读 README，按用户目标系统选用对应的安装步骤。Windows 和 Linux 当前版本均为 v1.0，安装包来自同一个 GitHub Release。安装到当前桌面用户，不需要切换到管理员或 root。从 README 的公开下载链接获取安装包和校验文件即可，无需登录 GitHub。下文的命令适用于已登录 GitHub CLI 的用户。
 
 ## Windows 10 / 11 x64
 
