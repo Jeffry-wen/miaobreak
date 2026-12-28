@@ -6,7 +6,15 @@
 namespace miao {
 namespace gd = Gdiplus;
 using std::to_wstring;
-enum class Page { Hidden, Main, Settings, History, Preview, Reminder, Error };
+enum class Page { Hidden, Main, Settings, History, Album, Preview, Reminder, Error };
+struct KittenInfo {
+    const wchar_t *name, *greeting;
+    int scene, art;
+};
+#include "kittens.hpp"
+static_assert(std::size(Kittens) == Secret + 1);
+constexpr int Parcel = 109;
+constexpr Tick RevealDuration = 260;
 constexpr unsigned Ink=0x173f37, Green=0x18745b, Muted=0x526d63, Cream=0xfffdf7,
                    White=0xffffff, Mint=0xe6f1e9, Light=0xedf5eb, Peach=0xffd892;
 inline gd::Color rgb(unsigned c) { return gd::Color(0xff000000u | c); }
@@ -32,15 +40,36 @@ struct Sprite {
         stream = nullptr;
     }
     ~Sprite() { release(); }
-    void draw(gd::Graphics& g, int id, float x,float y,float w,float h) {
-        if (!stream) {
+    void draw(gd::Graphics& g, int id, float x,float y,float w,float h, float alpha, bool thumbnail) {
+        if (!bitmap) {
             auto res = FindResourceW(nullptr, MAKEINTRESOURCEW(id), RT_RCDATA);
             if (!res) return;
             const auto bytes = static_cast<const BYTE*>(LockResource(LoadResource(nullptr, res)));
             stream = SHCreateMemStream(bytes, SizeofResource(nullptr, res));
             if (stream) bitmap.reset(gd::Bitmap::FromStream(stream));
+            // Retain only compact thumbnails while the album is open.
+            if (bitmap && thumbnail && bitmap->GetWidth() > 2*w) {
+                auto mini = std::make_unique<gd::Bitmap>(roundi(2*w),roundi(2*h),PixelFormat32bppPARGB);
+                gd::Graphics target(mini.get());
+                target.SetInterpolationMode(gd::InterpolationModeHighQualityBilinear);
+                if (target.DrawImage(bitmap.get(),0,0,roundi(2*w),roundi(2*h))==gd::Ok) {
+                    release();
+                    bitmap = std::move(mini);
+                }
+            }
         }
-        if (bitmap) g.DrawImage(bitmap.get(), gd::RectF(x,y,w,h));
+        if (!bitmap) return;
+        if (alpha >= 1) {
+            g.DrawImage(bitmap.get(), gd::RectF(x,y,w,h));
+            return;
+        }
+        gd::ColorMatrix matrix{};
+        for (int i=0;i<5;i++) matrix.m[i][i] = 1;
+        matrix.m[3][3] = alpha;
+        gd::ImageAttributes style;
+        style.SetColorMatrix(&matrix);
+        g.DrawImage(bitmap.get(),gd::RectF(x,y,w,h),0,0,float(bitmap->GetWidth()),
+                    float(bitmap->GetHeight()),gd::UnitPixel,&style);
     }
 };
 
@@ -53,6 +82,9 @@ struct View {
     HFONT inputFont = nullptr;
     Schedule schedule;
     Focus focus;
+    KittenBox collection;
+    unsigned kitten = 0;
+    Tick revealAt = 0;
     Page page = Page::Hidden;
     Tick previewEnd = 0;
     bool blink = false;
@@ -60,7 +92,7 @@ struct View {
     float scale = 1;
     int hover = 0, keyboard = 0, pressed = 0;
     wstring message;
-    Sprite sprites[8];
+    Sprite sprites[Parcel + 2 * std::size(Kittens) - 100];
     std::vector<Button> controls;
     const wchar_t* typeface = L"Microsoft YaHei UI";
 
@@ -102,13 +134,14 @@ struct View {
     }
     void layout(Page next) {
         removeInput();
+        if (large() || page==Page::Album || next==Page::Hidden)
+            for (auto& sprite : sprites) sprite.release();
         controls.clear();
         hover = keyboard = pressed = offset = 0;
         message.clear();
         page = next;
         if (page == Page::Hidden) {
             ShowWindow(window, SW_HIDE);
-            for (auto& sprite : sprites) sprite.release();
             return;
         }
         POINT cursor{};
@@ -125,9 +158,10 @@ struct View {
         } else {
             UINT dpi = 96, y = 96;
             GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi, &y);
-            int baseH = page==Page::Main ? 510 : page==Page::Error ? 402 : 566;
-            scale = std::min({dpi/96.f, workW/432.f, workH/float(baseH)});
-            width = roundi(432*scale);
+            int baseH = page==Page::Main ? 510 : page==Page::Album ? 625 : page==Page::Error ? 402 : 566;
+            int baseW = page==Page::Album ? 552 : 432;
+            scale = std::min({dpi/96.f, workW/float(baseW), workH/float(baseH)});
+            width = roundi(baseW*scale);
             height = roundi(baseH*scale);
         }
         int corner = roundi(44*scale);
@@ -150,19 +184,22 @@ struct View {
         UpdateWindow(window);
     }
 
-    void image(gd::Graphics& g,int id,float x,float y,float w,float h) {
-        sprites[id-101].draw(g,id,x,y,w,h);
+    void image(gd::Graphics& g,int id,float x,float y,float w,float h,float alpha=1) {
+        if (alpha>0) sprites[id-101].draw(g,id,x,y,w,h,alpha,page==Page::Album);
     }
-    void box(gd::Graphics& g,float x,float y,float w,float h,float r,unsigned color) {
-        if (w <= 0 || h <= 0) return;
-        gd::SolidBrush brush(rgb(color));
+    void rounded(gd::GraphicsPath& p,float x,float y,float w,float h,float r) {
         float d = std::min({2*r,w,h});
-        gd::GraphicsPath p;
         p.AddArc(x,y,d,d,180,90);
         p.AddArc(x+w-d,y,d,d,270,90);
         p.AddArc(x+w-d,y+h-d,d,d,0,90);
         p.AddArc(x,y+h-d,d,d,90,90);
         p.CloseFigure();
+    }
+    void box(gd::Graphics& g,float x,float y,float w,float h,float r,unsigned color) {
+        if (w <= 0 || h <= 0) return;
+        gd::SolidBrush brush(rgb(color));
+        gd::GraphicsPath p;
+        rounded(p,x,y,w,h,r);
         g.FillPath(&brush,&p);
     }
     void text(gd::Graphics& g,const wstring& t,float x,float y,float w,float h,float px,
@@ -189,7 +226,10 @@ struct View {
         image(g,101,0,0,432,220);
         image(g,105,20,19,18,18);
         text(g,AppName,42,12,64,31,16,Ink,true);
-        if (page==Page::Main) button(g,Settings,L"设置",315,13,57,32,Cream,Green,14);
+        if (page==Page::Main) {
+            button(g,Album,L"小猫图鉴",219,13,86,32,Cream,Green,14);
+            button(g,Settings,L"设置",315,13,57,32,Cream,Green,14);
+        }
         button(g,Hide,L"×",383,13,32,32,Cream,Green,21);
         auto heading = page == Page::Main ? title(time) : page == Page::Settings ? L"提醒间隔" :
                        page == Page::History ? L"专注记录" : L"这次没能锁屏";
@@ -245,24 +285,68 @@ struct View {
         }
     }
 
+    void portrait(gd::Graphics& g, int id, float center, float y, float unit,
+                  float alpha=1, bool eyes=true) {
+        image(g,id,center-400*unit,y,800*unit,460*unit,alpha);
+        if (id!=Parcel && eyes)
+            image(g,104,center-105*unit,y+216*unit,210*unit,64*unit,alpha);
+    }
+    void album(gd::Graphics& g) {
+        image(g,105,22,20,18,18);
+        text(g,AppName,44,13,64,31,16,Ink,true);
+        button(g,Hide,L"×",502,13,32,32,Mint,Green,21);
+        text(g,L"小猫图鉴",0,59,552,42,27,Ink,true);
+        unsigned discovered=0;
+        for (unsigned i=0; i<std::size(Kittens); ++i) {
+            const auto& cat=Kittens[i];
+            bool special=i==Secret, known=collection.collected(i);
+            if (known) ++discovered;
+            const float x=special ? 24 : 24+172*(i%3), y=147+133*(i/3), w=special ? 504 : 160;
+            gd::GraphicsPath tile;
+            rounded(tile,x,y,w,92,16);
+            auto state=g.Save();
+            g.SetClip(&tile);
+            if (known) image(g,cat.scene,x,y,w,92);
+            else box(g,x,y,w,92,16,special ? 0xfff0c8 : Mint);
+            portrait(g,known ? cat.art : Parcel,x+w/2,y,.2f);
+            g.Restore(state);
+            wstring caption=known ? cat.name : L"未遇见";
+            if (special) caption=known ? L"★ 隐藏款 · "+caption : L"★ 隐藏款";
+            text(g,caption,x,y+94,w,29,15,known ? Ink : Muted,known);
+        }
+        text(g,L"已遇见 "+to_wstring(discovered)+L" / "+to_wstring(std::size(Kittens))
+             +L" 只  ·  正式休息时解锁",0,105,552,28,15,Muted);
+        button(g,Back,L"返回",24,551,246,48);
+        button(g,Preview,L"试抽一只",282,551,246,48,Green,White);
+    }
     void reminder(gd::Graphics& g, Tick time) {
         const bool preview = page == Page::Preview;
         const auto end = preview ? previewEnd : schedule.deadline;
         const auto left = end>time ? end-time : 0;
         const float s=std::min(width/1060.f,height/900.f), center=width/2.f;
         const float scene=std::min(height*.52f,width*.52f), unit=scene/460.f;
-        image(g,102,0,0,width,scene);
-        image(g,103,center-400*unit,0,800*unit,scene);
-        if (!blink) image(g,104,center-105*unit,216*unit,210*unit,64*unit);
-        image(g,105,32*s,28*s,26*s,26*s);
-        text(g,AppName,62*s,19*s,90*s,43*s,23*s,Ink,true);
+        const auto& cat=Kittens[kitten];
+        const bool opening=time<revealAt;
+        float fade=opening ? 0.f : !revealAt ? 1.f : std::min(1.f,float(time-revealAt)/RevealDuration);
+        image(g,cat.scene,0,0,width,scene);
+        portrait(g,Parcel,center,0,unit,1-fade);
+        portrait(g,cat.art,center,0,unit,fade,!blink);
+        box(g,30*s,22*s,142*s,48*s,24*s,Cream);
+        image(g,105,45*s,33*s,26*s,26*s);
+        text(g,AppName,74*s,24*s,86*s,43*s,23*s,Ink,true);
         if (preview) button(g,Hide,L"×",width-62*s,20*s,42*s,42*s,Cream,Green,24*s);
         else if (focus.running) {
             box(g,width-248*s,24*s,220*s,44*s,22*s,Cream);
             text(g,L"本次专注  "+duration(focus.elapsed(time)),width-248*s,24*s,220*s,44*s,18*s,Green,true);
         }
-        const float y = scene + (height-scene-322*s)/2;
-        text(g,L"喵～该休息一下啦！",0,y,width,66*s,48*s,Ink,true);
+        const float y = scene + (height-scene-352*s)/2 + 30*s;
+        bool special=!opening && kitten==Secret;
+        wstring tag=opening ? L"休息盲盒" : special ? wstring(L"★ 隐藏款  ·  ")+cat.name
+                         : L"No. 0"+to_wstring(kitten+1)+L"   ·   "+cat.name;
+        float tagWidth=(opening ? 118 : special ? 236 : 202)*s;
+        box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,special ? 0xfff0c8 : Mint);
+        text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,special ? 0x8f5220 : Green,true);
+        text(g,opening ? L"猜猜谁来啦？" : cat.greeting,0,y+8*s,width,65*s,43*s,Ink,true);
         const wchar_t* prompts[] = {L"看看远处",L"起身动一动",L"喝杯水"};
         const float positions[] = {-322, -86, 176};
         for (int i=0;i<3;i++) {
@@ -276,7 +360,7 @@ struct View {
              0,y+170*s,width,40*s,21*s,Muted,true);
         box(g,center-288*s,y+221*s,576*s,8*s,4*s,Mint);
         box(g,center-288*s,y+221*s,576*s*std::min(1.f,float(left)/Warning),8*s,4*s,0x58aa8a);
-        button(g,preview ? Preview : SnoozeNow,preview ? L"重新预览" : L"推迟 5 分钟",
+        button(g,preview ? Preview : SnoozeNow,preview ? L"再抽一只" : L"推迟 5 分钟",
                center-288*s,y+256*s,279*s,64*s,Mint,Green,22*s);
         button(g,preview ? Hide : LockNow,preview ? L"结束预览" : L"立即锁屏",
                center+9*s,y+256*s,279*s,64*s,Green,White,22*s);
@@ -294,7 +378,9 @@ struct View {
             g.Clear(rgb(Cream));
             g.ScaleTransform(scale,scale);
             controls.clear();
-            if (large()) reminder(g,now()); else small(g,now());
+            if (large()) reminder(g,now());
+            else if (page==Page::Album) album(g);
+            else small(g,now());
         }
         BitBlt(dc,0,0,width,height,buffer,0,0,SRCCOPY);
         SelectObject(buffer,old);

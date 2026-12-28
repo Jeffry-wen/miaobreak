@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <ctime>
+#include <random>
 #include <vector>
 
 namespace miao {
@@ -12,6 +13,43 @@ inline bool valid(int minutes) { return minutes >= 1 && minutes <= 1440; }
 
 enum class Phase { Waiting, Snoozed, Warning, Paused, Locked };
 enum class Event { None, Remind, Lock };
+
+// Bit positions are the permanent album numbers in surprise.py, starting at zero.
+constexpr unsigned RegularCount = 6, Secret = RegularCount;
+constexpr unsigned RegularMask = (1u << RegularCount) - 1;
+constexpr unsigned AlbumMask = RegularMask | (1u << Secret);
+
+struct KittenBox {
+    unsigned seen = 0, remaining = 0, last = 0, untilSecret = 0;
+
+    bool collected(unsigned id) const { return seen & (1u << id); }
+    bool validSave() const {
+        return last <= Secret && collected(last) && !(seen & ~AlbumMask)
+            && !(remaining & ~RegularMask) && !(remaining & (1u << last))
+            && untilSecret >= 1 && untilSecret <= 12;
+    }
+
+    template<class Generator> unsigned draw(Generator& rng, bool preview) {
+        auto choose = [&](unsigned low, unsigned high) {
+            return std::uniform_int_distribution<unsigned>(low, high)(rng);
+        };
+        if (!preview && !untilSecret) untilSecret = choose(1, 12);
+        if (!preview && untilSecret == 1) {
+            last = Secret;
+            untilSecret = choose(7, 12);
+        } else {
+            if (!remaining) remaining = RegularMask;
+            unsigned options[RegularCount], count = 0;
+            for (unsigned i = 0; i < RegularCount; ++i)
+                if ((remaining & (1u << i)) && i != last) options[count++] = i;
+            last = options[choose(0, count - 1)];
+            remaining &= ~(1u << last);
+            if (!preview) --untilSecret;
+        }
+        if (!preview) seen |= 1u << last;
+        return last;
+    }
+};
 
 struct Schedule {
     int minutes = DefaultMinutes;

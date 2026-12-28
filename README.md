@@ -2,16 +2,18 @@
   <img src="assets/miaobreak.svg" width="72" alt="望远喵">
 </p>
 
-<h1 align="center">望远喵 · MiaoBreak</h1>
+<h1 align="center">望远喵 · MiaoBreak v1.0</h1>
 
 <p align="center">让小猫陪你专注，定时提醒你看看远处、起身动一动、喝杯水。</p>
+
+<p align="center"><a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0">下载 v1.0 · Windows x64 和 Linux 版</a></p>
 
 ## 给 Codex 一句话安装
 
 ### Windows 10 / 11（x64）
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak 的 Windows Release 下载 MiaoBreak.exe 和 SHA256SUMS，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0 下载 MiaoBreak.exe 和 SHA256SUMS，
 按 README 校验后用 --install 安装到当前用户，启用登录自启动，
 确认托盘进程在运行且 --check 返回 0，测试时不要真的锁屏。
 ```
@@ -19,9 +21,9 @@
 ### Linux 桌面
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak 获取望远喵，
-按 README 用 ./install.sh 安装到这台 Linux 的当前用户，启用登录自启动并立即在后台运行，
-用 --check 和 --status 验证，测试时不要真的锁屏。
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0 下载 MiaoBreak-linux-v1.0.tar.gz 和 SHA256SUMS，
+按 README 校验、解压，用 ./install.sh 安装到这台 Linux 的当前用户，启用登录自启动并立即在后台运行，
+用 --version、--check 和 --status 验证，测试时不要真的锁屏。
 ```
 
 私有仓库需要在目标机器上登录有访问权限的 GitHub 账号。可以直接复制对应系统的整句给 Codex。
@@ -39,15 +41,15 @@
 - 托盘里的 **预览提醒** 只展示效果。**现在休息** 会启动正式锁屏倒计时。
 - 关闭状态窗口后继续计时。要结束本次运行，选择 **退出望远喵**。下次登录会重新启动。
 
-## 休息盲盒 · Linux 版
+## 休息盲盒和小猫图鉴
 
 每次正式提醒，礼盒里都会跳出一只小猫。它可能带着蛋糕来找你，也可能正要把船靠岸。每只都有自己的场景和招呼语。关掉系统动画后，提醒会直接显示小猫。
 
 - **6 款常规小猫**随机轮换，一轮内不重复，换轮时也不会连续遇见同一只。还有 **1 款隐藏小猫**，最晚在第 12 次正式提醒时出现。
-- 打开托盘菜单里的 **小猫图鉴**，或点状态窗口右上角的方格图标，查看已经遇见的小猫。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
+- 打开托盘菜单里的 **小猫图鉴**，也可以点状态窗口右上角的 **小猫图鉴**（Windows）或方格图标（Linux）。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
 - 想先看看效果，可以点 **试抽一只** 或 **预览提醒**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序或触发锁屏。
 
-图鉴和抽取进度保存在本机的 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`，重启后接着抽。下面是示例图鉴。
+两个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。下面是示例图鉴。
 
 <p align="center"><img src="docs/kittens.png" width="408" alt="小猫图鉴示例，三只小猫已经露面，其他礼盒还没打开。"></p>
 
@@ -77,19 +79,21 @@ Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的�
 
 ## Windows 手动安装
 
-[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/windows-v1.0.0)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。原生 Windows 机器的锁屏、休眠和重新登录仍需实机验证。
+[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。原生 Windows 机器的锁屏、休眠和重新登录仍需实机验证。
 
 在有仓库访问权限的机器上下载 `MiaoBreak.exe` 和 `SHA256SUMS`，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```powershell
-gh release download windows-v1.0.0 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
+gh release download v1.0 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
 ```
 
 核对文件，安装并验证。请用当前桌面用户执行。
 
 ```powershell
 $exe = (Resolve-Path .\MiaoBreak.exe).Path
-$expected = ((Get-Content .\SHA256SUMS -Raw).Trim() -split '\s+')[0]
+$line = Get-Content .\SHA256SUMS | Where-Object { $_ -match '^[0-9a-f]{64}  MiaoBreak\.exe$' }
+if (@($line).Count -ne 1) { throw "缺少唯一的 Windows 校验值" }
+$expected = ($line -split '\s+')[0]
 if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw "校验失败" }
 $installer = [System.Diagnostics.Process]::Start($exe, '--install')
 if (-not $installer.WaitForExit(30000) -or $installer.ExitCode -ne 0) { throw "安装失败" }
@@ -100,16 +104,23 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 
 - `--install` 会复制程序，在当前用户的开始菜单和启动文件夹创建快捷方式，并立即启动托盘进程。更新时从下载目录重新运行安装命令。
 - `--check` 检查安装文件、两个快捷方式、后台进程和锁屏接口，成功时退出码为 0，不会触发锁屏。`--status` 只检查当前会话的实例是否响应。图形程序不输出终端文本。
-- 直接双击下载的 EXE 也可以打开状态窗口，但只有 `--install` 会配置自启动。可用 `--preview`、`--settings`、`--history`、`--pause`、`--resume`、`--focus-start`、`--focus-stop` 和 `--quit` 控制应用。
-- 卸载时在**下载目录**执行 `.\MiaoBreak.exe --uninstall`，程序会退出并移除安装文件和快捷方式，保留个人设置及专注记录。
+- 直接双击下载的 EXE 也可以打开状态窗口，但只有 `--install` 会配置自启动。用 `--album` 打开小猫图鉴，`--preview` 试抽。其他命令包括 `--settings`、`--history`、`--pause`、`--resume`、`--focus-start`、`--focus-stop` 和 `--quit`。
+- 卸载时在**下载目录**执行 `.\MiaoBreak.exe --uninstall`，程序会退出并移除安装文件和快捷方式，保留个人设置、图鉴及专注记录。
 
 ## Linux 手动安装
 
-在已登录的 Linux 图形桌面打开终端，使用当前用户执行。
+在已登录的 Linux 图形桌面，使用当前用户从 [v1.0 发布页](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.0) 下载 `MiaoBreak-linux-v1.0.tar.gz` 和 `SHA256SUMS`。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```bash
-git clone https://github.com/Jeffry-wen/miaobreak.git
-cd miaobreak
+gh release download v1.0 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.0.tar.gz -p SHA256SUMS
+```
+
+在下载目录执行以下命令，校验通过后解压并安装。已有源码的用户也可以在 v1.0 源码目录直接运行 `./install.sh`。
+
+```bash
+grep '  MiaoBreak-linux-v1\.0\.tar\.gz$' SHA256SUMS | sha256sum --check - &&
+tar -xzf MiaoBreak-linux-v1.0.tar.gz &&
+cd MiaoBreak-linux-v1.0 &&
 ./install.sh
 ```
 
@@ -128,6 +139,7 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ### Linux 验证与管理
 
 ```bash
+~/.local/bin/miaobreak --version     # 显示 v1.0
 ~/.local/bin/miaobreak --check       # 检查桌面和锁屏服务，不发出锁屏请求
 ~/.local/bin/miaobreak --status      # 查询下一次提醒
 ~/.local/bin/miaobreak --settings    # 打开提醒设置
@@ -143,7 +155,7 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ~/.local/bin/miaobreak --background  # 后台模式，重复启动不会增加计时器
 ```
 
-安装位置默认为 `~/.local/share/miaobreak/`，应用入口在 `~/.local/share/applications/`，登录自启动项在 `~/.config/autostart/`。支持 `XDG_DATA_HOME` 和 `XDG_CONFIG_HOME`。卸载时在源码目录执行 `./install.sh --uninstall`。
+安装位置默认为 `~/.local/share/miaobreak/`，应用入口在 `~/.local/share/applications/`，登录自启动项在 `~/.config/autostart/`。支持 `XDG_DATA_HOME` 和 `XDG_CONFIG_HOME`。卸载时在解压目录或源码目录执行 `./install.sh --uninstall`。
 
 ## 开发与测试
 
@@ -158,12 +170,12 @@ PYTHONPATH=. xvfb-run -a dbus-run-session -- python3 tests/check_desktop.py -v
 
 ### Windows
 
-在 Linux 上使用 MinGW-w64 交叉编译。构建脚本把共享的 SVG 插画编译成 Windows 内置资源，输出 `dist/MiaoBreak.exe` 和 `dist/SHA256SUMS`。逻辑测试使用模拟时间，不调用系统锁屏接口。
+在 Linux 上使用 MinGW-w64 交叉编译。构建时从 [surprise.py](surprise.py) 读取图鉴顺序、小猫名字和招呼语，把共享的 SVG 插画编译成 Windows 内置资源。逻辑测试使用模拟时间，不调用系统锁屏接口。
 
 ```bash
 # Ubuntu / Debian 构建依赖
 sudo apt install g++ g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64 python3-gi gir1.2-gdkpixbuf-2.0 librsvg2-common python3-pil
-./windows/build.sh
+./release.sh  # 同时生成两个系统的安装包和 SHA256SUMS，输出到 dist/
 g++ -std=c++17 tests/windows_model.cpp -o dist/test-model
 ./dist/test-model
 ```

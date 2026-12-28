@@ -4,7 +4,58 @@
 #include <cstdio>
 
 using namespace miao;
+
+void testKittens() {
+    std::minstd_rand rng(75);
+    KittenBox preview;
+    unsigned group=0;
+    for (unsigned i=1; i<=60; ++i) {
+        unsigned before=preview.last;
+        auto cat=preview.draw(rng,true);
+        assert(cat<Secret && cat!=before && !preview.seen && !preview.untilSecret);
+        assert(!(group & (1u<<cat)));
+        group|=1u<<cat;
+        if (i%RegularCount==0) {
+            assert(group==RegularMask);
+            group=0;
+        }
+    }
+    for (unsigned first : {0u,1u,12u}) {
+        KittenBox box;
+        box.untilSecret=first;
+        unsigned priorSecret=0, regular=0;
+        group=0;
+        for (unsigned i=1; i<=240; ++i) {
+            auto before=box.last, beforeRemaining=box.remaining;
+            unsigned id=box.draw(rng,false);
+            assert(id!=before && box.validSave() && box.collected(id));
+            if (id==Secret) {
+                assert(box.remaining==beforeRemaining);
+                if (!priorSecret && first) assert(i==first);
+                if (priorSecret) assert(i-priorSecret>=7);
+                assert(i-priorSecret<=12);
+                priorSecret=i;
+            } else {
+                assert(!(group & (1u<<id)));
+                group|=1u<<id;
+                if (++regular%RegularCount==0) {
+                    assert(group==RegularMask);
+                    group=0;
+                }
+            }
+        }
+        assert(box.seen==AlbumMask && priorSecret>=228);
+    }
+    KittenBox corrupt;
+    assert(!corrupt.validSave());
+    corrupt.seen=1; corrupt.untilSecret=1; corrupt.remaining=1;
+    assert(!corrupt.validSave());
+    corrupt.remaining=0; corrupt.last=300;
+    assert(!corrupt.validSave());
+}
+
 int main() {
+    testKittens();
     Schedule s;
     s.restart(0);
     assert(s.deadline == 3600000 && s.tick(3599999)==Event::None);
@@ -51,5 +102,5 @@ int main() {
     f.begin(110000,day+49);
     f.finish(110000);
     assert(f.past.size()==2);
-    std::puts("Windows reminder and focus model tests passed");
+    std::puts("Windows kitten, reminder and focus model tests passed");
 }

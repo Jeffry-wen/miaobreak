@@ -4,6 +4,8 @@ namespace miao {
 constexpr UINT FinishQuit = WM_APP + 12;
 struct App : View {
     Store data;
+    KittenBox previewBox;
+    std::minstd_rand rng{unsigned(now()) ^ GetCurrentProcessId() ^ unsigned(std::time(nullptr))};
     NOTIFYICONDATAW tray{};
     UINT taskbar = RegisterWindowMessageW(L"TaskbarCreated");
     Tick checkpoint=0;
@@ -24,7 +26,7 @@ struct App : View {
         tray.uCallbackMessage=TrayEvent;
         tray.hIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
         tray.uFlags=NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        wstring tip=wstring(AppName)+L" · "+title(now());
+        wstring tip=wstring(AppName)+L" v1.0 · "+title(now());
         if (focus.running) tip+=L" · 专注中";
         lstrcpynW(tray.szTip,tip.c_str(),128);
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY,&tray);
@@ -37,6 +39,7 @@ struct App : View {
     void start(bool resume) {
         chooseFont();
         data.load(schedule,focus);
+        data.loadAlbum(collection);
         schedule.restart(now());
         if (resume && !focus.past.empty()) {
             const auto last=focus.past.back();
@@ -64,6 +67,13 @@ struct App : View {
     void show(Page target) {
         KillTimer(window,Blink);
         blink=false;
+        if (target==Page::Preview || target==Page::Reminder) {
+            const bool preview=target==Page::Preview;
+            kitten=(preview ? previewBox : collection).draw(rng,preview);
+            if (!preview && !data.saveAlbum(collection))
+                notify(L"小猫图鉴暂时无法保存，请检查本地存储空间。");
+            revealAt=animations ? now()+440 : 0;
+        }
         layout(target);
         if (large() && animations) SetTimer(window,Blink,2600,nullptr);
     }
@@ -76,6 +86,8 @@ struct App : View {
         wakeAt(checkpoint);
         if (focus.running && (page==Page::Main || page==Page::History)) wakeAt(time+1000);
         if (large()) {
+            if (revealAt && time < revealAt+RevealDuration)
+                wakeAt(time<revealAt ? revealAt : std::min(time+25,revealAt+RevealDuration));
             Tick end=page==Page::Preview ? previewEnd : schedule.deadline;
             if (end>time) wakeAt(time+1+(end-time-1)%1000);
             else wakeAt(time+1);
@@ -141,6 +153,7 @@ struct App : View {
         case Show: case Back: show(Page::Main); break;
         case Settings: show(Page::Settings); break;
         case History: show(Page::History); break;
+        case Album: show(Page::Album); break;
         case Preview: previewEnd=now()+Warning; show(Page::Preview); break;
         case Pause: case Resume:
             schedule.pause(c==Pause,now());
@@ -201,6 +214,7 @@ struct App : View {
         item(Rest,L"现在休息…",normal);
         item(schedule.paused ? Resume : Pause,schedule.paused ? L"恢复提醒" : L"暂停提醒");
         item(Settings,L"提醒设置…",normal);
+        item(Album,L"小猫图鉴…",normal);
         item(Preview,L"预览提醒（不锁屏）",normal);
         AppendMenuW(popup,MF_SEPARATOR,0,nullptr);
         item(Quit,L"退出望远喵");
@@ -232,7 +246,7 @@ struct App : View {
         if (msg==taskbar && taskbar) { updateTray(true); return 0; }
         switch (msg) {
         case Control:
-            if (w>=Ping && w<=Quit) return command(Command(w));
+            if (w>=Ping && w<=Album) return command(Command(w));
             return 0;
         case TrayEvent:
             if (l==WM_RBUTTONUP) menu();
@@ -321,6 +335,7 @@ int run(HINSTANCE module,const wstring& arg) {
     const struct {const wchar_t* arg; Command cmd;} options[] = {
         {L"--show",Show},{L"--background",Ping},{L"--continue-focus",Ping},{L"--status",Ping},
         {L"--settings",Settings},{L"--history",History},{L"--preview",Preview},{L"--quit",Quit},
+        {L"--album",Album},
         {L"--pause",Pause},{L"--resume",Resume},{L"--focus-start",StartFocus},{L"--focus-stop",StopFocus}
     };
     for (auto& opt:options) if (arg==opt.arg) cmd=opt.cmd;

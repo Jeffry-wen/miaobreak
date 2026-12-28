@@ -288,6 +288,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
+    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.0")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

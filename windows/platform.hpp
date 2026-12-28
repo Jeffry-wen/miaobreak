@@ -19,7 +19,7 @@ constexpr wchar_t AppName[] = L"望远喵";
 constexpr UINT Control = WM_APP + 10, TrayEvent = WM_APP + 11;
 enum Command {
     Ping = 1, Show, Settings, History, Preview, Pause, Resume, StartFocus, StopFocus,
-    Rest, Quit, Hide, SnoozeNow, LockNow, Save, Minus, Plus, Previous, Next, Back,
+    Rest, Quit, Album, Hide, SnoozeNow, LockNow, Save, Minus, Plus, Previous, Next, Back,
     Preset20 = 120, Preset30 = 130, Preset45 = 145, Preset60 = 160
 };
 inline Tick now() { return GetTickCount64(); }
@@ -45,6 +45,17 @@ struct Store {
         }
     }
     wstring file(const wchar_t* name) const { return dir + L"\\" + name; }
+    void loadAlbum(KittenBox& box) const {
+        if (dir.empty()) return;
+        if (auto f = _wfopen(file(L"cats.txt").c_str(), L"rb")) {
+            KittenBox saved;
+            char extra;
+            if (std::fscanf(f, "v1 %u %u %u %u %c", &saved.seen, &saved.remaining,
+                            &saved.last, &saved.untilSecret, &extra) == 4 && saved.validSave())
+                box = saved;
+            std::fclose(f);
+        }
+    }
     void load(Schedule& schedule, Focus& focus) const {
         if (dir.empty()) return;
         if (auto f = _wfopen(file(L"interval.txt").c_str(), L"rb")) {
@@ -78,6 +89,11 @@ struct Store {
     bool settings(int minutes) const {
         return valid(minutes) && replace(L"interval.txt", [&](FILE* f) {
             std::fprintf(f, "%d\n", minutes);
+        });
+    }
+    bool saveAlbum(const KittenBox& box) const {
+        return replace(L"cats.txt", [&](FILE* f) {
+            std::fprintf(f, "v1 %u %u %u %u\n", box.seen, box.remaining, box.last, box.untilSecret);
         });
     }
     bool save(const Focus& focus, Tick time) const {

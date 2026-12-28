@@ -1,8 +1,7 @@
 1 ICON "miaobreak.ico"
 1 24 "app.manifest"
 101 RCDATA "valley.png"
-102 RCDATA "meadow.png"
-103 RCDATA "kitten.png"
+#include "kittens.rc"
 104 RCDATA "eyes.png"
 105 RCDATA "paw.png"
 106 RCDATA "look.png"
@@ -20,9 +19,9 @@ BEGIN
     BLOCK "040904b0"
     BEGIN
       VALUE "FileDescription", "MiaoBreak - desktop break reminders and focus timer"
-      VALUE "FileVersion", "1.0.0"
+      VALUE "FileVersion", "1.0"
       VALUE "ProductName", "MiaoBreak"
-      VALUE "ProductVersion", "1.0.0"
+      VALUE "ProductVersion", "1.0"
       VALUE "OriginalFilename", "MiaoBreak.exe"
     END
   END
