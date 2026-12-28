@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffb9bd"/><stop offset="1" stop-color="#fff6d0"/></linearGradient>
+ <g id="bloom">
+  <path fill="#fff5e8" d="M-10-12Q-15-33 0-27Q14-32 11-12Q38-21 29-1Q32 12 12 8Q26 33 4 24L0 14Q-13 37-24 18L-15 5Q-39 5-26-10Q-28-22-10-12"/>
+  <circle r="8" fill="#ffbc50"/>
+ </g>
+ <g id="tree">
+  <path stroke="#a45e53" stroke-width="19" stroke-linecap="round" fill="none" d="M0 279L-10 175L-85 109M-7 195L76 103"/>
+  <path fill="#e97988" d="M-42 142Q-147 196-172 117Q-212 36-130 24Q-123-94-18-51Q54-130 108-22Q210-28 165 66Q186 151 72 134Q10 201-42 142"/>
+  <path fill="#ff99a7" d="M-47 116Q-147 173-183 96Q-235 25-139-10Q-123-94-18-51Q54-130 108-22Q210-28 181 64Q179 106 98 95Q18 163-47 116"/>
+  <path fill="#ffc3bb" d="M-159 47Q-204-14-139-31Q-121-129-22-72Q55-152 110-38Q208-32 167 36Q148 68 62 46Q6 107-81 48Q-112 80-159 47"/>
+  <use xlink:href="#bloom" x="50" y="63"/><use xlink:href="#bloom" x="-78" y="32"/>
+  <use xlink:href="#bloom" transform="translate(114 10) scale(.61)"/>
+ </g>
+ <path id="petal" d="M0 0Q-5-31 29-27Q28-2 0 0" fill="#fff7ec"/>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<circle cx="1220" cy="140" r="88" fill="#fff4cd"/>
+<path fill="#ffe5cd" d="M112 152Q208 115 279 128Q341 32 395 93Q460 93 489 137ZM1046 127Q1072 102 1111 105Q1165 46 1202 85Q1285 90 1298 127Z"/>
+<path fill="#f5a586" d="M0 202Q127 177 193 209Q317 123 468 226L1167 205Q1318 116 1386 205Q1513 145 1600 199V460H0Z"/>
+<path fill="#b7cc84" d="M0 246Q247 269 400 215Q524 194 618 278L1213 267Q1455 221 1600 249V460H0Z"/>
+<use xlink:href="#tree" transform="translate(321 198) scale(.44)"/>
+<use xlink:href="#tree" transform="translate(1290 188) scale(.46)"/>
+<path fill="#8bb881" d="M0 285Q263 340 558 272H1073Q1317 315 1600 285V460H0Z"/>
+<use xlink:href="#tree" transform="translate(1539 50) scale(-1.43 1.25)"/>
+<use xlink:href="#tree" transform="translate(89 82) scale(1.26 1.11)"/>
+<g fill="#eb797e">
+ <path d="M0 321Q97 268 164 368Q232 313 288 370Q381 321 418 416H1182Q1234 356 1312 377Q1412 289 1483 357Q1532 292 1600 317V460H0Z"/>
+</g>
+<path fill="#ffa79d" d="M0 358Q64 301 138 390Q221 358 259 407Q300 340 428 417L1182 418Q1277 353 1322 407Q1381 345 1441 392Q1492 323 1600 352V460H0Z"/>
+<use xlink:href="#bloom" x="77" y="376"/><use xlink:href="#bloom" transform="translate(232 412) scale(.71)"/>
+<use xlink:href="#bloom" x="351" y="377"/><use xlink:href="#bloom" x="1283" y="394"/>
+<use xlink:href="#bloom" transform="translate(1395 366) scale(.67)"/><use xlink:href="#bloom" x="1552" y="384"/>
+<use xlink:href="#petal" x="252" y="204"/><use xlink:href="#petal" x="362" y="59"/>
+<use xlink:href="#petal" transform="translate(1311 84) rotate(81)"/><use xlink:href="#petal" x="1374" y="273"/>
+<use xlink:href="#petal" transform="translate(207 277) rotate(69) scale(.7)"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

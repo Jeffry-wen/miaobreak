@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="460" viewBox="0 0 800 460">
+<defs>
+  <path id="shine" fill="#fff9cf" d="M0-33Q3-2 24 0Q2 2 0 33Q-3 2-24 0Q-3-3 0-33"/>
+  <g id="handle" stroke="#653e35" stroke-width="7">
+    <path d="M388 429V309Q378 270 400 268Q422 270 412 309V429" fill="#dc9154"/>
+    <path d="M385 312H415" stroke-width="9"/>
+  </g>
+</defs>
+<use xlink:href="#shine" x="154" y="138"/><use xlink:href="#shine" transform="translate(184 113) scale(.6)"/>
+<use xlink:href="#shine" x="613" y="175"/>
+<g stroke="#3a3944" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="#3e4d61" d="M533 415Q605 384 598 321C594 250 686 254 673 342Q666 400 599 429Z"/>
+  <path d="M606 333Q635 336 669 326L670 306Q662 262 632 275Q596 282 606 333" fill="#fff9ee" stroke="none"/>
+  <path fill="#f3faff" d="M204 436Q204 309 400 322Q562 303 580 435"/>
+  <path fill="#388ec2" d="M232 336L300 313H492L558 342L411 424Z"/>
+  <path fill="none" stroke="#e7fdff" stroke-width="6" d="M246 349L402 407L543 351"/>
+  <path fill="#ff7861" d="M390 372Q409 347 442 368L430 391L467 417L409 411L368 427Z"/>
+  <!-- Black cap, cream blaze and two white mittens -->
+  <path fill="#435367" d="M221 217Q205 149 232 69Q242 42 265 60L360 131H443L538 59Q566 42 572 74Q592 152 578 217L598 239L583 243Q619 285 568 326Q525 366 399 365Q240 365 213 304Q197 279 217 244L201 237Z"/>
+  <path fill="#ffa98a" stroke-width="5" d="M244 174Q233 141 249 88L306 140ZM494 140L551 88Q567 141 556 174Z"/>
+  <path fill="#fffaec" stroke="none" d="M215 278Q244 246 286 249C308 184 357 262 382 188Q397 165 417 193C442 247 496 194 517 245Q556 249 585 278Q572 360 402 361Q237 360 215 278"/>
+  <path fill="none" d="M306 254Q325 229 344 254M456 254Q475 229 494 254"/>
+  <path d="M303 204L325 201M475 201L497 204" stroke="#fff9ed" stroke-width="10"/>
+  <path d="M274 270L193 253M266 287L182 290M527 270L606 253M534 287L618 290" fill="none" stroke-width="5"/>
+  <g fill="#ffb49f" stroke="none"><ellipse cx="282" cy="288" rx="27" ry="14"/><ellipse cx="518" cy="288" rx="27" ry="14"/></g>
+  <path d="M390 271Q400 266 410 271L400 279Z" fill="#3a3944"/>
+  <path fill="#ff9480" d="M379 291Q401 343 420 291L400 280Z"/>
+  <path fill="none" d="M364 282Q383 305 400 280Q417 305 436 282"/>
+  <!-- A sailor hat with gold anchor -->
+  <g transform="rotate(-7 398 123)">
+    <path fill="#fffdf2" d="M306 140C120 22 601-37 550 86Q536 117 496 138Z"/>
+    <path fill="#c0dfea" stroke="none" d="M278 80Q310 117 370 90Q522 95 549 68Q551 105 485 130H311Z"/>
+    <path fill="#2d6487" d="M294 112Q403 82 510 112L498 155Q400 135 302 155Z"/>
+    <path fill="#4d98c2" d="M299 149Q399 118 503 149Q480 175 444 173L355 171Q322 167 299 149Z"/>
+    <circle cx="400" cy="107" r="42" fill="#ffdd73"/>
+    <g stroke-width="6" fill="none"><circle cx="400" cy="88" r="8"/><path d="M400 98V131M387 105H413M376 115Q400 146 424 115"/></g>
+  </g>
+  <!-- Wheel -->
+  <g transform="translate(0 41) rotate(-12 400 429)">
+    <use xlink:href="#handle"/><use xlink:href="#handle" transform="rotate(55 400 429)"/>
+    <use xlink:href="#handle" transform="rotate(-55 400 429)"/>
+    <circle cx="400" cy="429" r="98" stroke="#653e35" stroke-width="40" fill="none"/>
+    <circle cx="400" cy="429" r="98" stroke="#eda65c" stroke-width="26" fill="none"/>
+  </g>
+  <path fill="#fffdf7" stroke="none" d="M0 460Q50 386 400 397Q746 390 800 460"/>
+  <path fill="#fffaec" d="M244 397C244 332 362 332 356 399C357 451 241 453 244 397ZM444 400C442 336 556 329 556 400C556 453 444 451 444 400Z"/>
+  <path fill="none" stroke-width="6" d="M279 433V416M318 431V413M482 431V413M521 433V416"/>
+  <!-- A tiny deckhand -->
+  <g stroke-width="5">
+    <path fill="#fffdf0" d="M110 367C88 302 153 267 195 332L199 375L223 363Q222 412 163 413Q80 413 110 367"/>
+    <path fill="#ffbc54" d="M120 340L73 351Q68 365 124 366Z"/>
+    <path d="M154 338V342" stroke-width="10"/>
+    <path fill="#accbda" d="M144 377Q162 352 204 386Q159 412 144 377"/>
+  </g>
+</g>
+</svg>

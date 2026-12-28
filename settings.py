@@ -30,13 +30,17 @@ def load_interval():
 def save_interval(minutes):
     if not valid_interval(minutes):
         raise ValueError(f"请输入 1 到 {MAX_MINUTES} 之间的整数")
-    path = config_path()
+    write_json(config_path(), {"interval_minutes": minutes})
+
+
+def write_json(path, data):
+    """Replace a user file only after the complete JSON has been written."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     file = NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False)
     tmp = Path(file.name)
     try:
         with file:
-            json.dump({"interval_minutes": minutes}, file)
+            json.dump(data, file)
             file.write("\n")
         tmp.replace(path)
     finally:

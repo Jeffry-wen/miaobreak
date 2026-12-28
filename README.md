@@ -39,6 +39,18 @@
 - 托盘里的 **预览提醒** 只展示效果。**现在休息** 会启动正式锁屏倒计时。
 - 关闭状态窗口后继续计时。要结束本次运行，选择 **退出望远喵**。下次登录会重新启动。
 
+## 休息盲盒 · Linux 版
+
+每次正式提醒，礼盒里都会跳出一只小猫。它可能带着蛋糕来找你，也可能正要把船靠岸。每只都有自己的场景和招呼语。关掉系统动画后，提醒会直接显示小猫。
+
+- **6 款常规小猫**随机轮换，一轮内不重复，换轮时也不会连续遇见同一只。还有 **1 款隐藏小猫**，最晚在第 12 次正式提醒时出现。
+- 打开托盘菜单里的 **小猫图鉴**，或点状态窗口右上角的方格图标，查看已经遇见的小猫。定时提醒和「现在休息」都能解锁，推迟 5 分钟后再次提醒也会新抽一只。
+- 想先看看效果，可以点 **试抽一只** 或 **预览提醒**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序或触发锁屏。
+
+图鉴和抽取进度保存在本机的 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`，重启后接着抽。下面是示例图鉴。
+
+<p align="center"><img src="docs/kittens.png" width="408" alt="小猫图鉴示例，三只小猫已经露面，其他礼盒还没打开。"></p>
+
 ## 提醒设置
 
 在托盘菜单选择 **提醒设置**，或点击状态窗口右上角的设置按钮。默认间隔为 **60 分钟**。可选 20、30、45、60 分钟，也可以输入 1 到 1440 之间的整数，点击 **保存设置** 或按回车。
@@ -119,7 +131,8 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ~/.local/bin/miaobreak --check       # 检查桌面和锁屏服务，不发出锁屏请求
 ~/.local/bin/miaobreak --status      # 查询下一次提醒
 ~/.local/bin/miaobreak --settings    # 打开提醒设置
-~/.local/bin/miaobreak --preview     # 预览卡片
+~/.local/bin/miaobreak --preview     # 试抽小猫，不触发锁屏
+~/.local/bin/miaobreak --album       # 打开小猫图鉴
 ~/.local/bin/miaobreak --focus-start  # 开始专注
 ~/.local/bin/miaobreak --focus-status # 本次和今日时长
 ~/.local/bin/miaobreak --focus-stop   # 结束并保存

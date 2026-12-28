@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="460" viewBox="0 0 800 460">
+<defs>
+ <path id="star" fill="#ffec99" stroke="#fff8db" stroke-linejoin="round" stroke-width="4" d="M0-29L9-10L31-9L15 6L19 28L0 16L-19 28L-15 6L-31-9L-9-10Z"/>
+ <g id="mail" stroke="#553949" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="-113" y="-59" width="226" height="125" rx="13" fill="#fff1ca"/>
+  <path fill="#ffd9af" d="M-105 61L-21-6L31-5L105 61Z"/>
+  <path fill="#fffdf0" d="M-109-53L-14 12Q0 21 16 12L110-53Q104-62 96-60H-96Z"/>
+  <path fill="#ff6366" stroke-width="4" d="M0 34C-58-4-10-25 0-3C13-28 53-3 0 34"/>
+ </g>
+</defs>
+<g stroke="#534052" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#97705b" d="M253 413C193 427 90 376 111 253C119 195 190 210 184 279Q181 350 276 337"/>
+ <path fill="#795248" stroke="none" d="M114 286C106 187 187 195 180 281Q151 294 114 286"/>
+ <path fill="#738bc5" d="M242 414Q244 303 400 324Q566 309 564 424"/>
+ <path fill="#ffe7c0" d="M219 239Q192 139 231 89Q244 57 274 70L352 124L448 144L529 78Q570 46 583 148L578 241Q621 323 506 350Q455 366 400 365Q185 361 219 239Z"/>
+ <path fill="#906454" stroke="none" d="M221 203Q195 85 256 70Q303 91 341 130Q269 130 221 203M465 135L539 74Q589 66 574 210Q540 156 465 135"/>
+ <path fill="#ffa08b" stroke-width="5" d="M240 165L253 97L297 128ZM506 134L546 102L562 173Z"/>
+ <path stroke="none" fill="#ca9676" d="M253 256C251 199 335 161 398 216C452 169 538 184 544 251C553 323 449 344 399 315C340 346 248 316 253 256"/>
+ <path fill="#ffeed2" stroke="none" d="M326 294Q404 221 474 295Q457 350 398 346Q338 350 326 294"/>
+ <path d="M307 254Q325 228 343 254M457 254Q475 228 493 254M363 280Q383 305 400 278Q418 304 437 280" fill="none"/>
+ <path d="M267 286H291M509 286H533" stroke="#ffac94" stroke-width="23"/>
+ <path d="M391 270H409L400 279Z"/>
+ <path stroke-width="5" d="M247 259L176 241M249 278L173 281M553 259L624 241M551 278L627 281"/>
+ <!-- Midnight uniform and winged badge -->
+ <g transform="rotate(-10 392 104)">
+  <path fill="#718fd3" d="M310 128Q197 110 273 54Q421-23 536 78Q566 101 504 129Z"/>
+  <path fill="#344672" d="M294 109Q391 89 514 111L498 151Q397 125 310 154Z"/>
+  <path fill="#495683" d="M308 147Q390 120 503 148C495 195 366 172 308 147"/>
+  <path fill="#ffe184" d="M386 87L306 65Q310 117 386 118M414 87L494 65Q490 117 414 118"/>
+  <circle fill="#ffc85e" cx="400" cy="99" r="40"/>
+  <path fill="#fff9d6" stroke-width="4" d="M411 74C384 71 363 119 407 125Q420 124 425 110Q391 111 411 74Z"/>
+ </g>
+ <path fill="#fffdf7" stroke="none" d="M0 460Q98 381 400 399Q709 386 800 460Z"/>
+ <use xlink:href="#mail" transform="translate(407 374) rotate(-7) scale(1.04)"/>
+ <path fill="#996a58" d="M214 379C218 315 322 320 326 383C331 441 220 439 214 379ZM481 379C477 321 579 318 589 376C594 433 486 439 481 379Z"/>
+ <path stroke-width="5" d="M250 417L254 399M287 415L288 398M520 417L516 396M555 413L552 396"/>
+ <use xlink:href="#mail" transform="translate(664 189) rotate(23) scale(.63)"/>
+ <path fill="none" stroke="#ffefb9" stroke-width="6" d="M623 236L668 255M625 259L649 270"/>
+</g>
+<use xlink:href="#star" transform="translate(137 122) rotate(-18)"/>
+<use xlink:href="#star" transform="translate(695 333) rotate(25) scale(.79)"/>
+<use xlink:href="#star" transform="translate(745 307) scale(.43)"/>
+</svg>

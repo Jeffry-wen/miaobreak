@@ -9,7 +9,8 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py)
+files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py)
+cats=(assets/cats/*.svg)
 assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
 if [[ -e "$app" && ! -f "$app/.installed" ]]; then
@@ -33,10 +34,10 @@ if [[ ${1:-} == --uninstall ]]; then
     stop_app
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
-    for file in "${files[@]}" "${assets[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus}.cpython-*.pyc
-    rmdir -- "$app/__pycache__" "$app/assets" "$app" 2>/dev/null || true
-    echo "已移除望远喵及登录自启动项，保留提醒设置和本地专注记录。"
+    for file in "${files[@]}" "${assets[@]}" "${cats[@]}" .installed; do rm -f -- "$app/$file"; done
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise}.cpython-*.pyc
+    rmdir -- "$app/__pycache__" "$app/assets/cats" "$app/assets" "$app" 2>/dev/null || true
+    echo "已移除望远喵及登录自启动项，保留提醒设置、小猫图鉴和本地专注记录。"
     exit 0
 elif [[ $# != 0 ]]; then
     echo "用法：./install.sh [--uninstall]" >&2
@@ -59,10 +60,11 @@ if [[ -x "$app/miaobreak.py" ]] && [[ $("$app/miaobreak.py" --status || true) ==
     MIAOBREAK_CONTINUE_FOCUS=1
 fi
 stop_app
-install -d "$app/assets" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$autostart")"
+install -d "$app/assets/cats" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$autostart")"
 touch "$app/.installed"
 install -m 644 "${files[@]}" "$app/"
 install -m 644 "${assets[@]}" "$app/assets/"
+install -m 644 "${cats[@]}" "$app/assets/cats/"
 chmod 755 "$app/miaobreak.py"
 ln -sfn -- "$app/miaobreak.py" "$bin"
 # Desktop entries use their own quoting, not shell expansion.

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#78cee9"/><stop offset="1" stop-color="#fffbd6"/></linearGradient>
+ <path id="cloud" fill="#fffdf0" d="M0 60Q14 26 48 31C58-10 123-4 127 31Q153 22 168 45Q207 39 208 60Z"/>
+ <g id="boat">
+  <path d="M-55 0H55L28 19H-31Z" fill="#ea7457"/>
+  <path fill="#fffdf0" d="M-43-8H-3V-103ZM5-8H51L5-76Z"/>
+  <path fill="#ffa659" d="M3-104V-78L38-93Z"/>
+  <path stroke-width="4" stroke="#fffde1" d="M-60 26H46"/>
+ </g>
+ <path id="wave" fill="none" stroke="#bcf9ec" stroke-width="6" stroke-linecap="round" d="M0 10Q24-8 48 10Q75-9 98 10"/>
+</defs>
+<rect fill="url(#sky)" width="1600" height="460"/>
+<circle cx="1219" cy="131" r="84" fill="#fffbd6"/><circle cx="1219" cy="131" r="72" fill="#ffda76"/>
+<use xlink:href="#cloud" transform="translate(-98 31) scale(1.75)"/>
+<use xlink:href="#cloud" transform="translate(264 107) scale(.73)"/>
+<use xlink:href="#cloud" transform="translate(404 51) scale(.45)"/>
+<use xlink:href="#cloud" transform="translate(1184 95) scale(1.48)"/>
+<use xlink:href="#cloud" transform="translate(1480 38) scale(.86)"/>
+<path stroke="#507e8a" stroke-linecap="round" stroke-width="6" fill="none" d="M359 64Q379 60 385 78Q398 61 419 64M304 96Q317 92 326 107Q332 94 349 95M1330 72Q1345 72 1353 89Q1361 72 1376 72"/>
+<path fill="#73bdba" d="M0 192L88 159L201 196L281 163L362 215L436 178L556 226H1042L1219 160L1268 196L1311 162L1384 195L1533 161L1600 173V312H0Z"/>
+<path fill="#3495a5" d="M0 208Q105 169 177 211Q241 174 348 233H1242Q1311 187 1393 216Q1498 167 1600 181V277H0"/>
+<rect fill="#51c7cd" y="232" width="1600" height="228"/>
+<path fill="#2cafbd" d="M0 303Q113 270 263 309T600 307H951Q1139 263 1290 295Q1470 326 1600 288V440H0"/>
+<path d="M292 247H393M1196 246H1397M1461 258H1562M1174 266H1288M1221 285H1262M1313 295H1376M282 264H337" stroke="#fffbe9" stroke-width="6" stroke-linecap="round"/>
+<use xlink:href="#boat" transform="translate(1344 280) scale(.81)"/>
+<use xlink:href="#boat" transform="translate(1489 302) scale(.59)"/>
+<use xlink:href="#boat" transform="translate(370 287) scale(.52)"/>
+<path fill="#486679" d="M0 254L144 232L224 259L320 324L112 377L0 351Z"/>
+<path fill="#75ae59" d="M0 228Q135 204 226 233L253 261L123 244L0 292Z"/>
+<g transform="translate(56 0)">
+<path fill="#fff4d2" d="M120 241L135 109H187L206 241Z"/>
+<path fill="#e65c4d" d="M126 181H197L201 211H123ZM133 126H189L193 153H130Z"/>
+<path fill="#365574" d="M121 102H201V115H121ZM136 103V64H186V103ZM151 242V214H173V242Z"/>
+<path fill="#fff08e" d="M145 99V73H176V99Z"/>
+<path fill="#e65c4d" d="M120 69L161 41L202 69Z"/>
+</g>
+<path fill="#fffcec" d="M0 327Q131 384 304 334T702 347H1000Q1248 296 1332 334Q1450 383 1600 338V454H0Z"/>
+<path fill="#76ded4" d="M0 340Q131 395 304 345T702 358H989Q1248 307 1332 345Q1450 394 1600 349V460H0"/>
+<use xlink:href="#wave" x="66" y="378"/><use xlink:href="#wave" x="309" y="310"/><use xlink:href="#wave" x="259" y="387"/>
+<use xlink:href="#wave" x="1397" y="396"/><use xlink:href="#wave" x="1240" y="365"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

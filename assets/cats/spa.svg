@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="460" viewBox="0 0 800 460">
+<defs>
+ <g id="bubble">
+  <circle fill="#cff9ff" fill-opacity=".56" stroke="#fff" stroke-width="4" r="32"/>
+  <path fill="none" stroke="white" stroke-width="6" stroke-linecap="round" d="M-20-7Q-17-16-7-19M13 16L14 15"/>
+ </g>
+</defs>
+<g fill="none" stroke-linecap="round" stroke="#fff8f2" stroke-width="17" opacity=".82">
+ <path d="M167 210C196 157 137 156 165 99M112 190Q90 163 108 142M640 215C672 178 609 160 653 88M702 171Q725 144 705 120"/>
+</g>
+<g stroke="#55414a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#a8b6c5" d="M206 251Q201 134 249 97Q276 76 337 155Q373 143 457 151Q517 87 548 96Q586 99 597 251Q631 348 534 387H268Q168 349 206 251"/>
+ <path fill="#ffe4df" stroke-width="5" d="M237 198Q239 156 265 125L303 166ZM497 167L542 125Q566 159 563 199Z"/>
+ <path stroke="none" fill="#fffbef" d="M214 317Q232 261 308 268Q370 257 377 219C397 176 415 210 427 231Q441 262 509 266Q567 266 589 314Q575 385 400 394Q234 381 214 317Z"/>
+ <path fill="#647287" stroke="none" d="M319 160L357 152Q363 233 319 160M380 149H421Q399 249 380 149M445 154L486 157Q430 239 445 154M209 232Q305 245 210 256ZM591 232Q495 245 592 256Z"/>
+ <path d="M308 254Q325 235 342 254M458 254Q475 235 492 254" fill="none" stroke-width="8"/>
+ <ellipse cx="400" cy="298" rx="17" ry="23" fill="#ff9183"/>
+ <path d="M363 281Q381 300 400 276Q419 300 438 281" fill="none"/>
+ <path d="M391 270H409L400 277Z"/>
+ <path d="M258 293H285M515 293H542" stroke="#fda293" stroke-width="28"/>
+ <path stroke-width="5" d="M249 273L171 258M243 290L168 301M551 273L629 258M557 290L632 301"/>
+ <!-- Hot towel and mandarin -->
+ <g transform="rotate(5 400 112)">
+  <rect fill="#e6eeee" x="286" y="116" width="230" height="46" rx="21"/>
+  <rect fill="#fffdf5" x="289" y="96" width="220" height="39" rx="20"/>
+  <path stroke="#6dc2bb" stroke-width="10" d="M332 105V128M334 142V154"/>
+  <path fill="#ffa52e" d="M347 78C347 19 452 20 452 78Q453 110 400 110Q346 110 347 78Z"/>
+  <path fill="#8fc64f" stroke-width="5" d="M400 40Q399 6 453 15Q447 47 400 40"/>
+  <path d="M366 65L375 59" stroke="#fff5ae" stroke-width="8"/>
+ </g>
+ <!-- Water and wooden tub -->
+ <ellipse cx="399" cy="376" rx="333" ry="47" fill="#9fe6e1"/>
+ <path d="M140 374H245M560 365H614M336 372H435" stroke="#fffce9" stroke-width="9"/>
+ <path fill="#ce8655" d="M65 373Q97 420 411 411Q698 415 733 374L723 425Q397 484 76 424Z"/>
+ <path fill="none" stroke="#955635" stroke-width="5" d="M186 406V436M274 412V441M468 418V448M582 413V439M656 403V430"/>
+ <path fill="none" d="M74 387Q294 457 727 388" stroke="#ffcc85" stroke-width="12"/>
+ <path fill="#fffdf7" stroke="none" d="M0 460Q80 394 217 433Q402 466 604 429Q734 393 800 460Z"/>
+ <path fill="#fffcf1" d="M250 383C246 329 354 322 352 389C351 432 242 425 250 383ZM449 384C451 325 548 325 551 389C549 431 449 435 449 384Z"/>
+ <path fill="none" stroke-width="5" d="M283 416V399M316 417V400M484 415V398M517 416V399"/>
+ <g stroke-width="5">
+  <path fill="#ffe260" d="M587 331C539 248 678 223 665 316Q699 333 713 297Q755 374 640 369Q564 369 587 331Z"/>
+  <path fill="#ffa041" d="M592 306L549 308Q553 338 595 324Z"/>
+  <path fill="#ffd041" d="M623 339Q638 313 687 335Q665 366 623 339"/>
+  <path d="M610 295V298" stroke-width="11"/>
+ </g>
+</g>
+<use xlink:href="#bubble" x="116" y="273"/><use xlink:href="#bubble" transform="translate(159 328) scale(.54)"/>
+<use xlink:href="#bubble" transform="translate(722 243) scale(.76)"/>
+</svg>

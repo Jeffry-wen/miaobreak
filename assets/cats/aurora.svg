@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#272364"/><stop offset="1" stop-color="#85dff1"/></linearGradient>
+ <path id="glint" fill="#fff5ae" d="M0-22Q1-3 14 0Q1 3 0 22Q-1 3-14 0Q-1-3 0-22"/>
+ <g id="stars" fill="#fff6df">
+  <circle r="3"/><circle cx="66" cy="83" r="3.5"/><circle cx="-61" cy="109" r="5"/>
+  <circle cx="146" cy="38" r="4"/><circle cx="172" cy="153" r="3"/><circle cx="-13" cy="183" r="3"/>
+  <use xlink:href="#glint" x="28" y="143"/><use xlink:href="#glint" transform="translate(108 44) scale(.67)"/>
+ </g>
+ <linearGradient id="lights" x2=".24" y2="1">
+  <stop stop-color="#ad8aff" stop-opacity="0"/><stop offset=".47" stop-color="#4efaea" stop-opacity=".36"/>
+  <stop offset="1" stop-color="#9bf9da"/>
+ </linearGradient>
+ <linearGradient id="cloud" x2="0" y2="1"><stop stop-color="#f4d8fe"/><stop offset="1" stop-color="#a099dc"/></linearGradient>
+ <g id="puff">
+  <path fill="url(#cloud)" d="M0 142Q6 79 65 97C90-59 287-16 277 99Q346 52 356 147L311 207H0Z"/>
+ </g>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<path fill="url(#lights)" d="M0 0H660L480 216Q296 110 0 247Z"/>
+<path fill="url(#lights)" d="M123 0H519L374 248Q157 178 0 293Z"/>
+<path fill="url(#lights)" d="M1011 29L1600 0V186Q1410 105 1140 257Z"/>
+<path fill="url(#lights)" d="M1180 0H1593L1612 265Q1400 168 1265 246Z"/>
+<use xlink:href="#stars" x="60" y="62"/><use xlink:href="#stars" x="316" y="21"/>
+<use xlink:href="#stars" x="521" y="46"/><use xlink:href="#stars" x="959" y="11"/>
+<use xlink:href="#stars" x="1164" y="25"/><use xlink:href="#stars" x="1423" y="32"/>
+<path stroke="#fcf5d1" fill="none" stroke-width="5" stroke-linecap="round" d="M312 87L471 23M354 87L412 62M1329 99L1450 49"/>
+<use xlink:href="#glint" transform="translate(308 87) scale(1.65)"/><use xlink:href="#glint" x="1329" y="99"/>
+<g transform="translate(179 221) rotate(-19)">
+ <circle r="71" fill="#ffad84"/><path fill="#ffd791" d="M-66-24Q-38-71 22-63L45-43L-70-8Z"/>
+ <ellipse rx="121" ry="22" stroke="#fff4bf" stroke-width="13" fill="none"/>
+ <path fill="#ffb685" d="M-71 0A71 71 0 0 1 71 0Z"/>
+ <path stroke="#ffe5a5" stroke-width="8" stroke-linecap="round" d="M-46-31H32M-26-49H-13"/>
+</g>
+<use xlink:href="#puff" x="-155" y="245"/><use xlink:href="#puff" x="151" y="288"/>
+<use xlink:href="#puff" x="1128" y="272"/><use xlink:href="#puff" x="1345" y="214"/>
+<use xlink:href="#glint" x="1372" y="235"/><use xlink:href="#glint" x="1479" y="179"/>
+<path fill="#ffe8f8" d="M0 302Q68 326 83 366Q178 305 213 402Q269 342 339 393Q407 365 438 433L1110 427Q1130 347 1206 378Q1320 287 1402 378Q1437 320 1518 354Q1542 312 1600 276V460H0Z"/>
+<path fill="#fff9ea" d="M0 362Q55 341 93 403Q170 374 236 444H1206Q1271 347 1384 420Q1460 347 1501 387Q1555 315 1600 357V460H0Z"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

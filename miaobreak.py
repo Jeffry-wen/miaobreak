@@ -18,12 +18,15 @@ from desktop import APP_ID, APP_PATH, INTERFACE, Screen, Tray, acquire, call
 from focus import Focus, duration
 from schedule import Schedule, WARNING
 from settings import load_interval, save_interval
+from surprise import Box, album_path
 
 
 class MiaoBreak:
     def __init__(self, bus, focus=None):
         self.schedule = Schedule(minutes=load_interval())
         self.focus = focus or Focus()
+        self.box = Box(album_path())
+        self.preview_box = Box()
         self.focus_timer = self.clock_timer = 0
         self.window = None
         self.timer = self.preview_timer = self.lock_check = 0
@@ -66,7 +69,13 @@ class MiaoBreak:
 
     def show(self, mode):
         self.close()
-        self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes)
+        kitten = None
+        if mode == "warning":
+            kitten = self.box.draw()
+        elif mode == "preview":
+            kitten = self.preview_box.draw()
+        self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes,
+                           kitten=kitten, seen=self.box.seen)
         self.window.show_all()
         if mode != "warning":
             self.window.present()
@@ -249,7 +258,7 @@ class MiaoBreak:
             self.request_lock()
         elif action == "close" and phase != "warning":
             self.close()
-        elif action in ("show", "preview", "history", "settings") and not self.schedule.locked:
+        elif action in ("show", "preview", "history", "settings", "album") and not self.schedule.locked:
             if phase == "warning":
                 self.window.present()
             else:
@@ -266,6 +275,7 @@ class MiaoBreak:
 
 
 ACTIONS = {
+    "album": "打开小猫图鉴",
     "settings": "设置提醒间隔",
     "show": "打开状态窗口（默认）", "background": "在后台运行",
     "preview": "预览提醒，不触发锁屏", "break": "开始正式的锁屏倒计时",

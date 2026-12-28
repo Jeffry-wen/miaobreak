@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1600" height="460" viewBox="0 0 1600 460" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9edfea"/><stop offset="1" stop-color="#fff1b5"/></linearGradient>
+ <g id="mill">
+  <path fill="#fff7cb" d="M-40 8L-54 142H54L40 8Z"/>
+  <path fill="#c65b3e" d="M-59 7L0-53L59 7Z"/>
+  <path fill="#974f39" d="M-11 142V105Q0 90 11 105V142Z"/>
+  <path fill="#57a1a3" d="M-10 61V40H10V61Z"/>
+  <g transform="rotate(-30)">
+   <path fill="#f3bb76" stroke="#925c36" stroke-width="4" d="M0 0V-97H-17V-31H0M0 0H97V-17H31V0M0 0V97H17V31H0M0 0H-97V17H-31V0"/>
+   <circle r="12" fill="#7d4532"/><circle r="6" fill="#ffd259"/>
+  </g>
+ </g>
+ <g id="bush">
+  <path fill="#388a5b" d="M0 54Q-99 9-38-3Q-40-104 20-47Q86-78 68-13Q115-6 83 40Z"/>
+  <path fill="#7fc553" d="M-13 47Q-87-74 0-11Q34-97 42-12Q124-45 74 54Z"/>
+ </g>
+ <g id="sunflower">
+  <path fill="#ffcf43" d="M-16-34Q2-96 14-36Q78-72 37-13Q100-1 34 14Q76 71 14 36Q-3 99-14 36Q-72 75-37 13Q-99 2-36-13Q-85-73-16-34Z"/>
+  <circle fill="#ab572e" r="28"/><circle fill="#d47a37" r="19"/>
+  <path fill="#854229" d="M0 28Q-22-26 21-19Q42-3 17 21Z" opacity=".55"/>
+ </g>
+</defs>
+<rect width="1600" height="460" fill="url(#sky)"/>
+<circle cx="1250" cy="137" r="97" fill="#fff5ce"/><circle cx="1250" cy="137" r="85" fill="#ffdc7b"/>
+<path fill="#fffdea" d="M0 165V92Q35 66 77 82Q113 12 174 101Q233 90 274 165ZM337 79Q354 51 385 62Q418 20 455 66Q487 62 495 79ZM1183 167Q1216 134 1268 136Q1338 53 1385 112Q1452 75 1495 143Q1570 91 1600 114V167Z"/>
+<path fill="#81bea0" d="M0 216Q115 118 341 213Q407 164 569 246L1062 253Q1221 153 1370 192Q1490 111 1600 205V460H0Z"/>
+<path fill="#b7ce62" d="M0 179Q77 135 391 272H1114Q1450 164 1600 197V460H0Z"/>
+<path fill="#efc751" d="M0 249Q151 196 333 246Q441 274 686 291L1034 277Q1360 255 1600 219V460H0Z"/>
+<use xlink:href="#mill" transform="translate(216 140) scale(.88)"/>
+<path fill="#97bb48" d="M0 239Q182 208 419 307L1150 315Q1440 292 1600 247V460H0Z"/>
+<path fill="#68a555" d="M0 324Q365 225 553 364L1097 354Q1321 256 1600 314V460H0Z"/>
+<use xlink:href="#bush" transform="translate(31 274) scale(1.6)"/>
+<use xlink:href="#bush" transform="translate(1543 267) scale(1.67)"/>
+<path fill="#307a4f" d="M0 359Q141 228 257 342Q353 302 493 433L1106 431Q1185 340 1276 366Q1327 306 1412 322Q1501 269 1600 332V460H0Z"/>
+<use xlink:href="#bush" x="258" y="399"/><use xlink:href="#bush" x="1232" y="394"/>
+<use xlink:href="#sunflower" transform="translate(75 327) scale(1.38)"/>
+<use xlink:href="#sunflower" transform="translate(227 387) rotate(18)"/>
+<use xlink:href="#sunflower" transform="translate(340 367) scale(.61)"/>
+<use xlink:href="#sunflower" transform="translate(1533 311) rotate(-16) scale(1.37)"/>
+<use xlink:href="#sunflower" x="1427" y="393"/><use xlink:href="#sunflower" transform="translate(1291 376) scale(.78)"/>
+<path fill="#fffdf7" d="M0 450Q800 386 1600 450V460H0Z"/>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="460" viewBox="0 0 800 460">
+<defs>
+ <g id="flower" stroke="#875138" stroke-width="4">
+  <path fill="#ffd561" d="M-14-34C-9-74 21-63 16-38Q57-65 40-20Q80-7 45 14Q65 57 20 41Q5 80-15 43Q-59 66-42 22Q-82 8-43-15Q-71-58-14-34"/>
+  <circle r="30" fill="#af6541"/>
+  <path stroke="#ffab58" stroke-width="6" stroke-linecap="round" d="M0 0H1M2 15H3M-15 4H-14M15 4H16M-8-14H-6M10-11H11"/>
+ </g>
+ <path id="leaf" stroke="#425939" stroke-width="5" fill="#91cb57" d="M0 0Q-93 12-97-58Q-12-76 0 0"/>
+</defs>
+<g stroke="#664330" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#93ba74" d="M240 424Q226 302 389 324Q564 298 558 428"/>
+ <path fill="#fdf5d8" d="M203 236Q228 133 301 121H507Q572 140 606 237L595 241L609 253Q599 362 398 360Q203 355 192 255L207 247Z"/>
+ <path fill="#55515a" stroke="none" d="M406 137H509Q575 155 602 236L590 241L603 255L542 253Q461 251 406 137"/>
+ <path fill="#ea8c4f" stroke="none" d="M221 206Q268 126 316 125H367Q359 232 204 274L198 258L213 247L209 237Z"/>
+ <path fill="none" d="M307 254Q325 229 343 254M457 254Q475 229 493 254M366 280Q387 304 400 276Q422 307 435 278"/>
+ <path d="M391 269H409L400 276Z" fill="#6e372d"/>
+ <path d="M270 286H294M506 286H530" stroke="#fe9a82" stroke-width="25"/>
+ <path fill="none" stroke-width="5" d="M248 263L174 241M246 282L165 295M552 263L626 241M554 282L635 295"/>
+ <!-- Straw hat with ears peeking through -->
+ <path fill="#f4ba5f" d="M240 135Q261 35 402 40Q535 38 566 144Z"/>
+ <path fill="#69b584" d="M255 105Q399 72 548 108L555 149H247Z"/>
+ <path fill="#e99650" d="M231 147Q214 54 247 31Q267 12 339 122Z"/>
+ <path fill="#55515a" d="M569 147Q586 54 553 31Q533 12 461 122Z"/>
+ <path fill="#ffb498" stroke-width="5" d="M250 125V57L298 118ZM497 116L552 57V126Z"/>
+ <path fill="#ffdc83" d="M138 178C145 111 630 64 668 170Q671 207 561 184Q379 145 241 188Q129 216 138 178Z"/>
+ <path fill="none" stroke="#c78745" stroke-dasharray="11 16" stroke-width="6" d="M169 174Q401 107 639 169"/>
+ <use xlink:href="#flower" transform="translate(518 138) rotate(-16)"/>
+ <path fill="none" stroke="#436f41" stroke-width="10" d="M396 40Q404 24 423 23"/>
+ <use xlink:href="#leaf" transform="translate(398 36) scale(.53)"/>
+ <use xlink:href="#leaf" transform="translate(401 37) scale(-.52 .48)"/>
+ <path fill="#fffdf7" stroke="none" d="M0 460Q87 384 400 398Q724 381 800 460"/>
+ <!-- A flowerpot hugged in both paws -->
+ <path fill="#ed9563" d="M297 350H500L477 428Q402 450 322 428Z"/>
+ <rect x="288" y="333" width="219" height="38" rx="11" fill="#ffb777"/>
+ <path fill="#fff8d2" stroke="none" d="M400 426Q354 390 382 385Q395 382 400 398Q414 371 431 391Q436 407 400 426"/>
+ <use xlink:href="#leaf" transform="translate(393 334) scale(.62 .5)"/>
+ <use xlink:href="#leaf" transform="translate(393 334) scale(-.55 .42)"/>
+ <path fill="#fff8dc" d="M232 391C228 326 346 325 345 384C357 442 240 449 232 391ZM455 384C455 325 572 326 568 391C560 449 443 442 455 384"/>
+ <path fill="none" stroke-width="5" d="M344 373L321 380M345 397H322M456 373L479 380M454 397H478"/>
+ <path d="M118 411Q106 338 145 286M670 408Q698 356 680 305" stroke="#4b8054" stroke-width="10" fill="none"/>
+ <use xlink:href="#leaf" transform="translate(116 376) scale(.83 .8)"/>
+ <use xlink:href="#leaf" transform="translate(118 399) scale(-.76 .74)"/>
+ <use xlink:href="#leaf" transform="translate(681 376) scale(.75 .7)"/>
+ <use xlink:href="#leaf" transform="translate(678 391) scale(-.86 .8)"/>
+ <use xlink:href="#flower" transform="translate(133 275) rotate(30) scale(1.25)"/>
+ <use xlink:href="#flower" transform="translate(679 292) rotate(-9) scale(1.12)"/>
+</g>
+</svg>

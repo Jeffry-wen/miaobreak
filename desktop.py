@@ -107,6 +107,7 @@ class Tray:
         self.start = item("现在休息…", "break")
         self.pause = item("暂停提醒", "toggle")
         item("提醒设置…", "settings")
+        item("小猫图鉴…", "album")
         item("预览提醒（不锁屏）", "preview")
         self.menu.append(Gtk.SeparatorMenuItem())
         item("退出望远喵", "quit")

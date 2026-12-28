@@ -11,6 +11,7 @@ from gi.repository import Gdk, GLib, Gtk
 from focus import duration
 from schedule import WARNING
 from settings import DEFAULT_MINUTES, MAX_MINUTES, valid_interval
+from surprise import CATS, REGULAR, SECRET
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
@@ -44,14 +45,33 @@ def reminder_size(monitor):
             min(round(rect.height * sqrt(.8)), area.height))
 
 
+def portrait(kitten, height):
+    """Full-size cats and album miniatures share the same 800 × 460 canvas."""
+    unit = height / 460
+    art = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER,
+                        valign=Gtk.Align.CENTER), "kitten")
+    art.set_size_request(round(800 * unit), height)
+    eyes = None
+    if kitten:
+        style(art, kitten.key)
+        eyes = style(Gtk.Box(halign=Gtk.Align.CENTER, margin_top=round(216 * unit)), "eyes")
+        eyes.set_size_request(round(210 * unit), round(64 * unit))
+        art.add(eyes)
+    else:
+        style(art, "parcel")
+    return art, eyes
+
+
 class Card(Gtk.Window):
-    def __init__(self, mode, title, command, focus=None, minutes=DEFAULT_MINUTES):
+    def __init__(self, mode, title, command, focus=None, minutes=DEFAULT_MINUTES,
+                 kitten=None, seen=()):
         super().__init__(title="望远喵", name="miaobreak", decorated=False, resizable=False)
         self.mode = mode
         self.command = command
         self.focus_log = focus
         self.minutes = minutes
-        self.blink_timer = 0
+        self.blink_timer = self.reveal_timer = 0
+        self.kitten = kitten or REGULAR[0]
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_keep_above(True)
         self.set_focus_on_map(mode != "warning")
@@ -86,6 +106,8 @@ class Card(Gtk.Window):
             self.card.set_size_request(w, h)
             style(self.card, "large")
             self.large_layout(w, h)
+        elif mode == "album":
+            self.album(seen)
         else:
             self.small_layout(title)
         if composed:
@@ -125,6 +147,13 @@ class Card(Gtk.Window):
             gear.set_margin_end(8)
             gear.set_margin_top(14)
             bar.pack_end(gear, False, False, 0)
+            album = style(button("", "view-grid-symbolic", lambda: self.command("album")), "close")
+            album.set_tooltip_text("小猫图鉴")
+            album.get_accessible().set_name("小猫图鉴")
+            album.set_valign(Gtk.Align.START)
+            album.set_margin_end(8)
+            album.set_margin_top(14)
+            bar.pack_end(album, False, False, 0)
         return bar
 
     def actions(self, parent, left, right):
@@ -139,9 +168,10 @@ class Card(Gtk.Window):
         px = self.px
         sizes = Gtk.CssProvider()
         sizes.load_from_data(f"""
-        #miaobreak .large .brand {{ font-size:{px(23)}px; padding-left:{px(34)}px;
+        #miaobreak .large .brand {{ font-size:{px(23)}px; padding-left:{px(48)}px;
           background-size:{px(26)}px {px(26)}px; }}
-        #miaobreak .large .title {{ font-size:{px(48)}px; }}
+        #miaobreak .large .title {{ font-size:{px(43)}px; }}
+        #miaobreak .large .name-tag {{ font-size:{px(17)}px; padding:{px(4)}px {px(17)}px; }}
         #miaobreak .large .step {{ font-size:{px(26)}px; }}
         #miaobreak .large .info {{ font-size:{px(21)}px; }}
         #miaobreak .large .focus-badge {{ font-size:{px(18)}px; }}
@@ -155,29 +185,35 @@ class Card(Gtk.Window):
         self.connect("destroy", lambda *_: Gtk.StyleContext.remove_provider_for_screen(screen, sizes))
 
         hero = Gtk.Overlay()
-        scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
+        scene = style(style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene"), self.kitten.scene)
         scene_h = min(round(height * .52), round(width * .52))
         scene.set_size_request(width, scene_h)
         self.card.add(hero)
         hero.add(scene)
-        unit = scene_h / 460
-        kitten = style(Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.END,
-                               orientation=Gtk.Orientation.VERTICAL), "kitten")
-        kitten.set_size_request(round(800 * unit), scene_h)
-        self.eyes = style(Gtk.Box(halign=Gtk.Align.CENTER, margin_top=round(216 * unit)), "eyes")
-        self.eyes.set_size_request(round(210 * unit), round(64 * unit))
-        kitten.add(self.eyes)
-        scene.add(kitten)
+        self.stage = Gtk.Stack(halign=Gtk.Align.CENTER, transition_duration=260,
+                               transition_type=Gtk.StackTransitionType.CROSSFADE)
+        animate = self.get_settings().get_property("gtk-enable-animations")
+        if animate:
+            self.stage.add_named(portrait(None, scene_h)[0], "parcel")
+        kitten, self.eyes = portrait(self.kitten, scene_h)
+        self.stage.add_named(kitten, "cat")
+        scene.add(self.stage)
         hero.add_overlay(self.header())
-        if self.get_settings().get_property("gtk-enable-animations"):
-            self.blink_timer = GLib.timeout_add(2600, self.blink)
-            self.connect("destroy", self.end_blinks)
 
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER,
                        valign=Gtk.Align.CENTER)
         self.card.pack_start(body, True, True, 0)
-        body.add(style(Gtk.Label(label="喵～该休息一下啦！"), "title"))
-        steps = Gtk.Box(spacing=px(30), halign=Gtk.Align.CENTER, margin_top=px(22))
+        self.tag = style(Gtk.Label(label="休息盲盒", halign=Gtk.Align.CENTER), "name-tag")
+        body.add(self.tag)
+        self.headline = style(Gtk.Label(label="猜猜谁来啦？", margin_top=px(3)), "title")
+        body.add(self.headline)
+        if animate:
+            self.reveal_timer = GLib.timeout_add(440, self.reveal)
+            self.blink_timer = GLib.timeout_add(2600, self.blink)
+            self.connect("destroy", self.stop_animation)
+        else:
+            self.reveal()
+        steps = Gtk.Box(spacing=px(30), halign=Gtk.Align.CENTER, margin_top=px(14))
         body.add(steps)
         for icon, title in (("look", "看看远处"), ("stretch", "起身动一动"), ("water", "喝杯水")):
             if steps.get_children():
@@ -191,7 +227,7 @@ class Card(Gtk.Window):
             step.add(style(Gtk.Label(label=title), "step"))
             steps.add(step)
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER,
-                           margin_top=px(32))
+                           margin_top=px(22))
         controls.set_size_request(px(576), -1)
         body.add(controls)
         self.info = style(Gtk.Label(), "info")
@@ -200,11 +236,23 @@ class Card(Gtk.Window):
         controls.add(self.progress)
         self.update_warning(WARNING)
         if self.mode == "preview":
-            self.actions(controls, ("重新预览", "view-refresh-symbolic", "preview"),
+            self.actions(controls, ("再抽一只", "view-refresh-symbolic", "preview"),
                          ("结束预览", "emblem-ok-symbolic", "close"))
         else:
             self.actions(controls, ("推迟 5 分钟", "alarm-symbolic", "snooze"),
                          ("立即锁屏", "system-lock-screen-symbolic", "lock"))
+
+    def reveal(self):
+        self.reveal_timer = 0
+        self.stage.set_visible_child_name("cat")
+        if self.kitten == SECRET:
+            style(self.tag, "secret")
+            prefix = "✦ 隐藏款"
+        else:
+            prefix = f"No. {REGULAR.index(self.kitten) + 1:02}"
+        self.tag.set_text(f"{prefix}   ·   {self.kitten.name}")
+        self.headline.set_text(self.kitten.greeting)
+        return False
 
     def blink(self):
         closed = self.eyes.get_opacity() > .5
@@ -212,7 +260,10 @@ class Card(Gtk.Window):
         self.blink_timer = GLib.timeout_add(150 if closed else 3250, self.blink)
         return False
 
-    def end_blinks(self, *_):
+    def stop_animation(self, *_):
+        if self.reveal_timer:
+            GLib.source_remove(self.reveal_timer)
+            self.reveal_timer = 0
         if self.blink_timer:
             GLib.source_remove(self.blink_timer)
             self.blink_timer = 0
@@ -228,6 +279,32 @@ class Card(Gtk.Window):
             if active:
                 self.focus_badge.set_text("本次专注  " + duration(self.focus_log.elapsed))
         self.progress.set_fraction(max(0, min(1, remaining / WARNING)))
+
+    def album(self, seen):
+        self.card.add(self.header())
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24, margin_end=24)
+        self.card.add(body)
+        body.add(style(Gtk.Label(label="小猫图鉴"), "title"))
+        body.add(style(Gtk.Label(label=f"已遇见 {len(seen)} / {len(CATS)} 只  ·  正式休息时解锁",
+                                 margin_top=3), "info"))
+        grid = Gtk.Grid(column_spacing=12, row_spacing=13, margin_top=18)
+        body.add(grid)
+        for i, cat in enumerate(CATS.values()):
+            known = cat.key in seen
+            tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
+            scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
+            style(scene, cat.scene if known else "unseen")
+            if cat == SECRET:
+                style(scene, "secret")
+            scene.add(portrait(cat if known else None, 92)[0])
+            tile.add(scene)
+            name = cat.name if known else "未遇见"
+            if cat == SECRET:
+                name = "✦ 隐藏款" + (f" · {cat.name}" if known else "")
+            tile.add(style(Gtk.Label(label=name), "collected" if known else "info"))
+            grid.attach(tile, i % 3, i // 3, 3 if cat == SECRET else 1, 1)
+        self.actions(body, ("返回", "go-previous-symbolic", "show"),
+                     ("试抽一只", "view-refresh-symbolic", "preview"))
 
     def small_layout(self, title):
         hero = style(self.header(), "hero")

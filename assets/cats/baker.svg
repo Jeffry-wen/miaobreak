@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="460" viewBox="0 0 800 460">
+<defs>
+ <g id="berry" stroke="#86443e" stroke-width="5" stroke-linejoin="round">
+  <path fill="#ff6266" d="M0 39C-75-2-19-48 0-26C20-47 73-3 0 39"/>
+  <path fill="#86c781" d="M-17-19L-29-34L-8-30Q0-59 9-30L31-34L19-18L2-13Z"/>
+  <path d="M-12-4V-2M9-1V2M0 15V16" stroke="#ffdd9e" stroke-linecap="round"/>
+ </g>
+ <path id="heart" d="M0 27C-69-8-18-47 0-18C18-47 69-8 0 27" fill="#ff788c" stroke="#fff7ec" stroke-width="6"/>
+</defs>
+<use xlink:href="#heart" transform="translate(133 91) rotate(-19) scale(.82)"/>
+<use xlink:href="#heart" transform="translate(642 193) rotate(16) scale(.76)"/>
+<g stroke="#80483d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="#ff94a0" d="M230 426Q248 309 398 311Q542 307 571 426"/>
+ <path fill="#fff9e8" d="M220 200Q201 132 236 92Q243 76 267 85L329 128Q397 114 471 129L539 87Q559 76 567 96Q594 145 578 197Q640 291 538 338Q466 363 394 359Q140 351 220 200"/>
+ <path stroke="none" fill="#ffc7ae" d="M223 197Q205 130 241 91Q251 78 323 132L369 126C347 213 285 249 209 251Q207 226 223 197M479 129L542 89Q582 80 578 178L574 198Q509 185 479 129"/>
+ <path fill="#f6928e" stroke-width="5" d="M241 171L251 114L298 146ZM503 147L550 115L563 171Z"/>
+ <path fill="none" stroke-width="8" d="M307 254Q325 229 343 254M457 254Q475 229 493 254"/>
+ <path fill="none" stroke-width="5" d="M256 265L192 251M258 284L187 293M544 265L608 251M542 284L613 293"/>
+ <path d="M269 283H294M504 283H529" stroke="#ffa794" stroke-width="25"/>
+ <path fill="#864439" d="M391 270H409Q401 284 391 270"/>
+ <path fill="#fa8783" d="M398 285Q413 336 429 295L417 286Z"/>
+ <path fill="none" d="M365 284Q383 302 400 277Q428 304 436 276"/>
+ <!-- Puffy hat -->
+ <g transform="rotate(7 400 108)">
+  <path fill="#fffefd" d="M307 127Q238 105 269 54Q292 19 346 39C367-3 439-5 466 41Q519 21 541 73Q554 119 491 126L477 163H320Z"/>
+  <path fill="none" stroke="#efcfb7" stroke-width="9" d="M345 124L330 93M454 126L467 94M396 126V82"/>
+  <path fill="#ff98a0" d="M310 126Q390 108 490 126L480 162Q398 149 318 162Z"/>
+  <use xlink:href="#berry" transform="translate(399 130) scale(.86)"/>
+ </g>
+ <!-- Whisk with frosting -->
+ <g transform="rotate(-33 185 297)">
+  <rect x="173" y="268" width="28" height="160" rx="14" fill="#ffc44f"/>
+  <path fill="#f1fcff" d="M178 268Q89 139 187 138Q278 139 196 268Z"/>
+  <path fill="none" stroke-width="5" d="M183 268Q143 136 187 139Q228 140 190 268"/>
+  <path fill="#fff6df" stroke-width="5" d="M141 175Q113 144 151 129Q165 113 165 99Q234 119 232 175Q213 198 201 172Q194 216 172 179Q152 194 141 175"/>
+ </g>
+ <path fill="#fffdf7" stroke="none" d="M0 460Q88 384 400 400Q690 379 800 460"/>
+ <path fill="#fff9e8" d="M138 363C112 314 203 294 230 344C259 397 155 413 138 363ZM485 412C482 355 583 349 591 403C596 455 480 453 485 412"/>
+ <path fill="none" stroke-width="5" d="M138 337L157 344M132 359L154 363M516 438V420M553 437V421"/>
+ <path fill="#aee2da" d="M259 397H538Q528 437 395 437Q269 436 259 397"/>
+ <rect x="288" y="329" width="216" height="77" rx="17" fill="#ffd08b"/>
+ <path d="M294 381H498" stroke="#ff8592" stroke-width="13"/>
+ <path fill="#fffdf1" d="M278 350C270 312 330 316 341 306Q425 296 484 313Q529 322 513 350Q497 371 472 347Q436 374 421 347Q394 377 363 348Q347 367 328 348Q296 372 278 350"/>
+ <use xlink:href="#berry" transform="translate(330 310) rotate(-20) scale(.73)"/>
+ <use xlink:href="#berry" transform="translate(461 311) rotate(22) scale(.78)"/>
+ <use xlink:href="#berry" transform="translate(676 383) rotate(30) scale(1.23)"/>
+</g>
+</svg>

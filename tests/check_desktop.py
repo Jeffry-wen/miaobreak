@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 from focus import Focus
 from miaobreak import GLib, Gtk, MiaoBreak
 from settings import load_interval
+from surprise import KEYS, SECRET, Box, album_path
 
 
 def find_button(widget, text):
@@ -30,7 +31,7 @@ class DesktopTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        env = patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp.name})
+        env = patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp.name, "XDG_STATE_HOME": tmp.name})
         env.start()
         self.addCleanup(env.stop)
         self.now = 0
@@ -56,11 +57,77 @@ class DesktopTests(unittest.TestCase):
         app = self.app
         deadline = app.schedule.deadline
         app.command("preview")
-        self.click("重新预览")
+        draws = {app.window.kitten.key}
+        for _ in KEYS[1:]:
+            old = app.window
+            self.click("再抽一只")
+            self.assertFalse(old.reveal_timer or old.blink_timer)
+            draws.add(app.window.kitten.key)
+        self.assertEqual(draws, set(KEYS))
+        self.assertFalse(album_path().exists())
+        self.assertFalse(app.box.seen)
         self.click("结束预览")
         self.assertEqual(app.schedule.deadline, deadline)
         self.assertIsNone(app.window)
         app.screen.lock.assert_not_called()
+
+    def test_one_draw_per_warning_after_snooze(self):
+        app = self.app
+        app.command("break")
+        first = app.window.kitten
+        deadline = app.schedule.deadline
+        for command in ("break", "preview", "show", "album"):
+            app.command(command)
+            app.refresh()
+            self.assertEqual(app.window.kitten, first)
+            self.assertEqual(app.schedule.deadline, deadline)
+        self.assertEqual(Box(album_path()).seen, {first.key})
+        self.click("推迟 5 分钟")
+        app.schedule.deadline = 1
+        GLib.source_remove(app.timer)
+        app.tick()
+        self.assertNotEqual(app.window.kitten, first)
+        self.assertEqual(len(Box(album_path()).seen), 2)
+        app.screen.lock.assert_not_called()
+
+    def test_opening_and_album_do_not_consume_progress(self):
+        app = self.app
+        app.command("album")
+        self.assertFalse(album_path().exists())
+        self.click("试抽一只")
+        self.click("结束预览")
+        app.box.until_secret = 1
+        app.command("break")
+        self.assertEqual(app.window.kitten, SECRET)
+        self.click("推迟 5 分钟")
+        app.command("album")
+        self.assertEqual(Box(album_path()).seen, {SECRET.key})
+        self.click("返回")
+        self.assertEqual(app.window.mode, "snoozed")
+
+    def test_reveal_obeys_reduced_motion(self):
+        settings = Gtk.Settings.get_default()
+        original = settings.get_property("gtk-enable-animations")
+        self.addCleanup(settings.set_property, "gtk-enable-animations", original)
+        settings.set_property("gtk-enable-animations", False)
+        self.app.command("preview")
+        card = self.app.window
+        self.assertFalse(card.reveal_timer or card.blink_timer)
+        self.assertEqual(card.stage.get_visible_child_name(), "cat")
+        self.assertIn(card.kitten.name, card.tag.get_text())
+        self.assertEqual(card.kitten.greeting, card.headline.get_text())
+
+    def test_warning_locks_once_even_if_closed_before_reveal(self):
+        app = self.app
+        app.command("break")
+        card = app.window
+        app.schedule.deadline = 1
+        GLib.source_remove(app.timer)
+        app.tick()
+        app.screen.lock.assert_called_once()
+        self.assertFalse(card.reveal_timer or card.blink_timer)
+        self.assertIsNone(app.window)
+        self.assertEqual(app.schedule.phase, "waiting")
 
     def test_settings_update_without_stopping_focus(self):
         app = self.app
