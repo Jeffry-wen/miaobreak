@@ -10,6 +10,7 @@ from gi.repository import Gdk, GLib, Gtk
 
 from focus import duration
 from schedule import WARNING
+from settings import DEFAULT_MINUTES, MAX_MINUTES, valid_interval
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
@@ -44,11 +45,12 @@ def reminder_size(monitor):
 
 
 class Card(Gtk.Window):
-    def __init__(self, mode, title, command, focus=None):
+    def __init__(self, mode, title, command, focus=None, minutes=DEFAULT_MINUTES):
         super().__init__(title="望远喵", name="miaobreak", decorated=False, resizable=False)
         self.mode = mode
         self.command = command
         self.focus_log = focus
+        self.minutes = minutes
         self.blink_timer = 0
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_keep_above(True)
@@ -114,6 +116,15 @@ class Card(Gtk.Window):
             close.set_margin_end(15)
             close.set_margin_top(14)
             bar.pack_end(close, False, False, 0)
+        if self.mode in STATUS:
+            gear = style(button("", "preferences-system-symbolic",
+                                lambda: self.command("settings")), "close")
+            gear.set_tooltip_text("提醒设置")
+            gear.get_accessible().set_name("提醒设置")
+            gear.set_valign(Gtk.Align.START)
+            gear.set_margin_end(8)
+            gear.set_margin_top(14)
+            bar.pack_end(gear, False, False, 0)
         return bar
 
     def actions(self, parent, left, right):
@@ -235,17 +246,77 @@ class Card(Gtk.Window):
                          ("重试锁屏", "system-lock-screen-symbolic", "retry"))
         elif self.mode == "history":
             self.history(body)
+        elif self.mode == "settings":
+            self.settings_panel(body)
         else:
             if self.mode == "paused":
-                self.info.set_text("恢复提醒后，会重新计时一小时")
+                self.info.set_text(f"恢复提醒后，重新计时 {self.minutes} 分钟")
                 left = ("恢复提醒", "media-playback-start-symbolic", "toggle")
             else:
-                self.info.set_text(f"每小时提醒一次，倒计时 {WARNING} 秒后锁屏")
+                self.info.set_text(f"每 {self.minutes} 分钟提醒一次，倒计时 {WARNING} 秒后锁屏")
                 left = ("暂停提醒", "media-playback-pause-symbolic", "toggle")
             if self.focus_log.running:
                 self.info.set_text("我陪你一起专注，慢慢来喵～")
             self.focus_panel(body)
             self.actions(body, left, ("现在休息", "weather-clear-symbolic", "break"))
+
+    def settings_panel(self, body):
+        self.headline.set_text("提醒间隔")
+        self.info.set_text("选一个常用间隔，或直接输入分钟数")
+        editor = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=18,
+                               spacing=12), "panel")
+        body.add(editor)
+        row = Gtk.Box(spacing=14, halign=Gtk.Align.CENTER)
+        editor.add(row)
+        self.entry = style(Gtk.Entry(width_chars=4, max_width_chars=4, xalign=.5), "minutes")
+        self.entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
+        self.entry.get_accessible().set_name("提醒间隔（分钟）")
+        self.entry.connect("activate", lambda *_: self.command("save-settings"))
+        row.add(style(button("", "list-remove-symbolic", lambda: self.adjust(-1)), "adjust"))
+        row.add(self.entry)
+        row.add(style(Gtk.Label(label="分钟"), "unit"))
+        row.add(style(button("", "list-add-symbolic", lambda: self.adjust(1)), "adjust"))
+
+        presets = Gtk.Box(homogeneous=True, spacing=8)
+        editor.add(presets)
+        self.presets = {}
+        for value in (20, 30, 45, DEFAULT_MINUTES):
+            preset = style(Gtk.Button(label=f"{value} 分钟"), "preset")
+            preset.connect("clicked", lambda _, n=value: self.entry.set_text(str(n)))
+            presets.add(preset)
+            self.presets[value] = preset
+        self.note = style(Gtk.Label(margin_top=14), "total")
+        body.add(self.note)
+        self.entry.connect("changed", self.interval_changed)
+        self.entry.set_text(str(self.minutes))
+        self.actions(body, ("取消", "go-previous-symbolic", "show"),
+                     ("保存设置", "emblem-ok-symbolic", "save-settings"))
+
+    def read_minutes(self):
+        text = self.entry.get_text().strip()
+        if text.isdecimal() and len(text) <= 4 and valid_interval(int(text)):
+            return int(text)
+        self.settings_error(f"请输入 1 到 {MAX_MINUTES} 之间的整数")
+        return None
+
+    def settings_error(self, message):
+        style(self.note, "invalid")
+        self.note.set_text(message)
+
+    def interval_changed(self, entry):
+        value = self.read_minutes()
+        for minutes, preset in self.presets.items():
+            if minutes == value:
+                style(preset, "selected")
+            else:
+                preset.get_style_context().remove_class("selected")
+        if value:
+            self.note.get_style_context().remove_class("invalid")
+            self.note.set_text("更改间隔后重新计时，专注不受影响")
+
+    def adjust(self, change):
+        value = self.read_minutes() or self.minutes
+        self.entry.set_text(str(min(MAX_MINUTES, max(1, value + change))))
 
     def focus_panel(self, body):
         panel = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=18), "panel")

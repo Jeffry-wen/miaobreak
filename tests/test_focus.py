@@ -47,6 +47,24 @@ class FocusTests(unittest.TestCase):
         self.assertEqual(self.focus.today(), 13)
         self.assertEqual(self.focus.history(), [(int(self.wall), 73)])
 
+    def test_upgrade_reuses_one_session_and_never_resumes_a_stale_row(self):
+        self.focus.start()
+        self.now = 83
+        self.focus.save(finish=True)
+        self.now += 1
+        updated = self.reopen()
+        updated.continue_after_update()
+        self.assertTrue(updated.running)
+        self.assertEqual(updated.elapsed, 84)
+        self.assertEqual(updated.today(), 84)
+        self.now += 5
+        updated.save(finish=True)
+        self.assertEqual(updated.history(), [(int(self.wall), 89)])
+        self.now += 60
+        stale = self.reopen()
+        stale.continue_after_update()
+        self.assertFalse(stale.running)
+
     def test_checkpoints_do_not_double_count_or_include_downtime(self):
         self.focus.start()
         self.now = 60

@@ -17,11 +17,12 @@ from card import Card, ICON, STATUS
 from desktop import APP_ID, APP_PATH, INTERFACE, Screen, Tray, acquire, call
 from focus import Focus, duration
 from schedule import Schedule, WARNING
+from settings import load_interval, save_interval
 
 
 class MiaoBreak:
     def __init__(self, bus, focus=None):
-        self.schedule = Schedule()
+        self.schedule = Schedule(minutes=load_interval())
         self.focus = focus or Focus()
         self.focus_timer = self.clock_timer = 0
         self.window = None
@@ -31,6 +32,13 @@ class MiaoBreak:
         self.screen.watch_sleep(self.finish_focus, self.resume_from_sleep)
         self.tray = Tray(ICON, self.command)
         self.schedule.screen_changed(self.screen.active())
+        if os.environ.pop("MIAOBREAK_CONTINUE_FOCUS", "") == "1" and not self.schedule.locked:
+            try:
+                self.focus.continue_after_update()
+            except (OSError, sqlite3.Error) as exc:
+                print(f"无法接续专注计时：{exc}", file=sys.stderr)
+            if self.focus.running:
+                self.track_focus()
         self.refresh()
         bus.register_object(APP_PATH, INTERFACE, self.receive, None, None)
 
@@ -58,7 +66,7 @@ class MiaoBreak:
 
     def show(self, mode):
         self.close()
-        self.window = Card(mode, self.title, self.command, self.focus)
+        self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes)
         self.window.show_all()
         if mode != "warning":
             self.window.present()
@@ -71,6 +79,10 @@ class MiaoBreak:
     def update_clock(self):
         self.window.update_focus()
         return True
+
+    def track_focus(self):
+        self.focus_timer = GLib.timeout_add_seconds(60, self.checkpoint)
+        self.tray.update_focus(True, self.focus.elapsed)
 
     def checkpoint(self):
         # While the panel is closed, the focus timer wakes just once a minute.
@@ -102,8 +114,7 @@ class MiaoBreak:
             elapsed = self.focus.elapsed
             if start:
                 self.focus.start()
-                self.focus_timer = GLib.timeout_add_seconds(60, self.checkpoint)
-                self.tray.update_focus(True, 0)
+                self.track_focus()
             else:
                 self.finish_focus()
             if self.window and self.window.mode in (*STATUS, "history"):
@@ -197,8 +208,24 @@ class MiaoBreak:
                 return "专注记录不可用"
         if action == "focus-status":
             return self.focus.summary()
-        if action == "status" and self.focus.running:
-            return self.title + " · " + self.focus.summary()
+        if action == "status":
+            result = f"{self.title} · 每 {self.schedule.minutes} 分钟提醒"
+            return result + " · " + self.focus.summary() if self.focus.running else result
+        if action == "save-settings" and self.window and self.window.mode == "settings":
+            minutes = self.window.read_minutes()
+            if minutes is None:
+                return self.title
+            try:
+                save_interval(minutes)
+            except OSError as exc:
+                print(f"无法保存提醒设置：{exc}", file=sys.stderr)
+                self.window.settings_error("保存失败，请检查配置目录的写入权限")
+                return self.title
+            self.schedule.change_interval(minutes)
+            self.refresh()
+            self.show(self.schedule.phase)
+            self.window.info.set_text(f"已保存，每 {minutes} 分钟提醒一次")
+            return self.title
         if action == "quit":
             self.finish_focus()
             Gtk.main_quit()
@@ -222,7 +249,7 @@ class MiaoBreak:
             self.request_lock()
         elif action == "close" and phase != "warning":
             self.close()
-        elif action in ("show", "preview", "history") and not self.schedule.locked:
+        elif action in ("show", "preview", "history", "settings") and not self.schedule.locked:
             if phase == "warning":
                 self.window.present()
             else:
@@ -239,6 +266,7 @@ class MiaoBreak:
 
 
 ACTIONS = {
+    "settings": "设置提醒间隔",
     "show": "打开状态窗口（默认）", "background": "在后台运行",
     "preview": "预览提醒，不触发锁屏", "break": "开始正式的锁屏倒计时",
     "status": "查询运行状态", "pause": "暂停提醒", "resume": "恢复提醒",
@@ -249,7 +277,7 @@ ACTIONS = {
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 每小时提醒远眺")
+    parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

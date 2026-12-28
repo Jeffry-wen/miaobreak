@@ -49,6 +49,20 @@ class Focus:
         self.row = row
         self.day = None
 
+    def continue_after_update(self):
+        """Reuse the row just saved by the outgoing process, never an older session."""
+        if not self.path.exists() or self.running:
+            return
+        last = self._open().execute(
+            "SELECT id, started, seconds FROM sessions ORDER BY id DESC LIMIT 1").fetchone()
+        if last:
+            row, started, seconds = last
+            elapsed = self.wall() - started
+            if seconds <= elapsed <= seconds + 15:
+                self.row, self.started = row, started
+                self.begin = self.clock() - elapsed
+                self.day = None
+
     def save(self, finish=False):
         if not self.running:
             return

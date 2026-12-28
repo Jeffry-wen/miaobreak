@@ -2,14 +2,16 @@
 import math
 import time
 
-INTERVAL = 60 * 60
+from settings import DEFAULT_MINUTES
+
 WARNING = 20
 SNOOZE = 5 * 60
 
 
 class Schedule:
-    def __init__(self, clock=time.monotonic):
+    def __init__(self, clock=time.monotonic, minutes=DEFAULT_MINUTES):
         self.clock = clock
+        self.minutes = minutes
         self.locked = False
         self.paused = False
         self.restart()
@@ -24,7 +26,13 @@ class Schedule:
         elif self.locked:
             self._set("locked", 0)
         else:
-            self._set("waiting", INTERVAL)
+            self._set("waiting", self.minutes * 60)
+
+    def change_interval(self, minutes):
+        if self.minutes != minutes:
+            self.minutes = minutes
+            if self.phase != "warning":
+                self.restart()
 
     def screen_changed(self, locked):
         if self.locked != locked:

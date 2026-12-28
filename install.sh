@@ -9,7 +9,7 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py focus.py)
+files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py)
 assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
 if [[ -e "$app" && ! -f "$app/.installed" ]]; then
@@ -34,9 +34,9 @@ if [[ ${1:-} == --uninstall ]]; then
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
     for file in "${files[@]}" "${assets[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,miaobreak,focus}.cpython-*.pyc
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus}.cpython-*.pyc
     rmdir -- "$app/__pycache__" "$app/assets" "$app" 2>/dev/null || true
-    echo "已移除望远喵及登录自启动项，保留本地专注记录。"
+    echo "已移除望远喵及登录自启动项，保留提醒设置和本地专注记录。"
     exit 0
 elif [[ $# != 0 ]]; then
     echo "用法：./install.sh [--uninstall]" >&2
@@ -53,6 +53,11 @@ if ! /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0")' 2>/dev/nu
     exit 1
 fi
 /usr/bin/python3 miaobreak.py --check
+# Continue a running focus session only during an in-place upgrade.
+export MIAOBREAK_CONTINUE_FOCUS=0
+if [[ -x "$app/miaobreak.py" ]] && [[ $("$app/miaobreak.py" --status || true) == *专注中* ]]; then
+    MIAOBREAK_CONTINUE_FOCUS=1
+fi
 stop_app
 install -d "$app/assets" "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$autostart")"
 touch "$app/.installed"
@@ -67,7 +72,7 @@ cat > "$desktop" <<EOF
 Type=Application
 Name=望远喵
 GenericName=护眼提醒
-Comment=专注计时，每小时提醒远眺、活动和喝水
+Comment=专注计时，定时提醒远眺、活动和喝水
 Exec="$exe" --show
 Icon=$app/assets/miaobreak.svg
 Terminal=false
@@ -75,7 +80,7 @@ StartupNotify=false
 StartupWMClass=miaobreak
 Categories=Utility;
 Keywords=护眼;提醒;休息;专注;MiaoBreak;Eyes;Focus;
-Actions=Focus;History;Preview;Pause;Resume;Quit;
+Actions=Focus;History;Settings;Preview;Pause;Resume;Quit;
 
 [Desktop Action Focus]
 Name=开始专注
@@ -84,6 +89,10 @@ Exec="$exe" --focus-start
 [Desktop Action History]
 Name=专注记录
 Exec="$exe" --history
+
+[Desktop Action Settings]
+Name=提醒设置
+Exec="$exe" --settings
 
 [Desktop Action Preview]
 Name=预览提醒（不锁屏）
@@ -116,7 +125,7 @@ EOF
 if command -v systemd-run >/dev/null && systemctl --user is-active --quiet graphical-session.target &&
     systemctl --user show-environment | grep -Fx "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-}" >/dev/null &&
     systemd-run --user --collect --quiet --unit=miaobreak --property=PartOf=graphical-session.target \
-        --description=望远喵 "$bin" --background; then
+        --setenv="MIAOBREAK_CONTINUE_FOCUS=$MIAOBREAK_CONTINUE_FOCUS" --description=望远喵 "$bin" --background; then
     :
 elif ! gio launch "$autostart" </dev/null >/dev/null 2>&1; then
     nohup "$bin" --background </dev/null >/dev/null 2>&1 &

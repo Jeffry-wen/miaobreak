@@ -72,3 +72,26 @@ class ScheduleTests(unittest.TestCase):
         self.timer.restart()
         self.assertFalse(self.advance(1))
         self.assertEqual(self.timer.phase, "waiting")
+
+    def test_changed_interval_applies_to_every_new_cycle(self):
+        self.advance(30)
+        self.timer.change_interval(37)
+        self.assertEqual(self.timer.remaining, 37 * 60)
+        self.advance(37 * 60)
+        self.assertEqual(self.timer.phase, "warning")
+        self.assertTrue(self.advance(20))
+        self.assertEqual(self.timer.remaining, 37 * 60)
+        self.timer.screen_changed(True)
+        self.timer.screen_changed(False)
+        self.assertEqual(self.timer.remaining, 37 * 60)
+
+    def test_unchanged_value_and_pause(self):
+        self.advance(51)
+        self.timer.change_interval(60)
+        self.assertEqual(self.timer.remaining, 3549)
+        self.timer.pause(True)
+        self.timer.change_interval(25)
+        self.assertEqual(self.timer.phase, "paused")
+        self.assertIsNone(self.timer.next_tick_ms())
+        self.timer.pause(False)
+        self.assertEqual(self.timer.remaining, 1500)

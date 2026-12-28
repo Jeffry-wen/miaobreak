@@ -1,4 +1,5 @@
 """Optional GTK smoke tests. All desktop services, including Lock, are doubles."""
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,12 +7,16 @@ from unittest.mock import Mock, patch
 
 from focus import Focus
 from miaobreak import GLib, Gtk, MiaoBreak
+from settings import load_interval
 
 
 def find_button(widget, text):
     if isinstance(widget, Gtk.Button):
-        if text in [child.get_text() for child in widget.get_child()
-                    if isinstance(child, Gtk.Label)]:
+        if widget.get_label() == text:
+            return widget
+        child = widget.get_child()
+        if isinstance(child, Gtk.Box) and any(
+                isinstance(label, Gtk.Label) and label.get_text() == text for label in child):
             return widget
     if isinstance(widget, Gtk.Container):
         for child in widget:
@@ -25,6 +30,9 @@ class DesktopTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp.name})
+        env.start()
+        self.addCleanup(env.stop)
         self.now = 0
         focus = Focus(Path(tmp.name) / "focus.db", clock=lambda: self.now)
         with patch("miaobreak.Screen") as screen, patch("miaobreak.Tray"):
@@ -53,6 +61,47 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(app.schedule.deadline, deadline)
         self.assertIsNone(app.window)
         app.screen.lock.assert_not_called()
+
+    def test_settings_update_without_stopping_focus(self):
+        app = self.app
+        app.command("focus-start")
+        self.now += 95
+        app.command("settings")
+        self.assertEqual(app.window.entry.get_text(), "60")
+        app.window.presets[30].clicked()
+        self.assertEqual(app.window.entry.get_text(), "30")
+        app.window.entry.set_text("37")
+        self.click("保存设置")
+        self.assertAlmostEqual(app.schedule.remaining, 2220, delta=2)
+        self.assertEqual(load_interval(), 37)
+        self.assertEqual(app.focus.elapsed, 95)
+        app.command("settings")
+        self.assertEqual(app.window.entry.get_text(), "37")
+        app.window.presets[20].clicked()
+        self.click("取消")
+        self.assertEqual(load_interval(), 37)
+        self.assertEqual(app.schedule.minutes, 37)
+
+    def test_settings_failure_and_pause(self):
+        app = self.app
+        app.command("pause")
+        app.command("settings")
+        for invalid in ("", "0", "2.5", "1441"):
+            app.window.entry.set_text(invalid)
+            self.click("保存设置")
+            self.assertEqual(app.window.mode, "settings")
+            self.assertIn("整数", app.window.note.get_text())
+        app.window.entry.set_text("15")
+        with patch("miaobreak.save_interval", side_effect=PermissionError()):
+            self.click("保存设置")
+            self.assertIn("保存失败", app.window.note.get_text())
+            self.assertEqual(app.schedule.minutes, 60)
+        app.window.entry.emit("activate")
+        self.assertEqual(app.schedule.minutes, 15)
+        self.assertEqual(app.window.mode, "paused")
+        self.assertFalse(app.timer)
+        self.click("恢复提醒")
+        self.assertAlmostEqual(app.schedule.remaining, 900, delta=1)
 
     def test_large_reminder_on_current_monitor(self):
         self.app.command("break")
