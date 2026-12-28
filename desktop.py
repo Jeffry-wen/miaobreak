@@ -30,6 +30,40 @@ def acquire(bus):
     return result == 1
 
 
+def _x11_idle_for(seconds):
+    """Query the X server's idle counter once, without subscribing to events."""
+    # XWayland only sees a subset of input, so it cannot establish inactivity.
+    if os.environ.get("XDG_SESSION_TYPE") != "x11":
+        return None
+    try:
+        x11 = ctypes.CDLL("libX11.so.6")
+        xss = ctypes.CDLL("libXss.so.1")
+    except OSError:
+        return None
+
+    class Info(ctypes.Structure):
+        _fields_ = [("window", ctypes.c_ulong), ("state", ctypes.c_int),
+                    ("kind", ctypes.c_int), ("til_or_since", ctypes.c_ulong),
+                    ("idle", ctypes.c_ulong), ("event_mask", ctypes.c_ulong)]
+
+    ptr = ctypes.c_void_p
+    x11.XOpenDisplay.argtypes, x11.XOpenDisplay.restype = [ctypes.c_char_p], ptr
+    x11.XDefaultRootWindow.argtypes, x11.XDefaultRootWindow.restype = [ptr], ctypes.c_ulong
+    x11.XCloseDisplay.argtypes = [ptr]
+    xss.XScreenSaverQueryInfo.argtypes = [ptr, ctypes.c_ulong, ctypes.POINTER(Info)]
+    display = x11.XOpenDisplay(None)
+    if not display:
+        return None
+    try:
+        info = Info()
+        root = x11.XDefaultRootWindow(display)
+        if xss.XScreenSaverQueryInfo(display, root, ctypes.byref(info)):
+            return info.idle >= seconds * 1000
+        return None
+    finally:
+        x11.XCloseDisplay(display)
+
+
 class Screen:
     SERVICES = (
         ("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver"),
@@ -42,6 +76,16 @@ class Screen:
         self.service = None
         self.subscription = None
         self.on_change = None
+
+    def idle_for(self, seconds):
+        """Only expose a yes/no decision. None means idle time is unavailable."""
+        name = "org.gnome.Mutter.IdleMonitor"
+        try:
+            idle_ms, = call(self.bus, name, "/org/gnome/Mutter/IdleMonitor/Core",
+                            name, "GetIdletime", timeout=500)
+        except GLib.Error:
+            return _x11_idle_for(seconds)
+        return idle_ms >= seconds * 1000
 
     def active(self):
         for name, path in self.SERVICES:
@@ -79,14 +123,6 @@ class Screen:
             "PrepareForSleep", "/org/freedesktop/login1", None,
             Gio.DBusSignalFlags.NONE, prepare_sleep)
 
-    def lock(self):
-        if self.active():
-            return
-        if not self.service:
-            raise RuntimeError("桌面没有可用的锁屏服务")
-        name, path = self.service
-        call(self.bus, name, path, name, "Lock")
-
 
 class Tray:
     """Use the system AppIndicator library, including desktops without its GI file."""
@@ -108,7 +144,7 @@ class Tray:
         self.pause = item("暂停提醒", "toggle")
         item("提醒设置…", "settings")
         item("小猫图鉴…", "album")
-        item("预览提醒（不锁屏）", "preview")
+        item("预览提醒", "preview")
         self.menu.append(Gtk.SeparatorMenuItem())
         item("退出望远喵", "quit")
         self.menu.show_all()
@@ -136,10 +172,10 @@ class Tray:
         status.argtypes, status.restype = [ptr, integer], None
         status(self.indicator, 1)
 
-    def update(self, title, paused, warning):
+    def update(self, title, paused, resting):
         self.heading.set_label(title)
         self.pause.set_label("恢复提醒" if paused else "暂停提醒")
-        self.start.set_sensitive(not warning)
+        self.start.set_sensitive(not resting)
 
     def update_focus(self, running, elapsed):
         label = "结束专注" if running else "开始专注"

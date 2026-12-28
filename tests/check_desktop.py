@@ -1,10 +1,11 @@
-"""Optional GTK smoke tests. All desktop services, including Lock, are doubles."""
+"""Optional GTK smoke tests with temporary user data and desktop service doubles."""
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from desktop import Screen
 from focus import Focus
 from miaobreak import GLib, Gtk, MiaoBreak
 from settings import load_interval
@@ -28,6 +29,22 @@ def find_button(widget, text):
     return None
 
 
+class IdleTests(unittest.TestCase):
+    def test_exact_boundary_and_only_a_boolean_returned(self):
+        screen = Screen(Mock())
+        with patch("desktop.call", side_effect=[(0,), (1199999,), (1200000,)]) as query:
+            self.assertIs(screen.idle_for(1200), False)
+            self.assertIs(screen.idle_for(1200), False)
+            self.assertIs(screen.idle_for(1200), True)
+            self.assertEqual([c.args[4] for c in query.call_args_list], ["GetIdletime"] * 3)
+
+    def test_no_partial_xwayland_input_when_mutter_is_missing(self):
+        with patch.dict(os.environ, XDG_SESSION_TYPE="wayland"), \
+                patch("desktop.call", side_effect=GLib.Error()), patch("desktop.ctypes.CDLL") as lib:
+            self.assertIsNone(Screen(Mock()).idle_for(1200))
+            lib.assert_not_called()
+
+
 class DesktopTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -39,15 +56,20 @@ class DesktopTests(unittest.TestCase):
         focus = Focus(Path(tmp.name) / "focus.db", clock=lambda: self.now)
         with patch("miaobreak.Screen") as screen, patch("miaobreak.Tray"):
             screen.return_value.active.return_value = False
+            screen.return_value.idle_for.return_value = False
             self.app = MiaoBreak(Mock(), focus)
 
     def tearDown(self):
         app = self.app
         app.close()
         app.finish_focus()
-        for source in (app.timer, app.lock_check):
-            if source:
-                GLib.source_remove(source)
+        if app.timer:
+            GLib.source_remove(app.timer)
+
+    def expire(self):
+        self.app.schedule.deadline = 0
+        GLib.source_remove(self.app.timer)
+        self.app.tick()
 
     def click(self, text):
         button = find_button(self.app.window, text)
@@ -72,7 +94,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIsNone(app.window)
         app.screen.lock.assert_not_called()
 
-    def test_one_draw_per_warning_after_snooze(self):
+    def test_one_draw_per_break_after_snooze(self):
         app = self.app
         app.command("break")
         first = app.window.kitten
@@ -84,9 +106,7 @@ class DesktopTests(unittest.TestCase):
             self.assertEqual(app.schedule.deadline, deadline)
         self.assertEqual(Box(album_path()).seen, {first.key})
         self.click("推迟 5 分钟")
-        app.schedule.deadline = 1
-        GLib.source_remove(app.timer)
-        app.tick()
+        self.expire()
         self.assertNotEqual(app.window.kitten, first)
         self.assertEqual(len(Box(album_path()).seen), 2)
         app.screen.lock.assert_not_called()
@@ -148,17 +168,22 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(app.schedule.deadline, deadline)
         app.screen.lock.assert_not_called()
 
-    def test_warning_locks_once_even_if_closed_before_reveal(self):
+    def test_timed_break_closes_and_keeps_focus_running(self):
         app = self.app
-        app.command("break")
+        app.command("focus-start")
+        self.expire()
         card = app.window
-        app.schedule.deadline = 1
-        GLib.source_remove(app.timer)
-        app.tick()
-        app.screen.lock.assert_called_once()
+        self.assertIn("30 秒后自动关闭", card.info.get_text())
+        self.assertIsNone(find_button(card, "立即锁屏"))
+        self.assertAlmostEqual(app.schedule.remaining, 30, delta=1)
+        self.expire()
+        app.screen.idle_for.assert_called_once_with(3600)
+        app.screen.lock.assert_not_called()
         self.assertFalse(card.reveal_timer or card.blink_timer)
         self.assertIsNone(app.window)
+        self.assertTrue(app.focus.running)
         self.assertEqual(app.schedule.phase, "waiting")
+        self.assertAlmostEqual(app.schedule.remaining, 3600, delta=1)
 
     def test_settings_update_without_stopping_focus(self):
         app = self.app
@@ -274,26 +299,42 @@ class DesktopTests(unittest.TestCase):
         self.assertIsNone(app.window)
         app.screen.lock.assert_not_called()
 
-    def test_fast_unlock_after_lock_is_not_a_failure(self):
+    def test_idle_skips_draw_and_preserves_open_settings_and_focus(self):
         app = self.app
+        app.schedule.change_interval(20)
+        app.command("focus-start")
+        app.command("settings")
+        app.window.entry.set_text("40")
+        app.screen.idle_for.return_value = True
+        self.expire()
+        app.screen.idle_for.assert_called_once_with(1200)
+        self.assertEqual(app.window.entry.get_text(), "40")
+        self.assertTrue(app.focus.running)
+        self.assertFalse(app.box.seen)
+        self.assertFalse(album_path().exists())
+        self.assertAlmostEqual(app.schedule.remaining, 1200, delta=1)
+        app.screen.idle_for.return_value = False
+        self.expire()
+        self.assertEqual(app.window.mode, "resting")
+        self.assertEqual(len(app.box.seen), 1)
+
+    def test_manual_break_bypasses_idle_and_can_end_early(self):
+        app = self.app
+        app.screen.idle_for.return_value = True
         app.command("break")
-        self.click("立即锁屏")
-        app.screen.lock.assert_called_once()
-        app.screen.on_change(True)
-        app.screen.on_change(False)
-        self.assertFalse(app.lock_check)
+        app.screen.idle_for.assert_not_called()
+        self.click("休息好了")
+        app.screen.lock.assert_not_called()
         self.assertIsNone(app.window)
         self.assertGreater(app.schedule.remaining, 3598)
 
-    def test_lock_failure_offers_retry(self):
+    def test_escape_closes_break_without_snoozing(self):
         app = self.app
-        app.screen.lock.side_effect = RuntimeError("模拟锁屏服务不可用")
         app.command("break")
-        self.click("立即锁屏")
-        self.assertEqual(app.window.mode, "error")
-        app.screen.lock.side_effect = None
-        self.click("重试锁屏")
-        self.assertEqual(app.screen.lock.call_count, 2)
+        app.window.key_press(app.window, Mock(keyval=Gdk.KEY_Escape))
+        self.assertIsNone(app.window)
+        self.assertEqual(app.schedule.phase, "waiting")
+        app.screen.lock.assert_not_called()
 
 
 if __name__ == "__main__":

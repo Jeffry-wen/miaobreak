@@ -4,7 +4,7 @@ import time
 
 from settings import DEFAULT_MINUTES
 
-WARNING = 20
+BREAK_SECONDS = 30
 SNOOZE = 5 * 60
 
 
@@ -31,7 +31,7 @@ class Schedule:
     def change_interval(self, minutes):
         if self.minutes != minutes:
             self.minutes = minutes
-            if self.phase != "warning":
+            if self.phase != "resting":
                 self.restart()
 
     def screen_changed(self, locked):
@@ -44,12 +44,12 @@ class Schedule:
         self.restart()
 
     def remind(self):
-        if not self.locked and self.phase != "warning":
+        if not self.locked and self.phase != "resting":
             self.paused = False
-            self._set("warning", WARNING)
+            self._set("resting", BREAK_SECONDS)
 
     def snooze(self):
-        if self.phase == "warning":
+        if self.phase == "resting":
             self._set("snoozed", SNOOZE)
 
     @property
@@ -58,14 +58,18 @@ class Schedule:
             return 0
         return max(0, self.deadline - self.clock())
 
-    def tick(self):
-        """Return True exactly once per expired reminder, to request a lock."""
+    def tick(self, idle_for=None):
+        """Return True once when a visible break has finished."""
         if self.deadline is None or self.remaining > 0:
             return False
-        if self.phase == "warning":
+        if self.phase == "resting":
             self.restart()
             return True
-        self.remind()
+        # Ask once at the deadline. A missing idle source preserves reminders.
+        if idle_for and idle_for(self.minutes * 60):
+            self.restart()
+        else:
+            self.remind()
         return False
 
     def next_tick_ms(self):
@@ -73,6 +77,6 @@ class Schedule:
             return None
         left = self.remaining
         # Only refresh every second while the countdown is visible.
-        if self.phase == "warning":
+        if self.phase == "resting":
             left -= max(0, math.ceil(left) - 1)
         return max(1, math.ceil(left * 1000))

@@ -9,13 +9,13 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 from focus import duration
-from schedule import WARNING
+from schedule import BREAK_SECONDS
 from settings import DEFAULT_MINUTES, MAX_MINUTES, valid_interval
 from surprise import ALBUM, PAGE_SIZE, PAGE_TITLES, SECRETS
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
-LARGE = ("warning", "preview")
+LARGE = ("resting", "preview")
 STATUS = ("waiting", "paused", "snoozed")
 
 
@@ -35,6 +35,15 @@ def button(text, icon, callback, size=16):
     widget.add(row)
     widget.connect("clicked", lambda *_: callback())
     return widget
+
+
+def card_monitor(display):
+    if display.get_n_monitors() == 1:
+        return display.get_monitor(0)
+    # On multiple screens GTK needs a point to choose the target monitor.
+    # Used only for placement, never for idle detection or storage.
+    _, x, y = display.get_default_seat().get_pointer().get_position()
+    return display.get_monitor_at_point(x, y)
 
 
 def reminder_size(monitor):
@@ -84,8 +93,8 @@ class Card(Gtk.Window):
         self.kitten = kitten or ALBUM[0]
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_keep_above(True)
-        self.set_focus_on_map(mode != "warning")
-        self.set_skip_taskbar_hint(mode == "warning")
+        self.set_focus_on_map(mode != "resting")
+        self.set_skip_taskbar_hint(mode == "resting")
         self.set_icon_from_file(str(ICON))
         self.connect("delete-event", self.close_card)
         self.connect("key-press-event", self.key_press)
@@ -102,10 +111,7 @@ class Card(Gtk.Window):
         composed = screen.is_composited() and screen.get_rgba_visual() is not None
         shadow = 32 if composed else 0
         if mode in LARGE:
-            display = self.get_display()
-            pointer = display.get_default_seat().get_pointer()
-            _, x, y = pointer.get_position()
-            monitor = display.get_monitor_at_point(x, y)
+            monitor = card_monitor(self.get_display())
             w, h = reminder_size(monitor)
             self.scale = min(w / 1060, h / 900)
             area = monitor.get_workarea()
@@ -135,13 +141,13 @@ class Card(Gtk.Window):
         brand.set_margin_start(self.px(32) if self.mode in LARGE else 21)
         brand.set_margin_top(self.px(25) if self.mode in LARGE else 18)
         bar.pack_start(brand, False, False, 0)
-        if self.mode == "warning":
+        if self.mode == "resting":
             self.focus_badge = style(Gtk.Label(valign=Gtk.Align.START), "focus-badge")
             self.focus_badge.set_no_show_all(True)
             self.focus_badge.set_margin_end(self.px(30))
             self.focus_badge.set_margin_top(self.px(22))
             bar.pack_end(self.focus_badge, False, False, 0)
-        if self.mode != "warning":
+        if self.mode != "resting":
             close = style(button("", "window-close-symbolic", self.close_card), "close")
             close.set_tooltip_text("关闭窗口")
             close.set_valign(Gtk.Align.START)
@@ -244,13 +250,13 @@ class Card(Gtk.Window):
         controls.add(self.info)
         self.progress = Gtk.ProgressBar(margin_top=px(13))
         controls.add(self.progress)
-        self.update_warning(WARNING)
+        self.update_break(BREAK_SECONDS)
         if self.mode == "preview":
             self.actions(controls, ("再抽一只", "view-refresh-symbolic", "preview"),
                          ("结束预览", "emblem-ok-symbolic", "close"))
         else:
             self.actions(controls, ("推迟 5 分钟", "alarm-symbolic", "snooze"),
-                         ("立即锁屏", "system-lock-screen-symbolic", "lock"))
+                         ("休息好了", "emblem-ok-symbolic", "close"))
 
     def reveal(self):
         self.reveal_timer = 0
@@ -278,17 +284,18 @@ class Card(Gtk.Window):
             GLib.source_remove(self.blink_timer)
             self.blink_timer = 0
 
-    def update_warning(self, remaining):
+    def update_break(self, remaining):
         seconds = ceil(remaining)
         if self.mode == "preview":
-            self.info.set_text(f"预览还剩 {seconds} 秒 · 本次不会锁屏")
+            self.info.set_text(f"试抽预览 · {seconds} 秒后自动关闭")
         else:
-            self.info.set_markup(f'<b><span foreground="#18745b">{seconds}</span></b> 秒后自动锁屏')
+            self.info.set_markup(
+                f'休息中 · <b><span foreground="#18745b">{seconds}</span></b> 秒后自动关闭')
             active = self.focus_log and self.focus_log.running
             self.focus_badge.set_visible(bool(active))
             if active:
                 self.focus_badge.set_text("本次专注  " + duration(self.focus_log.elapsed))
-        self.progress.set_fraction(max(0, min(1, remaining / WARNING)))
+        self.progress.set_fraction(max(0, min(1, remaining / BREAK_SECONDS)))
 
     def album(self, collection):
         self.collection = collection
@@ -310,9 +317,7 @@ class Card(Gtk.Window):
         self.grid = Gtk.Grid(column_spacing=12, row_spacing=15, margin_top=17,
                              column_homogeneous=True, row_homogeneous=True)
         body.add(self.grid)
-        display = self.get_display()
-        _, x, y = display.get_default_seat().get_pointer().get_position()
-        area = display.get_monitor_at_point(x, y).get_workarea()
+        area = card_monitor(self.get_display()).get_workarea()
         self.thumb_h = max(60, min(92, int((area.width-160)/5*460/800), (area.height-465)//2))
         self.turn_page(next(i for i,c in enumerate(ALBUM) if c.key == collection.last) // PAGE_SIZE)
         controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER)
@@ -362,12 +367,7 @@ class Card(Gtk.Window):
         body.add(self.headline)
         self.info = style(Gtk.Label(margin_top=4), "info")
         body.add(self.info)
-        if self.mode == "error":
-            self.headline.set_text("这次没能锁屏")
-            self.info.set_text("请手动锁屏，稍微放松一下眼睛吧。")
-            self.actions(body, ("关闭", "window-close-symbolic", "close"),
-                         ("重试锁屏", "system-lock-screen-symbolic", "retry"))
-        elif self.mode == "history":
+        if self.mode == "history":
             self.history(body)
         elif self.mode == "settings":
             self.settings_panel(body)
@@ -376,7 +376,7 @@ class Card(Gtk.Window):
                 self.info.set_text(f"恢复提醒后，重新计时 {self.minutes} 分钟")
                 left = ("恢复提醒", "media-playback-start-symbolic", "toggle")
             else:
-                self.info.set_text(f"每 {self.minutes} 分钟提醒一次，倒计时 {WARNING} 秒后锁屏")
+                self.info.set_text(f"每 {self.minutes} 分钟休息 {BREAK_SECONDS} 秒，整段空闲就跳过")
                 left = ("暂停提醒", "media-playback-pause-symbolic", "toggle")
             if self.focus_log.running:
                 self.info.set_text("我陪你一起专注，慢慢来喵～")
@@ -435,7 +435,7 @@ class Card(Gtk.Window):
                 preset.get_style_context().remove_class("selected")
         if value:
             self.note.get_style_context().remove_class("invalid")
-            self.note.set_text("更改间隔后重新计时，专注不受影响")
+            self.note.set_text(f"过去 {value} 分钟没有键鼠操作，就跳过本次提醒")
 
     def adjust(self, change):
         value = self.read_minutes() or self.minutes
@@ -493,7 +493,7 @@ class Card(Gtk.Window):
         body.add(back)
 
     def close_card(self, *_):
-        self.command("snooze" if self.mode == "warning" else "close")
+        self.command("close")
         return True
 
     def key_press(self, widget, event):

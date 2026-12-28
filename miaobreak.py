@@ -17,7 +17,7 @@ from gi.repository import Gio, GLib, Gtk
 from card import Card, ICON, STATUS
 from desktop import APP_ID, APP_PATH, INTERFACE, Screen, Tray, acquire, call
 from focus import Focus, duration
-from schedule import Schedule, WARNING
+from schedule import Schedule, BREAK_SECONDS
 from settings import load_interval, save_interval
 from surprise import Box, album_path
 
@@ -30,7 +30,7 @@ class MiaoBreak:
         self.preview_box = Box()
         self.focus_timer = self.clock_timer = 0
         self.window = None
-        self.timer = self.preview_timer = self.lock_check = 0
+        self.timer = self.preview_timer = 0
         self.screen = Screen(bus)
         self.screen.on_change = self.screen_changed
         self.screen.watch_sleep(self.finish_focus, self.resume_from_sleep)
@@ -57,8 +57,8 @@ class MiaoBreak:
             return "已暂停提醒"
         if self.schedule.locked:
             return "屏幕已锁定"
-        if self.schedule.phase == "warning":
-            return "休息倒计时中"
+        if self.schedule.phase == "resting":
+            return "正在休息"
         when = time.localtime(time.time() + self.schedule.remaining)
         return time.strftime("下次提醒  %H:%M", when)
 
@@ -76,17 +76,20 @@ class MiaoBreak:
     def show(self, mode):
         self.close()
         kitten = None
-        if mode == "warning":
+        if mode == "resting":
             kitten = self.box.draw()
         elif mode == "preview":
             kitten = self.preview_box.draw()
         self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes,
                            kitten=kitten, collection=self.box)
         self.window.show_all()
-        if mode != "warning":
+        if mode == "resting":
+            # Do not spend any of the break drawing the kitten or loading GTK.
+            self.schedule.deadline = self.schedule.clock() + BREAK_SECONDS
+        else:
             self.window.present()
         if mode == "preview":
-            self.preview_end = time.monotonic() + WARNING
+            self.preview_end = time.monotonic() + BREAK_SECONDS
             self.preview_timer = GLib.timeout_add(1000, self.update_preview)
         elif self.focus.running and mode in (*STATUS, "history"):
             self.clock_timer = GLib.timeout_add(1000, self.update_clock)
@@ -123,7 +126,7 @@ class MiaoBreak:
     def change_focus(self, action):
         running = self.focus.running
         start = not running if action == "focus-toggle" else action == "focus-start"
-        if start and (self.schedule.locked or self.schedule.phase == "warning"):
+        if start and (self.schedule.locked or self.schedule.phase == "resting"):
             return "休息结束后再开始专注吧"
         if start != running:
             elapsed = self.focus.elapsed
@@ -144,38 +147,38 @@ class MiaoBreak:
             self.preview_timer = 0
             self.close()
             return False
-        self.window.update_warning(left)
+        self.window.update_break(left)
         return True
 
     def refresh(self):
         if self.timer:
             GLib.source_remove(self.timer)
             self.timer = 0
-        warning = self.schedule.phase == "warning"
-        self.tray.update(self.title, self.schedule.paused, warning)
-        if warning:
-            if not self.window or self.window.mode != "warning":
-                self.show("warning")
-            self.window.update_warning(self.schedule.remaining)
+        resting = self.schedule.phase == "resting"
+        self.tray.update(self.title, self.schedule.paused, resting)
+        if resting:
+            if not self.window or self.window.mode != "resting":
+                self.show("resting")
+            self.window.update_break(self.schedule.remaining)
         delay = self.schedule.next_tick_ms()
         if delay is not None:
             self.timer = GLib.timeout_add(delay, self.tick)
 
     def tick(self):
         self.timer = 0
-        was_warning = self.schedule.phase == "warning"
-        if self.schedule.tick():
-            self.request_lock()
-        elif not was_warning and self.schedule.phase == "warning" and self.screen.active():
+        if self.schedule.phase != "resting" and self.screen.active():
             self.screen_changed(True)
-        else:
-            self.refresh()
+            return False
+        if self.schedule.tick(self.screen.idle_for):
+            self.close()
+        elif self.schedule.phase == "waiting" and self.window and self.window.mode in STATUS:
+            # A skipped cycle leaves the current window and album untouched.
+            self.window.mode = "waiting"
+            self.window.headline.set_text(self.title)
+        self.refresh()
         return False
 
     def screen_changed(self, locked):
-        if self.lock_check:
-            GLib.source_remove(self.lock_check)
-            self.lock_check = 0
         if self.schedule.locked != locked:
             self.close()
             if locked:
@@ -189,27 +192,6 @@ class MiaoBreak:
         self.schedule.screen_changed(self.screen.active())
         self.schedule.restart()
         self.refresh()
-
-    def request_lock(self):
-        self.close()
-        self.schedule.restart()
-        self.refresh()
-        try:
-            self.screen.lock()
-        except (GLib.Error, RuntimeError) as exc:
-            print(f"锁屏失败：{exc}", file=sys.stderr, flush=True)
-            self.show("error")
-        else:
-            self.lock_check = GLib.timeout_add_seconds(3, self.verify_lock)
-
-    def verify_lock(self):
-        self.lock_check = 0
-        if not self.schedule.locked:
-            if self.screen.active():
-                self.screen_changed(True)
-            elif not self.window:
-                self.show("error")
-        return False
 
     def command(self, action):
         phase = self.schedule.phase
@@ -256,16 +238,17 @@ class MiaoBreak:
         elif action == "break":
             self.schedule.remind()
             self.refresh()
-        elif action == "snooze" and phase == "warning":
+        elif action == "snooze" and phase == "resting":
             self.close()
             self.schedule.snooze()
             self.refresh()
-        elif (action == "lock" and phase == "warning") or action == "retry":
-            self.request_lock()
-        elif action == "close" and phase != "warning":
+        elif action == "close":
             self.close()
+            if phase == "resting":
+                self.schedule.restart()
+                self.refresh()
         elif action in ("show", "preview", "history", "settings", "album") and not self.schedule.locked:
-            if phase == "warning":
+            if phase == "resting":
                 self.window.present()
             else:
                 self.show(phase if action == "show" else action)
@@ -284,9 +267,9 @@ ACTIONS = {
     "album": "打开小猫图鉴",
     "settings": "设置提醒间隔",
     "show": "打开状态窗口（默认）", "background": "在后台运行",
-    "preview": "预览提醒，不触发锁屏", "break": "开始正式的锁屏倒计时",
+    "preview": "试抽小猫，不写入图鉴", "break": f"立即休息 {BREAK_SECONDS} 秒",
     "status": "查询运行状态", "pause": "暂停提醒", "resume": "恢复提醒",
-    "quit": "退出本次运行", "check": "检查桌面和锁屏接口，不锁屏",
+    "quit": "退出本次运行", "check": "检查桌面与空闲检测是否可用",
     "focus-start": "开始专注计时", "focus-stop": "结束专注并保存",
     "focus-status": "查看本次和今日专注时长", "history": "打开专注记录",
 }
@@ -294,7 +277,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
-    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.1")
+    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.2")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,
@@ -308,11 +291,10 @@ def main():
     bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     if action == "check":
         screen = Screen(bus)
-        screen.active()
-        if not screen.service:
-            print("没有检测到兼容的 ScreenSaver 锁屏服务。", file=sys.stderr)
-            return 1
-        print("桌面检查通过 · " + screen.service[0])
+        if screen.idle_for(load_interval() * 60) is None:
+            print("桌面检查通过 · 空闲检测不可用，将按时提醒")
+        else:
+            print("桌面检查通过 · 空闲检测可用")
         return 0
     if not acquire(bus):
         reply, = call(bus, APP_ID, APP_PATH, APP_ID, "Command",

@@ -2,7 +2,7 @@
   <img src="assets/miaobreak.svg" width="72" alt="望远喵">
 </p>
 
-<h1 align="center">望远喵 · MiaoBreak v1.1</h1>
+<h1 align="center">望远喵 · MiaoBreak</h1>
 
 <p align="center"><strong>AI 时代「大睡理论」和「健身理论」的践行者</strong></p>
 
@@ -17,7 +17,19 @@
   <a href="https://github.com/Jeffry-wen/miaobreak/compare">提交 PR</a>
 </p>
 
-## 给 Codex 一句话安装
+## Linux 本地版 v1.2
+
+在这份源码目录运行 `./install.sh` 即可升级。GitHub 上的双平台安装包仍为 v1.1。
+
+<p align="center">
+  <img src="docs/reminder-linux-v1.2.png" width="644" alt="Linux v1.2 休息弹窗，30 秒后自动关闭。可以推迟 5 分钟或提前结束休息。">
+</p>
+
+- 每次定时提醒到点时，望远喵只向桌面查询一次空闲时长。**判断窗口始终等于提醒间隔**。例如设为 20 分钟，过去 20 分钟内完全没有输入就跳过这一轮，20 分钟后再检查。跳过时不弹窗、不抽猫、不改变专注计时。
+- **弹窗出现就开始休息，30 秒后自动关闭，全程不锁屏**。可以点「休息好了」或在窗口获得焦点后按 Esc 提前结束，也可以推迟 5 分钟。休息结束后按原间隔重新计时。「现在休息」和预览都可以直接打开，预览不写入图鉴。
+- 空闲检测只判断这段时间里有没有输入，不监听键鼠事件，不保存输入内容、鼠标轨迹或空闲时长，也不联网。多显示器下，窗口打开时仍由 GTK 根据当时的指针位置选择屏幕。
+
+## 给 Codex 一句话安装已发布的 v1.1
 
 ### Windows 10 / 11（x64）
 
@@ -37,17 +49,18 @@
 
 复制对应系统的提示词给 Codex 即可。安装包可以直接下载，无需登录 GitHub。
 
-<p align="center">
-  <img src="docs/reminder.png" width="880" alt="小猫举起肉垫，头顶一只小黄鸟，提醒你远眺、活动、喝水。可以推迟 5 分钟或立即锁屏。">
-</p>
+<details>
+  <summary>查看 v1.1 的锁屏提醒截图</summary>
+  <img src="docs/reminder.png" width="880" alt="v1.1 提醒可以推迟 5 分钟或立即锁屏。">
+</details>
 
 ## 怎么用
 
 - 登录桌面后静默运行。在 Windows 通知区域左键点击小猫打开状态窗口，右键打开菜单。Linux 可以点击顶栏小猫。两个系统都可以搜索 **望远喵**，可以查看下次提醒时间、暂停或恢复。
 - 提醒会在鼠标所在的显示器上居中，约占屏幕面积的 80%。小猫偶尔眨一下眼睛。关闭桌面动画后它会保持静止。
-- 收到提醒后可以 **立即锁屏**，也可以 **推迟 5 分钟**。如果没有操作，20 秒后调用桌面锁屏。按 Esc 可推迟已获得焦点的提醒。
+- **仅 v1.1** 收到提醒后可以 **立即锁屏**，也可以 **推迟 5 分钟**。如果没有操作，20 秒后调用桌面锁屏。按 Esc 可推迟已获得焦点的提醒。
 - 正在开会时可以暂停。恢复提醒、解锁或从休眠中唤醒后按已保存的间隔重新计时。暂停后可手动恢复，也可点 **现在休息** 开始新一轮提醒。
-- 托盘里的 **预览提醒** 只展示效果。**现在休息** 会启动正式锁屏倒计时。
+- 托盘里的 **预览提醒** 只展示效果。**现在休息** 会立即触发一次正式提醒。
 - 关闭状态窗口后继续计时。要结束本次运行，选择 **退出望远喵**。下次登录会重新启动。
 
 ## 休息盲盒和小猫图鉴
@@ -69,7 +82,7 @@
 
 在托盘菜单选择 **提醒设置**，或点击状态窗口右上角的设置按钮。默认间隔为 **60 分钟**。可选 20、30、45、60 分钟，也可以输入 1 到 1440 之间的整数，点击 **保存设置** 或按回车。
 
-更改间隔后从保存时重新计时，专注计时不受影响。暂停时保存会保持暂停。取消或保存原值不会重置本轮计时。锁屏前的倒计时仍为 20 秒。
+更改间隔后从保存时重新计时，专注计时不受影响。暂停时保存会保持暂停。取消或保存原值不会重置本轮计时。
 
 Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的设置存放在 `${XDG_CONFIG_HOME:-$HOME/.config}/miaobreak/settings.json`。下次启动自动读取，更新和卸载均保留。配置缺失或无效时使用默认值。
 
@@ -121,7 +134,9 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 
 ## Linux 手动安装
 
-在 Linux 图形桌面上下载 [MiaoBreak-linux-v1.1.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/MiaoBreak-linux-v1.1.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+安装本地 v1.2 时直接在源码目录运行 `./install.sh`，或解压本地构建的 `MiaoBreak-linux-v1.2.tar.gz` 后在解压目录执行同一命令。
+
+如需安装已发布的 v1.1，可下载 [MiaoBreak-linux-v1.1.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/MiaoBreak-linux-v1.1.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.1/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```bash
 gh release download v1.1 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.1.tar.gz -p SHA256SUMS
@@ -136,7 +151,7 @@ cd MiaoBreak-linux-v1.1 &&
 ./install.sh
 ```
 
-已在 Ubuntu 22.04 GNOME（X11）验证。程序使用系统 Python 3、GTK 3、PyGObject 和 SVG 加载器。锁屏需要会话 D-Bus 提供 `org.gnome.ScreenSaver` 或兼容的 `org.freedesktop.ScreenSaver`，包括 `GetActive`、`Lock` 和 `ActiveChanged`。未在其他桌面实测。
+已在 Ubuntu 22.04 GNOME（X11）验证。程序使用系统 Python 3、GTK 3、PyGObject 和 SVG 加载器。v1.2 优先读取 GNOME Mutter 的空闲计数器，X11 会话也可使用 `libXss.so.1`。无法读取时仍按时提醒。系统自行锁屏时，兼容的 ScreenSaver 服务可通知望远喵暂停提醒并保存专注记录。v1.1 还需要该服务提供锁屏接口。
 
 Ubuntu / Debian 若缺少依赖，可按需安装。
 
@@ -144,15 +159,15 @@ Ubuntu / Debian 若缺少依赖，可按需安装。
 sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ```
 
-托盘可选，需要桌面支持 AppIndicator 以及 `libayatana-appindicator3-1` 或兼容库。即使桌面没有托盘，也可以使用应用菜单和命令行。锁屏由系统处理，解锁方式、密码要求和屏幕显示行为依桌面设置而定。
+托盘可选，需要桌面支持 AppIndicator 以及 `libayatana-appindicator3-1` 或兼容库。即使桌面没有托盘，也可以使用应用菜单和命令行。
 
 程序离线运行，不收集键盘、鼠标或屏幕内容。空闲时通过 GLib 等待计时或系统事件。安装脚本复制运行文件，不依赖源码目录长期保留。再次运行脚本即可更新。更新时会尝试接续正在进行的专注，并保留下一次提醒所在的分钟。
 
 ### Linux 验证与管理
 
 ```bash
-~/.local/bin/miaobreak --version     # 显示 v1.1
-~/.local/bin/miaobreak --check       # 检查桌面和锁屏服务，不发出锁屏请求
+~/.local/bin/miaobreak --version     # 显示已安装的版本
+~/.local/bin/miaobreak --check       # v1.2 检查桌面和空闲检测是否可用
 ~/.local/bin/miaobreak --status      # 查询下一次提醒
 ~/.local/bin/miaobreak --settings    # 打开提醒设置
 ~/.local/bin/miaobreak --preview     # 试抽小猫，不触发锁屏
@@ -184,6 +199,7 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 ```bash
 python3 -m unittest discover -s tests -v
 PYTHONPATH=. xvfb-run -a dbus-run-session -- python3 tests/check_desktop.py -v
+./release.sh --linux  # 仅在 dist/ 生成 Linux 安装包及其 .sha256 文件
 ```
 
 ### Windows

@@ -107,7 +107,7 @@ Name=提醒设置
 Exec="$exe" --settings
 
 [Desktop Action Preview]
-Name=预览提醒（不锁屏）
+Name=预览提醒
 Exec="$exe" --preview
 
 [Desktop Action Pause]
