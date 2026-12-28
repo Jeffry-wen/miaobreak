@@ -3,6 +3,7 @@
 import argparse
 import os
 import signal
+import sqlite3
 import sys
 import time
 
@@ -12,19 +13,22 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gio, GLib, Gtk
 
-from card import Card, ICON
+from card import Card, ICON, STATUS
 from desktop import APP_ID, APP_PATH, INTERFACE, Screen, Tray, acquire, call
+from focus import Focus, duration
 from schedule import Schedule, WARNING
 
 
 class MiaoBreak:
-    def __init__(self, bus):
+    def __init__(self, bus, focus=None):
         self.schedule = Schedule()
+        self.focus = focus or Focus()
+        self.focus_timer = self.clock_timer = 0
         self.window = None
         self.timer = self.preview_timer = self.lock_check = 0
         self.screen = Screen(bus)
         self.screen.on_change = self.screen_changed
-        self.screen.watch_resume(self.resume_from_sleep)
+        self.screen.watch_sleep(self.finish_focus, self.resume_from_sleep)
         self.tray = Tray(ICON, self.command)
         self.schedule.screen_changed(self.screen.active())
         self.refresh()
@@ -42,6 +46,9 @@ class MiaoBreak:
         return time.strftime("下次提醒  %H:%M", when)
 
     def close(self):
+        if self.clock_timer:
+            GLib.source_remove(self.clock_timer)
+            self.clock_timer = 0
         if self.preview_timer:
             GLib.source_remove(self.preview_timer)
             self.preview_timer = 0
@@ -51,13 +58,59 @@ class MiaoBreak:
 
     def show(self, mode):
         self.close()
-        self.window = Card(mode, self.title, self.command)
+        self.window = Card(mode, self.title, self.command, self.focus)
         self.window.show_all()
         if mode != "warning":
             self.window.present()
         if mode == "preview":
             self.preview_end = time.monotonic() + WARNING
             self.preview_timer = GLib.timeout_add(1000, self.update_preview)
+        elif self.focus.running and mode in (*STATUS, "history"):
+            self.clock_timer = GLib.timeout_add(1000, self.update_clock)
+
+    def update_clock(self):
+        self.window.update_focus()
+        return True
+
+    def checkpoint(self):
+        # While the panel is closed, the focus timer wakes just once a minute.
+        try:
+            self.focus.save()
+        except (OSError, sqlite3.Error) as exc:
+            print(f"专注记录暂时无法写入：{exc}", file=sys.stderr)
+        self.tray.update_focus(self.focus.running, self.focus.elapsed)
+        return True
+
+    def finish_focus(self):
+        if not self.focus.running:
+            return
+        if self.focus_timer:
+            GLib.source_remove(self.focus_timer)
+            self.focus_timer = 0
+        try:
+            self.focus.save(finish=True)
+        except (OSError, sqlite3.Error) as exc:
+            print(f"未能保存整段专注记录：{exc}", file=sys.stderr)
+        self.tray.update_focus(False, 0)
+
+    def change_focus(self, action):
+        running = self.focus.running
+        start = not running if action == "focus-toggle" else action == "focus-start"
+        if start and (self.schedule.locked or self.schedule.phase == "warning"):
+            return "休息结束后再开始专注吧"
+        if start != running:
+            elapsed = self.focus.elapsed
+            if start:
+                self.focus.start()
+                self.focus_timer = GLib.timeout_add_seconds(60, self.checkpoint)
+                self.tray.update_focus(True, 0)
+            else:
+                self.finish_focus()
+            if self.window and self.window.mode in (*STATUS, "history"):
+                self.show(self.window.mode)
+                if not start and elapsed and self.window.mode in STATUS:
+                    self.window.info.set_text(f"辛苦啦！这次专注了 {duration(elapsed)}")
+        return self.focus.summary()
 
     def update_preview(self):
         left = self.preview_end - time.monotonic()
@@ -99,11 +152,14 @@ class MiaoBreak:
             self.lock_check = 0
         if self.schedule.locked != locked:
             self.close()
+            if locked:
+                self.finish_focus()
             self.schedule.screen_changed(locked)
             self.refresh()
 
     def resume_from_sleep(self):
         self.close()
+        self.finish_focus()
         self.schedule.screen_changed(self.screen.active())
         self.schedule.restart()
         self.refresh()
@@ -131,12 +187,25 @@ class MiaoBreak:
 
     def command(self, action):
         phase = self.schedule.phase
+        if action in ("focus-start", "focus-stop", "focus-toggle"):
+            try:
+                return self.change_focus(action)
+            except (OSError, sqlite3.Error) as exc:
+                print(f"无法读取专注记录：{exc}", file=sys.stderr)
+                if self.window and self.window.mode in STATUS:
+                    self.window.info.set_text("专注记录不可用，请检查本地存储空间")
+                return "专注记录不可用"
+        if action == "focus-status":
+            return self.focus.summary()
+        if action == "status" and self.focus.running:
+            return self.title + " · " + self.focus.summary()
         if action == "quit":
+            self.finish_focus()
             Gtk.main_quit()
         elif action == "toggle" or action in ("pause", "resume"):
             paused = not self.schedule.paused if action == "toggle" else action == "pause"
             if self.schedule.paused != paused:
-                show_status = self.window and self.window.mode in ("waiting", "paused", "snoozed")
+                show_status = self.window and self.window.mode in STATUS
                 self.close()
                 self.schedule.pause(paused)
                 self.refresh()
@@ -153,11 +222,11 @@ class MiaoBreak:
             self.request_lock()
         elif action == "close" and phase != "warning":
             self.close()
-        elif action in ("show", "preview") and not self.schedule.locked:
+        elif action in ("show", "preview", "history") and not self.schedule.locked:
             if phase == "warning":
                 self.window.present()
             else:
-                self.show("preview" if action == "preview" else phase)
+                self.show(phase if action == "show" else action)
         return self.title
 
     def receive(self, bus, sender, path, interface, method, params, invocation):
@@ -174,6 +243,8 @@ ACTIONS = {
     "preview": "预览提醒，不触发锁屏", "break": "开始正式的锁屏倒计时",
     "status": "查询运行状态", "pause": "暂停提醒", "resume": "恢复提醒",
     "quit": "退出本次运行", "check": "检查桌面和锁屏接口，不锁屏",
+    "focus-start": "开始专注计时", "focus-stop": "结束专注并保存",
+    "focus-status": "查看本次和今日专注时长", "history": "打开专注记录",
 }
 
 
@@ -203,13 +274,19 @@ def main():
                       GLib.Variant("(s)", (action,)), timeout=8000)
         print("望远喵 · " + reply)
         return 0
-    if action in ("status", "quit", "pause", "resume"):
+    if action == "focus-status":
+        print(Focus().summary())
+        return 0
+    if action in ("status", "quit", "pause", "resume", "focus-stop"):
         print("望远喵未运行")
         return 0 if action == "quit" else 1
     app = MiaoBreak(bus)
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, Gtk.main_quit)
     app.command(action)
-    Gtk.main()
+    try:
+        Gtk.main()
+    finally:
+        app.finish_focus()
     bus.flush_sync(None)
     return 0
 

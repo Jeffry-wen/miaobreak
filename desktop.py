@@ -64,15 +64,15 @@ class Screen:
         if self.on_change:
             self.on_change(params.unpack()[0])
 
-    def watch_resume(self, on_resume):
+    def watch_sleep(self, on_sleep, on_resume):
         try:
             self.system = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
         except GLib.Error:
             return
 
         def prepare_sleep(bus, sender, path, interface, signal, params):
-            if not params.unpack()[0]:
-                on_resume()
+            callback = on_sleep if params.unpack()[0] else on_resume
+            callback()
 
         self.system.signal_subscribe(
             "org.freedesktop.login1", "org.freedesktop.login1.Manager",
@@ -100,6 +100,9 @@ class Tray:
             return entry
 
         self.heading = item("望远喵", "show")
+        self.menu.append(Gtk.SeparatorMenuItem())
+        self.focus = item("开始专注", "focus-toggle")
+        item("专注记录…", "history")
         self.menu.append(Gtk.SeparatorMenuItem())
         self.start = item("现在休息…", "break")
         self.pause = item("暂停提醒", "toggle")
@@ -135,3 +138,9 @@ class Tray:
         self.heading.set_label(title)
         self.pause.set_label("恢复提醒" if paused else "暂停提醒")
         self.start.set_sensitive(not warning)
+
+    def update_focus(self, running, elapsed):
+        label = "结束专注" if running else "开始专注"
+        if running and elapsed >= 60:
+            label += f" · {elapsed // 60} 分钟"
+        self.focus.set_label(label)

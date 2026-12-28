@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460">
+ <defs>
+  <linearGradient id="fur" x2="0" y2="1">
+   <stop stop-color="#fff9e8"/><stop offset="1" stop-color="#ffedcd"/>
+  </linearGradient>
+  <path id="star" d="M0-25Q2-3 18 0Q2 2 0 25Q-3 2-18 0Q-3-3 0-25" fill="#fffdec"/>
+ </defs>
+ <g xmlns:xlink="http://www.w3.org/1999/xlink">
+  <use xlink:href="#star" x="128" y="195"/><use xlink:href="#star" transform="translate(157 161) scale(.55)"/>
+  <use xlink:href="#star" x="645" y="143"/><use xlink:href="#star" transform="translate(674 174) scale(.54)"/>
+  <path fill="#ff8376" stroke="#fff9e5" stroke-width="6" d="M178 132C166 126 127 116 132 91C136 70 162 72 166 89C172 67 200 69 199 90Q199 109 178 132Z"/>
+ </g>
+ <g stroke="#71432e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Curled striped tail -->
+  <path fill="#ffad58" d="M494 430Q593 423 587 331C580 235 693 235 673 337Q649 435 550 428Z"/>
+  <path fill="none" stroke="#e38740" stroke-width="18" d="M596 322Q621 328 644 319M591 356Q604 368 628 372"/>
+  <path fill="url(#fur)" d="M243 412C249 252 527 250 547 413Z"/>
+  <!-- Knotted scarf -->
+  <path fill="#328b79" d="M286 339Q307 389 379 401L443 385L517 344Z"/>
+  <path fill="#2c7465" d="M456 368Q514 345 562 355L536 375L547 396Q499 390 456 368Z"/>
+  <path fill="#52b199" d="M270 315Q397 383 528 314L506 361Q394 407 289 354Z"/>
+  <circle cx="402" cy="387" r="23" fill="#ffd569" stroke-width="6"/>
+  <path d="M402 396V409M390 395H413" stroke-width="5"/>
+  <path fill="none" stroke="#fff7c6" stroke-width="6" d="M391 381L396 377"/>
+  <!-- Face and ginger patches -->
+  <path fill="url(#fur)" d="M230 226Q223 163 243 100Q249 81 267 87Q294 96 346 134Q398 124 453 134Q501 98 533 87Q551 80 557 101Q575 150 569 225C608 312 539 366 400 366C266 366 192 313 230 226Z"/>
+  <g stroke="none">
+   <path fill="#ffb765" d="M234 227Q227 164 247 101Q252 86 266 91Q293 100 345 138Q378 132 414 133C398 215 334 293 222 281Q220 251 234 227Z"/>
+   <path fill="#ffb765" d="M454 138Q501 102 534 91Q549 84 553 102Q572 155 565 226C515 210 486 173 454 138Z"/>
+   <path fill="#ee8d46" d="M318 118L345 138L365 134Q341 201 318 118ZM230 238Q286 219 291 232Q294 246 224 255ZM222 269Q268 255 271 266Q273 274 222 281Z"/>
+  </g>
+  <path fill="#fca796" stroke-width="5.5" d="M259 185Q257 150 266 119Q292 132 311 153Q278 162 259 185ZM489 153Q510 132 534 119Q545 152 542 184Q522 161 489 153Z"/>
+  <path fill="none" stroke-width="5.5" d="M255 265L196 252M251 282L185 283M255 300L202 319M545 265L604 252M549 282L614 283M545 300L598 319"/>
+  <g stroke="none" fill="#ff9d8a"><ellipse cx="287" cy="288" rx="32" ry="16"/><ellipse cx="513" cy="288" rx="32" ry="16"/></g>
+  <path stroke="#ffe3be" stroke-width="4" d="M278 283L274 292M293 283L289 292M512 283L508 292M527 283L523 292"/>
+  <!-- The open eyes cover these smiling eyelids between blinks. -->
+  <path fill="none" stroke-width="9" d="M307 254Q325 230 343 254M457 254Q475 230 493 254"/>
+  <path fill="#ff958d" stroke-width="6" d="M376 291Q399 346 424 291L400 277Z"/>
+  <path fill="none" d="M365 281Q380 304 400 278Q420 304 435 281"/>
+  <path fill="#71432e" d="M390 269Q400 265 410 269Q401 287 390 269Z"/>
+  <!-- A waving paw with pink pads -->
+  <path fill="url(#fur)" d="M206 410Q158 374 152 340C118 330 111 292 139 283C133 254 166 241 181 260C194 227 229 240 231 267C255 249 279 280 260 303Q285 345 323 352Q345 412 307 417Z"/>
+  <g fill="#f79c8f" stroke="none">
+   <ellipse cx="157" cy="307" rx="12" ry="15" transform="rotate(-25 157 307)"/>
+   <ellipse cx="167" cy="279" rx="12" ry="15" transform="rotate(-24 167 279)"/>
+   <ellipse cx="206" cy="271" rx="13" ry="15"/>
+   <ellipse cx="241" cy="287" rx="11" ry="14" transform="rotate(17 241 287)"/>
+   <path d="M184 321Q188 287 213 301C244 310 254 346 229 346Q216 344 209 350C189 368 164 349 184 321Z"/>
+  </g>
+  <path fill="none" stroke="#fff4cb" stroke-width="9" d="M95 303L66 309M101 267L68 255M117 238L100 219"/>
+  <path stroke="none" fill="#fffdf7" d="M0 460Q75 397 305 398Q512 388 670 401Q760 406 800 460Z"/>
+  <!-- Front paw on the ledge -->
+  <path fill="url(#fur)" d="M447 414C451 357 548 357 555 411Q561 445 505 445Q440 446 447 414Z"/>
+  <path fill="none" stroke-width="6" d="M481 442Q477 431 481 423M515 443Q512 431 515 423"/>
+  <!-- A sleepy chick -->
+  <g stroke-width="5.5">
+   <path fill="none" d="M401 45Q401 29 390 22M401 45Q403 29 417 28"/>
+   <path fill="#ffda65" d="M338 106Q328 38 401 37Q469 38 463 108C461 151 343 152 338 106Z"/>
+   <path fill="#ffefac" stroke="none" d="M364 127C368 93 430 93 435 127Q403 143 364 127Z"/>
+   <path fill="#ffcb4b" d="M343 84Q315 119 347 125M459 84Q484 119 454 125"/>
+   <path fill="none" d="M365 87Q375 75 384 87M417 87Q427 75 436 87"/>
+   <path fill="#ff9942" stroke-width="3.5" d="M390 94Q402 83 412 94Q401 109 390 94Z"/>
+   <path fill="none" stroke="#ffa065" stroke-width="9" d="M359 100H370M431 100H442"/>
+  </g>
+  <!-- Glass of lemon water -->
+  <g stroke-width="6">
+   <path fill="none" stroke="#fff5df" stroke-width="19" d="M713 325L728 247L764 220"/>
+   <path fill="none" stroke="#ef8672" stroke-width="10" d="M713 325L728 247L764 220"/>
+   <path fill="#e6fafd" d="M645 294H762L747 417Q697 430 660 417Z"/>
+   <path stroke="none" fill="#7cd4e0" d="M656 324Q682 317 701 325Q732 335 752 324L742 411Q699 422 665 411Z"/>
+   <path fill="none" stroke="#fff" stroke-width="7" d="M668 338L671 370M672 382V385"/>
+   <path fill="#ff9283" stroke="#fff7df" stroke-width="4" d="M709 384Q675 367 687 353Q699 343 709 357Q721 343 731 353Q742 368 709 384Z"/>
+   <circle cx="662" cy="291" r="30" fill="#ffcc4c" stroke="#bf7238" stroke-width="4"/>
+   <path fill="none" stroke="#fffae0" stroke-width="4" d="M642 291H682M662 271V311M647 276L677 306M647 306L677 276"/>
+  </g>
+ </g>
+</svg>

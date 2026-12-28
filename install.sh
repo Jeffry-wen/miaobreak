@@ -9,8 +9,8 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py)
-assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg})
+files=(miaobreak.py card.py desktop.py schedule.py focus.py)
+assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
 if [[ -e "$app" && ! -f "$app/.installed" ]]; then
     echo "目录 $app 不属于望远喵安装程序，已保留原文件。" >&2
@@ -34,9 +34,9 @@ if [[ ${1:-} == --uninstall ]]; then
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
     for file in "${files[@]}" "${assets[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,miaobreak}.cpython-*.pyc
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,miaobreak,focus}.cpython-*.pyc
     rmdir -- "$app/__pycache__" "$app/assets" "$app" 2>/dev/null || true
-    echo "已移除望远喵及登录自启动项。"
+    echo "已移除望远喵及登录自启动项，保留本地专注记录。"
     exit 0
 elif [[ $# != 0 ]]; then
     echo "用法：./install.sh [--uninstall]" >&2
@@ -67,15 +67,23 @@ cat > "$desktop" <<EOF
 Type=Application
 Name=望远喵
 GenericName=护眼提醒
-Comment=每小时提醒看看远处，倒计时后锁屏
+Comment=专注计时，每小时提醒远眺、活动和喝水
 Exec="$exe" --show
 Icon=$app/assets/miaobreak.svg
 Terminal=false
 StartupNotify=false
 StartupWMClass=miaobreak
 Categories=Utility;
-Keywords=护眼;提醒;休息;MiaoBreak;Eyes;
-Actions=Preview;Pause;Resume;Quit;
+Keywords=护眼;提醒;休息;专注;MiaoBreak;Eyes;Focus;
+Actions=Focus;History;Preview;Pause;Resume;Quit;
+
+[Desktop Action Focus]
+Name=开始专注
+Exec="$exe" --focus-start
+
+[Desktop Action History]
+Name=专注记录
+Exec="$exe" --history
 
 [Desktop Action Preview]
 Name=预览提醒（不锁屏）

@@ -73,3 +73,55 @@ window#miaobreak, #miaobreak * {
   background-color: alpha(#fffdf7, .63);
 }
 #miaobreak button.close:hover { background-color: #fffdf7; }
+#miaobreak .large { padding: 0; }
+#miaobreak .scene, #miaobreak .kitten, #miaobreak .eyes, #miaobreak .badge {
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-position: center;
+}
+#miaobreak .scene { background-image: url("meadow.svg"); }
+#miaobreak .rounded .scene { border-radius: 26px 26px 0 0; }
+#miaobreak .kitten { background-image: url("kitten.svg"); }
+#miaobreak .eyes { background-image: url("eyes.svg"); }
+#miaobreak .look { background-image: url("look.svg"); }
+#miaobreak .stretch { background-image: url("stretch.svg"); }
+#miaobreak .water { background-image: url("water.svg"); }
+#miaobreak .step { font-weight: 700; }
+#miaobreak .divider { background-color: #d7e7dc; }
+#miaobreak .panel {
+  border-radius: 19px;
+  background-color: #edf5eb;
+  padding: 14px 18px 11px;
+}
+#miaobreak .clock {
+  font-family: "Ubuntu Mono", "DejaVu Sans Mono", monospace;
+  font-size: 33px;
+  font-weight: 700;
+  color: #185e4d;
+}
+#miaobreak .total { color: #45695d; font-size: 14px; }
+#miaobreak button.begin, #miaobreak button.finish {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 24px;
+  background-color: #ffd892;
+}
+#miaobreak button.begin:hover { background-color: #ffca73; }
+#miaobreak button.begin * { color: #69411b; }
+#miaobreak button.finish { background-color: #ffded0; }
+#miaobreak button.finish:hover { background-color: #ffccb6; }
+#miaobreak button.finish * { color: #924425; }
+#miaobreak button.records { min-height: 27px; background-color: transparent; }
+#miaobreak button.records * { font-size: 14px; }
+#miaobreak button.records:hover { background-color: #d5e9dd; }
+#miaobreak .session { border-bottom: 1px solid #e3ebe3; padding: 10px 16px; }
+#miaobreak .session label { font-size: 15px; }
+#miaobreak .session .time { font-weight: bold; color: #18745b; }
+#miaobreak scrollbar slider { min-width: 5px; border-radius: 5px; background-color: #a8c7b8; }
+#miaobreak .focus-badge {
+  background-color: alpha(#fffdf7, .83);
+  color: #205f54;
+  font-weight: 700;
+  border-radius: 28px;
+  padding: 7px 16px;
+}

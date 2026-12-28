@@ -1,7 +1,10 @@
 """Optional GTK smoke tests. All desktop services, including Lock, are doubles."""
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from focus import Focus
 from miaobreak import GLib, Gtk, MiaoBreak
 
 
@@ -20,13 +23,18 @@ def find_button(widget, text):
 
 class DesktopTests(unittest.TestCase):
     def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.now = 0
+        focus = Focus(Path(tmp.name) / "focus.db", clock=lambda: self.now)
         with patch("miaobreak.Screen") as screen, patch("miaobreak.Tray"):
             screen.return_value.active.return_value = False
-            self.app = MiaoBreak(Mock())
+            self.app = MiaoBreak(Mock(), focus)
 
     def tearDown(self):
         app = self.app
         app.close()
+        app.finish_focus()
         for source in (app.timer, app.lock_check):
             if source:
                 GLib.source_remove(source)
@@ -45,6 +53,66 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(app.schedule.deadline, deadline)
         self.assertIsNone(app.window)
         app.screen.lock.assert_not_called()
+
+    def test_large_reminder_on_current_monitor(self):
+        self.app.command("break")
+        window = self.app.window
+        display = window.get_display()
+        geometry = display.get_monitor_at_window(window.get_window()).get_geometry()
+        w, h = window.card.get_size_request()
+        self.assertAlmostEqual(w * h / (geometry.width * geometry.height), .8, delta=.004)
+        self.assertFalse(window.focus_badge.get_visible())
+        self.click("推迟 5 分钟")
+        self.assertEqual(window.blink_timer, 0)
+
+    def test_focus_runs_while_hidden_and_history_survives_reopen(self):
+        app = self.app
+        deadline = app.schedule.deadline
+        app.command("show")
+        self.click("开始专注")
+        self.assertTrue(app.clock_timer)
+        app.command("close")
+        self.assertFalse(app.clock_timer)
+        self.now += 140
+        self.assertIn("00:02:20", app.command("focus-status"))
+        app.command("show")
+        self.click("结束专注")
+        self.assertEqual(app.focus.today(), 140)
+        self.assertEqual(app.schedule.deadline, deadline)
+        self.click("专注记录")
+        self.assertEqual(app.window.mode, "history")
+        self.click("返回")
+        self.assertEqual(Focus(app.focus.path).history()[0][1], 140)
+
+    def test_focus_survives_snooze_and_stops_on_lock(self):
+        app = self.app
+        app.command("focus-toggle")
+        self.now += 60
+        app.checkpoint()
+        app.command("break")
+        self.assertTrue(app.window.focus_badge.get_visible())
+        self.click("推迟 5 分钟")
+        self.assertTrue(app.focus.running)
+        self.now += 5
+        app.screen.on_change(True)
+        self.now += 40
+        app.screen.on_change(False)
+        self.assertFalse(app.focus.running)
+        self.assertFalse(app.focus_timer)
+        self.assertEqual(app.focus.today(), 65)
+
+    def test_sleep_saves_without_restarting_focus_on_wake(self):
+        app = self.app
+        app.command("pause")
+        app.command("focus-start")
+        self.now = 64
+        sleep, wake = app.screen.watch_sleep.call_args.args
+        sleep()
+        self.now += 7200
+        wake()
+        self.assertEqual(app.focus.today(), 64)
+        self.assertFalse(app.focus.running)
+        self.assertTrue(app.schedule.paused)
 
     def test_status_controls_and_snooze(self):
         app = self.app
