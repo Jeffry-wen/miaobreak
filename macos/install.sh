@@ -51,8 +51,8 @@ check_agent() {
 loaded() { launchctl print "$domain/$id" >/dev/null 2>&1; }
 if [[ $mode == install ]]; then
     check_app "$source_app" &&
-        [[ $(field "$source_app/Contents/Info.plist" CFBundleShortVersionString) == 1.4 ]] ||
-        fail "请从完整解压的 v1.4 安装包目录运行，检查 MiaoBreak.app 是否齐全。"
+        [[ $(field "$source_app/Contents/Info.plist" CFBundleShortVersionString) == 1.5 ]] ||
+        fail "请从完整解压的 v1.5 安装包目录运行，检查 MiaoBreak.app 是否齐全。"
 fi
 
 # Serialize upgrades and refuse symlinked destinations, including parent folders.

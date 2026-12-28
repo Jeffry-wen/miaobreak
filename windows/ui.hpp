@@ -9,8 +9,11 @@ namespace gd = Gdiplus;
 using std::to_wstring;
 enum class Page { Hidden, Main, Settings, History, Album, Preview, Reminder, Gallery };
 constexpr int Parcel = 109;
+constexpr int RoyalDusk=150, RoyalBox=153;
+static_assert(110+std::size(SceneNames)<=RoyalDusk && RoyalBox<110+CatCount);
 constexpr unsigned Ink=0x173f37, Green=0x18745b, Muted=0x526d63, Cream=0xfffdf7,
                    White=0xffffff, Mint=0xe6f1e9, Light=0xedf5eb, Peach=0xffd892;
+constexpr unsigned RoyalInk=0x332356, RoyalEdge=0xedbb62, RoyalGold=0xffe3a4, RoyalDate=0xeee2ff;
 inline gd::Color rgb(unsigned c) { return gd::Color(0xff000000u | c); }
 inline int roundi(float n) { return static_cast<int>(std::lround(n)); }
 inline wstring duration(long long n) {
@@ -294,6 +297,9 @@ struct View {
         if (id!=Parcel && eyes)
             image(g,104,center-105*unit,y+216*unit,210*unit,64*unit,alpha);
     }
+    int sceneFor(unsigned id) const {
+        return special(id) ? RoyalDusk+int((id/PageSize)%3) : series.cat(id).scene;
+    }
     void album(gd::Graphics& g) {
         image(g,105,22,20,18,18);
         text(g,AppName,44,13,64,31,16,Ink,true);
@@ -326,20 +332,32 @@ struct View {
                 }
             }
             gd::GraphicsPath tile;
-            rounded(tile,x,y,w,92,16);
+            if (rare) {
+                box(g,x,y,w,142,16,RoyalEdge);
+                box(g,x+2,y+2,w-4,138,14,RoyalInk);
+                rounded(tile,x+2,y+2,w-4,90,14);
+            } else rounded(tile,x,y,w,92,16);
             auto state=g.Save();
             g.SetClip(&tile);
-            if (known) image(g,cat.scene,x,y,w,92);
-            else box(g,x,y,w,92,16,rare ? 0xfff0c8 : Mint);
-            portrait(g,known ? cat.art : Parcel,x+w/2,y,.2f);
-            g.Restore(state);
-            wstring prefix=rare ? L"★" : (i<9 ? L"0" : L"")+to_wstring(i+1);
-            wstring caption=known ? cat.name : rare ? L"隐藏款" : L"未遇见";
-            text(g,prefix+L"  "+caption,x,y+94,w,28,15,known ? Ink : Muted,known);
             if (known) {
-                auto first=collection.obtained[i];
-                text(g,first ? stamp(first,L"%Y-%m-%d %H:%M:%S") : L"旧版已收集",
-                     x,y+120,w,22,12,Muted);
+                image(g,sceneFor(i),x,y,w,92);
+                portrait(g,cat.art,x+w/2,y,.2f);
+            } else if (rare) image(g,RoyalBox,x,y,w,92);
+            else {
+                box(g,x,y,w,92,16,Mint);
+                portrait(g,Parcel,x+w/2,y,.2f);
+            }
+            g.Restore(state);
+            auto first=collection.obtained[i];
+            wstring date=first ? stamp(first,L"%Y-%m-%d %H:%M:%S") : L"旧版已收集";
+            if (rare) {
+                wstring caption=known ? cat.name : L"隐藏款";
+                text(g,L"★ "+caption+L" ★",x,y+92,w,26,14,RoyalGold,true);
+                text(g,known ? date : L"等待相遇",x,y+116,w,20,12,RoyalDate);
+            } else {
+                wstring prefix=(i<9 ? L"0" : L"")+to_wstring(i+1);
+                text(g,prefix+L"  "+(known ? cat.name : L"未遇见"),x,y+94,w,28,15,known ? Ink : Muted,known);
+                if (known) text(g,date,x,y+120,w,22,12,Muted);
             }
         }
         button(g,Back,L"返回",176,507,172,46);
@@ -356,7 +374,7 @@ struct View {
         const auto& cat=series.cat(kitten);
         const Tick elapsed=animations ? time-revealStart : unbox::Duration;
         const bool opening=elapsed<unbox::CaptionAt;
-        image(g,cat.scene,0,0,width,scene);
+        image(g,sceneFor(kitten),0,0,width,scene);
         if (elapsed<unbox::Duration) {
             auto state=g.Save();
             g.SetClip(gd::RectF(0,0,float(width),scene));
@@ -376,12 +394,13 @@ struct View {
             text(g,L"本次专注  "+duration(focus.elapsed(time)),width-248*s,24*s,220*s,44*s,18*s,Green,true);
         }
         const float y = scene + (height-scene-(gallery ? 236 : 352)*s)/2 + 30*s;
-        bool rare=!opening && special(kitten);
+        bool rare=special(kitten);
         wstring tag=opening ? L"休息盲盒" : rare ? wstring(L"★ 隐藏款  ·  ")+cat.name
                          : (kitten<9 ? L"No. 0" : L"No. ")+to_wstring(kitten+1)+L"   ·   "+cat.name;
         float tagWidth=(opening ? 118 : rare ? 248 : 234)*s;
-        box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0xfff0c8 : Mint);
-        text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0x8f5220 : Green,true);
+        if (rare) box(g,center-tagWidth/2-2*s,y-32*s,tagWidth+4*s,38*s,19*s,RoyalEdge);
+        box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? RoyalInk : Mint);
+        text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? RoyalGold : Green,true);
         text(g,opening ? L"猜猜谁来啦？" : cat.greeting,0,y+8*s,width,65*s,43*s,Ink,true);
         if (gallery) {
             auto first=collection.obtained[kitten];

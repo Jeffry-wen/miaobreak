@@ -89,6 +89,10 @@ window#miaobreak, #miaobreak * {
 #miaobreak .snow { background-image: url("cats/snow.svg"); }
 #miaobreak .village { background-image: url("cats/village.svg"); }
 #miaobreak .aurora { background-image: url("cats/aurora.svg"); }
+#miaobreak .royal-dusk { background-image: url("cats/royal-dusk.svg"); }
+#miaobreak .royal-tide { background-image: url("cats/royal-tide.svg"); }
+#miaobreak .royal-dawn { background-image: url("cats/royal-dawn.svg"); }
+#miaobreak .royal-box { background-image: url("cats/royal-box.svg"); }
 #miaobreak .parcel { background-image: url("cats/parcel.svg"); }
 #miaobreak .large .brand {
   background-color: alpha(#fffdf7,.86);
@@ -103,7 +107,11 @@ window#miaobreak, #miaobreak * {
   font-weight: 700;
   border-radius: 22px;
 }
-#miaobreak .secret { background-color: #fff0c8; color: #8f5220; }
+#miaobreak .name-tag.secret {
+  background-color: #332356;
+  color: #ffe3a4;
+  box-shadow: 0 0 0 2px #edbb62;
+}
 #miaobreak .collected { font-size: 15px; font-weight: 700; }
 #miaobreak .eyes { background-image: url("eyes.svg"); }
 #miaobreak .look { background-image: url("look.svg"); }
@@ -193,3 +201,18 @@ window#miaobreak, #miaobreak * {
 #miaobreak button.album-tile:hover, #miaobreak button.album-tile:focus { background-color: #e6f1e9; }
 #miaobreak button.album-tile:active { background-color: #c4dfce; }
 #miaobreak button.album-tile .first-met { font-size: 12px; font-weight: 400; color: #526d63; }
+#miaobreak .royal-tile {
+  background-color: #332356;
+  border-radius: 15px;
+  box-shadow: 0 0 0 2px #edbb62, 0 4px 8px alpha(#372157,.21);
+}
+#miaobreak button.album-tile:hover .royal-tile,
+#miaobreak button.album-tile:focus .royal-tile {
+  background-color: #503779;
+  box-shadow: 0 0 0 3px #e49b34, 0 4px 9px alpha(#372157,.3);
+}
+#miaobreak .royal-tile .scene { border-radius: 15px 15px 0 0; }
+#miaobreak .royal-tile label,
+#miaobreak button.album-tile .royal-tile label { color: #ffe3a4; font-weight: bold; }
+#miaobreak .royal-tile label.first-met,
+#miaobreak button.album-tile .royal-tile label.first-met { color: #eee2ff; font-weight: 400; }

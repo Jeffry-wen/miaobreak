@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4">下载 v1.4 · Windows、macOS 和 Linux</a> ·
+  <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5">下载 v1.5 · Windows、macOS 和 Linux</a> ·
   <a href="#给-codex-一句话安装或升级">一句话安装</a> ·
   <a href="#更新日志">更新日志</a>
 </p>
@@ -27,7 +27,7 @@
 ### Windows 10 / 11（x64）
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4 下载 MiaoBreak.exe 和 SHA256SUMS，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5 下载 MiaoBreak.exe 和 SHA256SUMS，
 按 README 校验后用 --install 安装到当前用户，启用登录自启动，
 确认托盘进程在运行且 --check 返回 0，保留已有图鉴、提醒设置和专注记录。
 ```
@@ -35,8 +35,8 @@
 ### macOS 12 及以上（Apple 芯片和 Intel）
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4 下载 MiaoBreak-macOS-v1.4.zip 和 SHA256SUMS，
-按仓库 main 分支 README 校验、解压，在已登录的 Mac 桌面运行包内 ./install.sh，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5 下载 MiaoBreak-macOS-v1.5.zip 和 SHA256SUMS，
+按 README 校验、解压，在已登录的 Mac 桌面运行包内 ./install.sh，
 安装到当前用户，启用登录自启动，验证 --version、--check 和 --status，保留已有图鉴、设置和专注记录。
 遇到 macOS 安全提示时请交给我确认，不要更改系统安全设置。
 ```
@@ -44,7 +44,7 @@
 ### Linux 桌面
 
 ```text
-请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4 下载 MiaoBreak-linux-v1.4.tar.gz 和 SHA256SUMS，
+请从 https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5 下载 MiaoBreak-linux-v1.5.tar.gz 和 SHA256SUMS，
 按 README 校验、解压，检查 GTK 3 和 python3-gi-cairo 等依赖，
 用 ./install.sh 安装到当前用户，启用登录自启动并立即在后台运行，
 用 --version、--check 和 --status 验证，保留已有图鉴、提醒设置和专注记录。
@@ -54,21 +54,30 @@
 
 ## 更新日志
 
-### [v1.4](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4) · 重温初遇与版本检查
+### [v1.5](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5) · 隐藏款的星空
 
 2026 年 12 月 28 日 · Windows x64、macOS 和 Linux
 
-- **新增 Mac 版**。同一个安装包支持 Apple 芯片和 Intel。通过菜单栏使用提醒、专注计时和小猫图鉴，支持登录自启动。[查看安装与验证说明](#macos-手动安装)。
+- **找找每页右下角的皇冠礼盒**。未解锁的隐藏款以紫金礼盒展示，名字和样貌依然保密。解锁后，深靛色卡片会显示小猫的名字和初遇时间，四周镶着金边。
+- **三种专属星空**。紫色弯月、蓝绿环星和玫红爪印太阳按图鉴页轮换。每只隐藏款在图鉴、正式休息和回放中都有相同的背景和金色标记。扩展系列也适用。
+- **原有收藏直接生效**。安装 v1.5 即可看到新外观，不必重新抽取。抽取规则、初遇时间、提醒设置和专注记录不变。旧版的「更新盲盒」只更新系列，无法安装新界面。
 
-- **重温初遇**。在图鉴点开已收集的小猫，放大看它的场景、问候语和初遇时间。点击「重播动效」可以再看一次开盒，按 Esc 回到刚才那一页。
-- **开盒动画**。正式休息、试抽和图鉴回放都有约 1.5 秒的开场。礼盒轻晃，盒盖弹起，小猫从星光里探出头。动画计入原有的 30 秒休息时间。
-- **检查版本**。打开图鉴就能看到当前程序版本。点击「更新盲盒」，还会同时检查 [GitHub 最新正式版](https://github.com/Jeffry-wen/miaobreak/releases/latest)。两项结果分开显示，一项失败不影响另一项。程序不会自动升级。
+<details>
+<summary>提前看看一只隐藏款的图鉴和回放（含剧透）</summary>
+
+<p align="center">
+  <img src="docs/royal-album.png" width="47%" alt="图鉴里的金边隐藏卡，收集进度为示例">
+  <img src="docs/royal-replay.png" width="51%" alt="隐藏款的紫色弯月星空和金色名牌">
+</p>
+
+</details>
 
 <details>
 <summary>查看历史版本更新日志</summary>
 
 | 版本 | 主要变化 |
 | --- | --- |
+| [v1.4](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4) | 新增 Mac 版。点击已收集的小猫可查看初遇场景，重播约 1.5 秒的开盒动画。「更新盲盒」同时检查最新正式版，两项结果独立显示。 |
 | [v1.3](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.3) | 双端支持一键更新盲盒，首期「星夜好眠」新增 10 只小猫。Windows 同步了空闲跳过和 30 秒休息，试抽入口移到图鉴。 |
 | [v1.2](https://github.com/Jeffry-wen/miaobreak/commit/ca53e85d953440f6e366f24664301559471f38f2) | Linux 本地版，未单独发布。整个提醒间隔没有键鼠活动时跳过本轮。弹窗显示 30 秒后自动关闭，取消强制锁屏。 |
 | [v1.1](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.1) | 内置小猫从 7 只增加到 50 只，分为 5 页。图鉴开始记录每只小猫的初遇时间，并保留旧版收集进度。 |
@@ -104,13 +113,15 @@
 - 想先看看效果，可以在图鉴点 **试抽一只**，再点 **再抽一只**。试抽只展示常规款，不会解锁图鉴、改变正式抽取顺序。
 - **图鉴回放**没有倒计时，不会抽取新猫、改动图鉴或重置提醒和专注计时。回放使用当前本地插画，不保存录像。如果系列作者日后替换插画，回放会使用新版插画。
 
+从图鉴打开已收集的小猫即可放大查看场景与问候语，点 **重播动效** 可以再看一次开盒。按 Esc 或 **返回图鉴** 回到原来的一页。开盒动画约 1.5 秒，计入原有的 30 秒休息时间。
+
 在图鉴点击 **更新盲盒**，即可下载第一期「星夜好眠」，把图鉴从 50 只扩展到 60 只。首次更新后会自动翻到新的一页，新猫仍需通过正式休息来遇见。想发布自己的系列，请看[系列发布指南](series/README.md)。
 
 三个系统使用同一组插画、台词和抽取规则。图鉴和抽取进度分别保存在本机，重启后接着抽，更新与卸载时保留。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\cats.txt`，macOS 使用 `~/Library/Application Support/MiaoBreak/cats.txt`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/cats.json`。
 
 ### 更新与隐私
 
-- 提醒、专注、抽取和翻图鉴都可离线使用。只有点击 **更新盲盒** 时，才会通过 HTTPS 从本项目的 GitHub 仓库读取[系列包](series/collection.miao)。从 v1.4 起，还会读取最新正式版的版本号，在本机比较。请求不包含当前程序版本、图鉴、专注记录、提醒设置或输入信息。GitHub 会收到普通下载请求所需的网络信息。
+- 提醒、专注、抽取和翻图鉴都可离线使用。只有点击 **更新盲盒** 时，才会通过 HTTPS 从本项目的 GitHub 仓库读取[系列包](series/collection.miao)。图鉴显示当前程序版本。点击按钮时还会查询最新正式版并在本机比较。版本检查和盲盒更新互不影响，程序不会自动升级。请求不包含当前程序版本、图鉴、专注记录、提醒设置或输入信息。GitHub 会收到普通下载请求所需的网络信息。
 - 更新包只包含系列信息、文字和 PNG 插画。程序校验大小、SHA-256、版本、角色 ID 和图片格式，成功后一次替换本地系列包。断网、校验或保存失败仍可使用原来的系列。重复点击不会重复添加小猫。
 - 下载的系列保存在图鉴文件旁的 `series.miao`。重启自动从本地读取，不需要账号或订阅。卸载保留图鉴、系列包、专注记录和设置。
 
@@ -140,12 +151,12 @@ Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，macOS 的�
 
 ## Windows 手动安装
 
-[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.4)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。安装、开盒回放、更新盲盒、版本检查和重启读取已在 Wine 验证，原生 Windows 的空闲检测、休眠和登录自启动仍需实机验证。
+[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。安装、开盒回放、更新盲盒、版本检查和重启读取已在 Wine 验证，原生 Windows 的空闲检测、休眠和登录自启动仍需实机验证。
 
-下载 [MiaoBreak.exe](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/MiaoBreak.exe) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/SHA256SUMS)，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+下载 [MiaoBreak.exe](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/MiaoBreak.exe) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/SHA256SUMS)，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```powershell
-gh release download v1.4 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
+gh release download v1.5 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
 ```
 
 核对文件，安装并验证。请用当前桌面用户执行。
@@ -170,14 +181,14 @@ if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失
 
 ## macOS 手动安装
 
-适用于 **macOS 12 及以上版本**，Apple 芯片与 Intel Mac 共用一个通用安装包（约 6.33 MiB）。程序使用原生 AppKit，无需另装 Python 或其他运行时。
+适用于 **macOS 12 及以上版本**，Apple 芯片与 Intel Mac 共用一个通用安装包（约 8 MiB）。程序使用原生 AppKit，无需另装 Python 或其他运行时。
 
-下载 [MiaoBreak-macOS-v1.4.zip](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/MiaoBreak-macOS-v1.4.zip) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/SHA256SUMS)。请保留原始 ZIP 文件。在这两个文件所在的目录打开终端，执行以下命令。
+下载 [MiaoBreak-macOS-v1.5.zip](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/MiaoBreak-macOS-v1.5.zip) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/SHA256SUMS)。请保留原始 ZIP 文件。在这两个文件所在的目录打开终端，执行以下命令。
 
 ```bash
-grep '  MiaoBreak-macOS-v1\.4\.zip$' SHA256SUMS | shasum -a 256 -c - &&
-ditto -x -k MiaoBreak-macOS-v1.4.zip . &&
-cd MiaoBreak-macOS-v1.4 &&
+grep '  MiaoBreak-macOS-v1\.5\.zip$' SHA256SUMS | shasum -a 256 -c - &&
+ditto -x -k MiaoBreak-macOS-v1.5.zip . &&
+cd MiaoBreak-macOS-v1.5 &&
 ./install.sh
 ```
 
@@ -197,18 +208,18 @@ launchctl print "gui/$(id -u)/io.github.JeffryWen.MiaoBreak"
 
 ## Linux 手动安装
 
-在已登录的 Linux 桌面下载 [MiaoBreak-linux-v1.4.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/MiaoBreak-linux-v1.4.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.4/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+在已登录的 Linux 桌面下载 [MiaoBreak-linux-v1.5.tar.gz](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/MiaoBreak-linux-v1.5.tar.gz) 和 [SHA256SUMS](https://github.com/Jeffry-wen/miaobreak/releases/download/v1.5/SHA256SUMS)。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
 
 ```bash
-gh release download v1.4 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.4.tar.gz -p SHA256SUMS
+gh release download v1.5 -R Jeffry-wen/miaobreak -p MiaoBreak-linux-v1.5.tar.gz -p SHA256SUMS
 ```
 
-在下载目录执行以下命令，校验通过后解压并安装。已有源码的用户也可以在 v1.4 源码目录直接运行 `./install.sh`。
+在下载目录执行以下命令，校验通过后解压并安装。已有源码的用户也可以在 v1.5 源码目录直接运行 `./install.sh`。
 
 ```bash
-grep '  MiaoBreak-linux-v1\.4\.tar\.gz$' SHA256SUMS | sha256sum --check - &&
-tar -xzf MiaoBreak-linux-v1.4.tar.gz &&
-cd MiaoBreak-linux-v1.4 &&
+grep '  MiaoBreak-linux-v1\.5\.tar\.gz$' SHA256SUMS | sha256sum --check - &&
+tar -xzf MiaoBreak-linux-v1.5.tar.gz &&
+cd MiaoBreak-linux-v1.5 &&
 ./install.sh
 ```
 
@@ -281,12 +292,12 @@ g++ -std=c++17 tests/windows_model.cpp -o dist/test-model
 
 ### macOS
 
-[Mac 源码](macos/)与 Windows 版共用计时、抽取和专注逻辑，并使用同一份插画和图鉴数据。Mac 版在 v1.4 发布后补充到同一个 Release，原始 v1.4 标签保持不变。[查看对应的 Mac 构建提交](https://github.com/Jeffry-wen/miaobreak/tree/030a5cd425e174836c5f56c63eea3ec2cab8de2e)。
+[Mac 源码](macos/)与 Windows 版共用计时、抽取和专注逻辑，并使用同一份插画和图鉴数据。
 
-在 Mac 上用 Xcode 命令行工具构建时，可复用已校验的 v1.4 安装包内的资源目录。下面假设已把安装包解压到下载目录，命令在仓库根目录运行。
+在 Mac 上用 Xcode 命令行工具构建时，可复用已校验的 v1.5 安装包内的资源目录。下面假设已把安装包解压到下载目录，命令在仓库根目录运行。
 
 ```bash
-export MIAOBREAK_ART_PATH="$HOME/Downloads/MiaoBreak-macOS-v1.4/MiaoBreak.app/Contents/Resources"
+export MIAOBREAK_ART_PATH="$HOME/Downloads/MiaoBreak-macOS-v1.5/MiaoBreak.app/Contents/Resources"
 ./release.sh --macos
 xcrun clang++ -std=c++17 -fobjc-arc tests/mac_catalog.mm macos/Catalog.mm \
   -framework Foundation -framework ImageIO -framework CoreGraphics -o dist/test-catalog

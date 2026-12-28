@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
-pkg=MiaoBreak-macOS-v1.4
+pkg=MiaoBreak-macOS-v1.5
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 stage=$work/$pkg
@@ -22,6 +22,9 @@ else
     "${PYTHON:-/usr/bin/python3}" windows/art.py "$work/art"
     "${PYTHON:-/usr/bin/python3}" macos/resources.py "$work/art" "$resources"
 fi
+for asset in royal-{box,dusk,tide,dawn}.png; do
+    [[ -s "$resources/$asset" ]] || { echo "Missing hidden-card artwork: $asset" >&2; exit 1; }
+done
 
 common=(-std=c++17 -stdlib=libc++ -fobjc-arc -Os -Wall -Wextra
         macos/main.mm macos/Panels.mm macos/CatViews.mm macos/Catalog.mm

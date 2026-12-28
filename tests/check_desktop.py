@@ -7,6 +7,7 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
+from card import ROYAL_SCENES, scene_name
 from desktop import Screen
 from focus import Focus
 from miaobreak import APP_VERSION, GLib, Gtk, MiaoBreak
@@ -142,6 +143,41 @@ class DesktopTests(unittest.TestCase):
         for key in (KEYS[0], SECRETS[0].key, "missing"):
             app.command("gallery", key)
             self.assertEqual(app.window.mode, "album")
+        self.assertFalse(album_path().exists())
+
+    def test_hidden_card_theme_on_every_page_including_downloads(self):
+        from series_sync import parse
+        app = self.app
+        pack = Path(__file__).resolve().parents[1] / "series" / "collection.miao"
+        catalog = parse(pack.read_bytes())
+        app.box.set_catalog(catalog)
+        app.command("album")
+        for page, key in enumerate(catalog.rare):
+            expected = ROYAL_SCENES[page % 3]
+            cat = catalog.cats[key]
+            self.assertEqual(scene_name(catalog, cat), expected)
+            app.window.turn_page(page)
+            locked = app.window.grid.get_child_at(4, 1)
+            self.assertNotIsInstance(locked, Gtk.Button)
+            self.assertTrue(locked.get_style_context().has_class("royal-tile"))
+            cover, title, subtitle = locked.get_children()
+            self.assertTrue(cover.get_style_context().has_class("royal-box"))
+            self.assertNotIn(cat.name, title.get_text())
+            self.assertEqual(subtitle.get_text(), "等待相遇")
+            app.box.obtained[key] = 1700000000
+            app.window.turn_page(page)
+            unlocked = app.window.grid.get_child_at(4, 1)
+            scene, title, date = unlocked.get_child().get_children()
+            self.assertTrue(scene.get_style_context().has_class(expected))
+            self.assertIn(cat.name, title.get_text())
+            self.assertIn("2023-", date.get_text())
+            unlocked.clicked()
+            self.assertTrue(app.window.stage.get_parent().get_style_context().has_class(expected))
+            self.assertTrue(app.window.tag.get_style_context().has_class("secret"))
+            app.command("close")
+        for cat in catalog.album:
+            if cat.key not in catalog.rare:
+                self.assertEqual(scene_name(catalog, cat), cat.scene)
         self.assertFalse(album_path().exists())
 
     def test_replay_preserves_album_draws_focus_deadline_and_selected_page(self):
@@ -328,6 +364,8 @@ class DesktopTests(unittest.TestCase):
         app.box.rare_remaining = [SECRETS[0].key]
         app.command("break")
         self.assertEqual(app.window.kitten, SECRETS[0])
+        self.assertTrue(app.window.stage.get_parent().get_style_context().has_class("royal-dusk"))
+        self.assertTrue(app.window.tag.get_style_context().has_class("secret"))
         self.click("推迟 5 分钟")
         app.command("album")
         self.assertEqual(Box(album_path()).seen, {SECRETS[0].key})

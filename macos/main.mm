@@ -437,7 +437,8 @@ int main(int argc, const char **argv) {
             NSString *result=[[NSString alloc] initWithData:bytes encoding:NSUTF8StringEncoding];
             if ([key isEqual:@"check"]) {
                 if (![result isEqual:NSBundle.mainBundle.bundlePath]) return 1;
-                for (NSString *resource in @[@"catalog.json",@"miaobreak.png",@"parcel-lid.png",@"kitten.png"])
+                for (NSString *resource in @[@"catalog.json",@"miaobreak.png",@"parcel-lid.png",@"kitten.png",
+                                             @"royal-box.png",@"royal-dusk.png",@"royal-tide.png",@"royal-dawn.png"])
                     if (![NSBundle.mainBundle URLForResource:resource withExtension:nil]) return 1;
                 puts("望远喵 · 后台进程和应用资源检查通过");
             } else if ([key isEqual:@"status"]) puts(result.UTF8String);

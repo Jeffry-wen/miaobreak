@@ -8,10 +8,17 @@
 namespace {
 using Action = void (^)(NSString *);
 constexpr unsigned Cream=0xfffdf7, Ink=0x173f37, Green=0x18745b, Muted=0x526d63,
-                   Mint=0xe6f1e9, Gold=0xfff0c8, Copper=0x8f5220, White=0xffffff;
+                   Mint=0xe6f1e9, White=0xffffff, Indigo=0x332356, Gold=0xedbb62,
+                   Starlight=0xffe3a4, Lavender=0xeee2ff;
 NSColor *rgb(unsigned c, CGFloat a=1) {
     return [NSColor colorWithSRGBRed:(c>>16)/255. green:((c>>8)&255)/255.
                                 blue:(c&255)/255. alpha:a];
+}
+// Resolve the same sky for both the album thumbnail and the full-size scene.
+NSString *backdrop(MBKitten *cat, NSInteger index) {
+    if (index%10!=9) return cat.scene;
+    NSArray<NSString *> *skies=@[@"royal-dusk",@"royal-tide",@"royal-dawn"];
+    return skies[(index/10)%skies.count];
 }
 NSImage *art(NSString *name, NSData *png=nil, NSInteger thumbnail=0) {
     NSURL *url=png ? nil : [NSBundle.mainBundle URLForResource:name withExtension:@"png"];
@@ -135,22 +142,33 @@ NSButton *MBButton(NSView *parent, NSRect frame, NSString *title, NSString *comm
 
 @implementation MBTile
 - (void)drawRect:(NSRect)dirty {
-    if (self.enabled && ([self.cell isHighlighted] || self.window.firstResponder==self)) {
-        [rgb(Mint) setFill];
+    BOOL active=self.enabled && ([self.cell isHighlighted] || self.window.firstResponder==self);
+    if (self.rare || active) {
+        [rgb(self.rare ? Indigo : Mint) setFill];
         [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:16 yRadius:16] fill];
     }
     NSRect frame=NSMakeRect(0,0,160,92);
     [NSGraphicsContext saveGraphicsState];
     NSBezierPath *mask=[NSBezierPath bezierPathWithRoundedRect:frame xRadius:16 yRadius:16];
     [mask addClip];
-    [rgb(self.rare ? Gold : Mint) setFill];
+    [rgb(self.rare ? Indigo : Mint) setFill];
     [mask fill];
     paint(self.scene,frame);
     paint(self.portrait,frame);
     if (self.enabled) paint(self.eyes,NSMakeRect(59,43.2,42,12.8));
     [NSGraphicsContext restoreGraphicsState];
-    centered(self.title,NSMakeRect(0,94,160,28),15,self.enabled ? Ink : Muted,NSFontWeightSemibold);
-    if (self.date) centered(self.date,NSMakeRect(0,120,160,22),12,Muted,NSFontWeightRegular);
+    if (self.rare) {
+        NSBezierPath *edge=[NSBezierPath bezierPathWithRoundedRect:NSInsetRect(self.bounds,1,1)
+                                                          xRadius:15 yRadius:15];
+        edge.lineWidth=2;
+        [rgb(active ? Starlight : Gold) setStroke];
+        [edge stroke];
+        centered(self.title,NSMakeRect(0,93,160,26),15,Starlight,NSFontWeightSemibold);
+        centered(self.date ?: @"等待相遇",NSMakeRect(0,117,160,20),12,Lavender,NSFontWeightRegular);
+    } else {
+        centered(self.title,NSMakeRect(0,94,160,28),15,self.enabled ? Ink : Muted,NSFontWeightSemibold);
+        if (self.date) centered(self.date,NSMakeRect(0,120,160,22),12,Muted,NSFontWeightRegular);
+    }
 }
 @end
 
@@ -190,11 +208,11 @@ NSButton *MBButton(NSView *parent, NSRect frame, NSString *title, NSString *comm
         tile.bordered=NO;
         tile.enabled=first!=nil;
         tile.rare=n==9;
-        NSString *idText=tile.rare ? @"★" : [NSString stringWithFormat:@"%02ld",(long)i+1];
         NSString *name=first ? cat.name : tile.rare ? @"隐藏款" : @"未遇见";
-        tile.title=[NSString stringWithFormat:@"%@  %@",idText,name];
+        tile.title=tile.rare ? [NSString stringWithFormat:@"✦ %@ ✦",name] :
+                               [NSString stringWithFormat:@"%02ld  %@",(long)i+1,name];
         if (first) {
-            tile.scene=art(cat.scene,nil,480);
+            tile.scene=art(backdrop(cat,i),nil,480);
             tile.portrait=art(cat.key,cat.png,320);
             tile.eyes=eyes;
             tile.date=stamp(first.doubleValue);
@@ -202,6 +220,9 @@ NSButton *MBButton(NSView *parent, NSRect frame, NSString *title, NSString *comm
             tile.handler=action; tile.target=tile; tile.action=@selector(runCommand:);
             tile.toolTip=[@"重温初遇 · " stringByAppendingString:cat.name];
             tile.accessibilityLabel=[NSString stringWithFormat:@"%@，%@",tile.toolTip,tile.date];
+        } else if (tile.rare) {
+            tile.portrait=art(@"royal-box",nil,320);
+            tile.accessibilityLabel=@"隐藏款，等待相遇";
         } else tile.portrait=parcel;
         [self addSubview:tile];
     }
@@ -375,7 +396,7 @@ static void icon(NSView *parent, NSString *name, NSRect frame) {
                   [NSString stringWithFormat:@"No. %02ld   ·   %@",(long)index+1,cat.name];
     CGFloat w=NSWidth(frame), h=NSHeight(frame), center=w/2, s=std::min(w/1060,h/900);
     CGFloat scene=gallery ? std::min(h*.68,w*.535) : std::min(h,w)*.52;
-    icon(self,cat.scene,NSMakeRect(0,0,w,scene));
+    icon(self,backdrop(cat,index),NSMakeRect(0,0,w,scene));
     CGFloat width=scene*800/460;
     _stage=[[MBStage alloc] initWithFrame:NSMakeRect(center-width/2,0,width,scene)];
     _stage.wantsLayer=YES;
@@ -437,9 +458,10 @@ static void icon(NSView *parent, NSString *name, NSRect frame) {
     if (focus.length) _focus.stringValue=[@"本次专注  " stringByAppendingString:focus];
 }
 - (void)reveal:(BOOL)shown {
-    BOOL special=shown && _rare;
-    _tagPill.layer.backgroundColor=rgb(special ? Gold : Mint).CGColor;
-    _tag.textColor=rgb(special ? Copper : Green);
+    _tagPill.layer.backgroundColor=rgb(_rare ? Indigo : Mint).CGColor;
+    _tagPill.layer.borderColor=rgb(Gold).CGColor;
+    _tagPill.layer.borderWidth=_rare ? 1.5 : 0;
+    _tag.textColor=rgb(_rare ? Starlight : Green);
     _tag.stringValue=shown ? _name : @"休息盲盒";
     _headline.stringValue=shown ? _greeting : @"猜猜谁来啦？";
 }

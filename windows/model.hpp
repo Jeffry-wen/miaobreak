@@ -13,7 +13,7 @@
 #include <vector>
 
 namespace miao {
-inline constexpr wchar_t AppVersion[] = L"v1.4";
+inline constexpr wchar_t AppVersion[] = L"v1.5";
 using VersionParts = std::array<unsigned,3>;
 
 inline std::optional<VersionParts> versionParts(std::wstring_view tag) {

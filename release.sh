@@ -2,7 +2,7 @@
 # Build locally, without including any user data or build tools.
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
-package=MiaoBreak-linux-v1.4
+package=MiaoBreak-linux-v1.5
 all=false
 if [[ $# == 1 && $1 == --macos ]]; then
     exec ./macos/build.sh
@@ -25,7 +25,7 @@ tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 \
 cd dist
 if [[ $# == 0 || $all == true ]]; then
     packages=(MiaoBreak.exe "$package.tar.gz")
-    if [[ $all == true ]]; then packages+=(MiaoBreak-macOS-v1.4.zip); fi
+    if [[ $all == true ]]; then packages+=(MiaoBreak-macOS-v1.5.zip); fi
     sha256sum "${packages[@]}" > SHA256SUMS
     sha256sum --check SHA256SUMS
 else

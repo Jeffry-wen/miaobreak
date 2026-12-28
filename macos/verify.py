@@ -65,6 +65,14 @@ def verify(app):
     for c in catalog["cats"]:
         for key in ("key", "scene"):
             check((base / (c[key] + ".png")).is_file(), f"Missing art {c[key]}")
+    for name in ("royal-box", "royal-dusk", "royal-tide", "royal-dawn"):
+        png = (base / (name + ".png")).read_bytes()
+        check(png.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR"), f"Invalid PNG {name}")
+        width, height = unpack_from(">II", png, 16)
+        # The unopened box appears only in a 160 × 92 tile. Skies also fill a reminder window.
+        nominal, minimum = (800, 184) if name == "royal-box" else (1600, 460)
+        check(height >= minimum and abs(width*460 - height*nominal) <= nominal,
+              f"Unexpected dimensions for {name}")
     print("Verified arm64 + x86_64 code pages, Info.plist and", len(resources), "sealed resources")
 
 

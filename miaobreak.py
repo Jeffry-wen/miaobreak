@@ -21,7 +21,7 @@ from schedule import Schedule, BREAK_SECONDS
 from settings import load_interval, save_interval
 from surprise import Box, album_path
 
-APP_VERSION = "v1.4"
+APP_VERSION = "v1.5"
 
 
 class MiaoBreak:

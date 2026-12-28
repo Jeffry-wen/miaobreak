@@ -73,7 +73,7 @@ case "$1" in
   --status) test -f "$HOME/running" ;;
   --check) test -f "$HOME/running" && test ! -f "$HOME/fail-check" ;;
   --quit) unlink "$HOME/running" ;;
-  --version) echo "MiaoBreak v1.4" ;;
+  --version) echo "MiaoBreak v1.5" ;;
   *) exit 2 ;;
 esac
 '''
@@ -88,7 +88,7 @@ class MacInstallTest(unittest.TestCase):
         home = self.home = base / '用户 Home & test'
         home.mkdir()
         (home / '.test-home').touch()
-        self.settings = home / 'Library/Application Support/MiaoBreak/cats.json'
+        self.settings = home / 'Library/Application Support/MiaoBreak/cats.txt'
         self.settings.parent.mkdir(parents=True)
         self.settings.write_bytes(b'existing collection')
         self.app = home / 'Applications/MiaoBreak.app'
@@ -100,9 +100,7 @@ class MacInstallTest(unittest.TestCase):
         exe.parent.mkdir(parents=True)
         exe.write_text(APP)
         exe.chmod(0o755)
-        (contents/'Info.plist').write_bytes(plistlib.dumps({
-            'CFBundleIdentifier': APP_ID, 'CFBundleShortVersionString': '1.4',
-            'CFBundleExecutable': 'MiaoBreak'}))
+        (contents/'Info.plist').write_bytes((ROOT/'macos/Info.plist').read_bytes())
         tools = base / 'mock'
         tools.mkdir()
         for name in ('uname', 'ditto', 'launchctl', 'plutil', 'open', 'sleep'):
@@ -127,9 +125,15 @@ class MacInstallTest(unittest.TestCase):
         self.assertTrue((self.home/'running').exists())
         expected = [str(self.app/'Contents/MacOS/MiaoBreak'), '--background']
         self.assertEqual(plistlib.loads(self.agent.read_bytes())['ProgramArguments'], expected)
+        # An existing v1.4 bundle must not be rejected by the v1.5 source-version guard.
+        installed = self.app/'Contents/Info.plist'
+        previous = plistlib.loads(installed.read_bytes())
+        previous.update(CFBundleShortVersionString='1.4', CFBundleVersion='10400')
+        installed.write_bytes(plistlib.dumps(previous))
         (self.source/'new').touch()
         self.run_script()
         self.assertTrue((self.app/'new').exists())
+        self.assertEqual(plistlib.loads(installed.read_bytes())['CFBundleShortVersionString'], '1.5')
         self.run_script('uninstall.sh')
         self.assertFalse(self.app.exists() or self.agent.exists() or (self.home/'running').exists())
         self.run_script('uninstall.sh')

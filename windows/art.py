@@ -30,7 +30,9 @@ def render(name, width):
 
 for name, width in (("miaobreak", 256), ("valley", 864), ("eyes", 378), ("paw", 80),
                     ("look", 136), ("stretch", 136), ("water", 136), ("parcel", 1200),
-                    ("parcel-base", 1200), ("parcel-lid", 1200)):
+                    ("parcel-base", 1200), ("parcel-lid", 1200),
+                    ("royal-dusk", 1760), ("royal-tide", 1760), ("royal-dawn", 1760),
+                    ("royal-box", 480)):
     render(name, width)
 
 with Image.open(out / "miaobreak.png") as icon:
@@ -41,6 +43,9 @@ resources = ['109 RCDATA "parcel.png"']
 catalog = ['const KittenInfo Kittens[] = {']
 scenes = {}
 for index, cat in enumerate(ALBUM):
+    # Royal art is selected locally by slot, never through the series scene table.
+    if cat.scene.startswith("royal-"):
+        raise ValueError("Reserved hidden-card scene")
     if cat.scene not in scenes:
         scenes[cat.scene] = 110 + len(scenes)
         render(cat.scene, 2080)

@@ -18,6 +18,15 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 ICON = ASSETS / "miaobreak.svg"
 LARGE = ("resting", "preview", "gallery")
 STATUS = ("waiting", "paused", "snoozed")
+ROYAL_SCENES = ("royal-dusk", "royal-tide", "royal-dawn")
+
+
+def scene_name(catalog, kitten):
+    # Use the same backdrop in the album, reminder and replay, including extra pages.
+    if kitten.key in catalog.rare:
+        page = catalog.rare.index(kitten.key)
+        return ROYAL_SCENES[page % len(ROYAL_SCENES)]
+    return kitten.scene
 
 
 def style(widget, name):
@@ -208,7 +217,8 @@ class Card(Gtk.Window):
         self.connect("destroy", lambda *_: Gtk.StyleContext.remove_provider_for_screen(screen, sizes))
 
         hero = Gtk.Overlay()
-        scene = style(style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene"), self.kitten.scene)
+        scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
+        style(scene, scene_name(self.catalog, self.kitten))
         scene_h = (min(round(height * .68), round(width * .535)) if self.mode == "gallery"
                    else round(min(width, height) * .52))
         scene.set_size_request(width, scene_h)
@@ -239,6 +249,8 @@ class Card(Gtk.Window):
                        valign=Gtk.Align.CENTER)
         self.card.pack_start(body, True, True, 0)
         self.tag = style(Gtk.Label(label="休息盲盒", halign=Gtk.Align.CENTER), "name-tag")
+        if self.kitten.key in self.catalog.rare:
+            style(self.tag, "secret")
         body.add(self.tag)
         self.headline = style(Gtk.Label(label="猜猜谁来啦？", margin_top=px(3)), "title")
         body.add(self.headline)
@@ -299,7 +311,6 @@ class Card(Gtk.Window):
         if not self.animate:
             self.reveal()
             return
-        self.tag.get_style_context().remove_class("secret")
         self.tag.set_text("休息盲盒")
         self.headline.set_text("猜猜谁来啦？")
         self.eyes.set_opacity(1)
@@ -314,7 +325,6 @@ class Card(Gtk.Window):
         if not self.opening:
             self.stage.set_visible_child_name("cat")
         if self.kitten.key in self.catalog.rare:
-            style(self.tag, "secret")
             prefix = "✦ 隐藏款"
         else:
             prefix = f"No. {self.catalog.album.index(self.kitten) + 1:02}"
@@ -411,16 +421,20 @@ class Card(Gtk.Window):
             special = cat.key in self.catalog.rare
             tile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
             scene = style(Gtk.Box(orientation=Gtk.Orientation.VERTICAL), "scene")
-            style(scene, cat.scene if known else "unseen")
             if special:
-                style(scene, "secret")
-            scene.add(portrait(cat if known else None, self.thumb_h)[0])
+                style(tile, "royal-tile")
+            if special and not known:
+                style(scene, "royal-box")
+                scene.set_size_request(round(800 * self.thumb_h / 460), self.thumb_h)
+            else:
+                style(scene, scene_name(self.catalog, cat) if known else "unseen")
+                scene.add(portrait(cat if known else None, self.thumb_h)[0])
             tile.add(scene)
-            prefix = "★" if special else f"{start+i+1:02}"
             name = cat.name if known else "隐藏款" if special else "未遇见"
-            tile.add(style(Gtk.Label(label=f"{prefix}  {name}"), "collected" if known else "info"))
+            caption = f"✦  {name}  ✦" if special else f"{start+i+1:02}  {name}"
+            tile.add(style(Gtk.Label(label=caption), "collected" if known else "info"))
             stamp = self.collection.obtained.get(cat.key)
-            date = "旧版已收集" if known else ""
+            date = "旧版已收集" if known else "等待相遇" if special else ""
             if stamp:
                 date = datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M:%S")
             tile.add(style(Gtk.Label(label=date), "first-met"))
