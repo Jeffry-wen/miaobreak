@@ -1,6 +1,6 @@
 # 发布或更新盲盒系列
 
-Windows 和 Linux v1.3 共用 `main` 分支的 [collection.miao](collection.miao)。合并更新到这里后，用户在 **小猫图鉴 → 更新盲盒** 就能获取新内容。无需重新构建程序或发布 GitHub Release。只发布 Release 附件不会更改更新源。
+从 v1.3 起，Windows 和 Linux 共用 `main` 分支的 [collection.miao](collection.miao)。合并更新到这里后，用户在 **小猫图鉴 → 更新盲盒** 就能获取新内容。无需重新构建程序或发布 GitHub Release。只发布 Release 附件不会更改更新源。v1.4 起，点击同一个按钮还会检查最新正式版。系列版本号和程序版本号相互独立。
 
 ## 给 Codex 的提示词
 
@@ -10,7 +10,7 @@ Windows 和 Linux v1.3 共用 `main` 分支的 [collection.miao](collection.miao
 
 1. 修改 [catalog.json](catalog.json)，把 `revision` 加一。可以修改已发布角色的名字、台词、场景或插画。保留原有 ID、顺序和所在页，新系列追加到末尾，每页恰好 10 只，最后一只为隐藏款。
 2. 每行填入 `["唯一英文ID", "场景", "名字", "招呼语"]`。ID 以小写英文字母开头，仅用小写英文字母、数字、下划线，最多 32 字符。系列名最多 8 字，名字最多 7 字，台词最多 22 字。可用场景有 `meadow`、`harbor`、`blossoms`、`fields`、`snow`、`village`、`cafe`、`aurora`、`reef`、`sunset`、`stadium`。
-3. 将新角色的透明插画放到 `series/art/<ID>.png`，用 800 × 460、8 位 RGBA PNG，每张最多 512 KiB。画闭眼表情，程序会在左上角 (295, 216)、大小 210 × 64 的区域叠加睁眼图层。也可以参考 [night.py](night.py) 在发布端绘制新插画。客户端只读取生成的图片。v1.3 支持最多 200 只扩展猫，整个系列包上限 16 MiB。
+3. 将新角色的透明插画放到 `series/art/<ID>.png`，用 800 × 460、8 位 RGBA PNG，每张最多 512 KiB。画闭眼表情，程序会在左上角 (295, 216)、大小 210 × 64 的区域叠加睁眼图层。也可以参考 [night.py](night.py) 在发布端绘制新插画。客户端只读取生成的图片。v1.3 和 v1.4 支持最多 200 只扩展猫，整个系列包上限 16 MiB。
 4. 使用仓库根目录下的命令生成并验证。这里使用 Ubuntu 的系统 Python、PyGObject 和 SVG 加载器。测试使用临时目录，不修改真实图鉴。
 
 ```bash
