@@ -16,6 +16,7 @@ class Kitten(NamedTuple):
     scene: str
     name: str
     greeting: str
+    png: bytes = b""
 
 
 PAGE_TITLES = ("小镇日常", "出发旅行", "喵喵食堂", "运动乐园", "四季童话")
@@ -85,14 +86,25 @@ RARE_KEYS = tuple(cat.key for cat in SECRETS)
 LEGACY_KEYS = KEYS[:6] + ("wizard",)
 
 
+class Catalog:
+    def __init__(self, album=ALBUM, titles=PAGE_TITLES, revision=0):
+        self.album, self.titles, self.revision = album, titles, revision
+        self.cats = {cat.key: cat for cat in album}
+        self.extra_keys = tuple(cat.key for cat in album[len(ALBUM):])
+        self.rare = tuple(cat.key for cat in album[PAGE_SIZE-1::PAGE_SIZE])
+        self.regular = tuple(key for key in self.cats if key not in self.rare)
+
+
 def album_path():
     base = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
     return base / "miaobreak" / "cats.json"
 
 
 class Box:
-    def __init__(self, path=None, clock=time.time):
+    def __init__(self, path=None, clock=time.time, catalog=None):
         self.path, self.clock = path, clock
+        self.catalog = Catalog()
+        self.saved_keys = ()
         self.obtained = {}
         self.remaining = []
         self.rare_remaining = []
@@ -103,16 +115,33 @@ class Box:
                 self.restore(json.loads(path.read_text(encoding="utf-8")))
             except (OSError, ValueError, TypeError, KeyError):
                 pass  # A damaged album must not prevent reminders.
+        self.set_catalog(catalog or self.catalog)
+
+    def set_catalog(self, catalog):
+        self.catalog = catalog
+        # Extend unfinished bags without resetting the current rare countdown.
+        for key in catalog.extra_keys[len(self.saved_keys):]:
+            bag = self.rare_remaining if key in catalog.rare else self.remaining
+            if bag:
+                bag.append(key)
+        if len(catalog.extra_keys) >= len(self.saved_keys):
+            self.saved_keys = catalog.extra_keys
+        # A missing cache must never erase dates of previously downloaded cats.
+        self.remaining = [k for k in self.remaining if k in catalog.regular]
+        self.rare_remaining = [k for k in self.rare_remaining if k in catalog.rare]
+        if self.last not in catalog.cats:
+            self.last = KEYS[0]
 
     @property
     def seen(self):
-        return self.obtained.keys()
+        return self.obtained.keys() & self.catalog.cats.keys()
 
     def restore(self, state):
         remaining = state["remaining"]
         last, count = state["last"], state["until_secret"]
         if not isinstance(remaining, list) or len(remaining) != len(set(remaining)) or last in remaining:
             return
+        extra = ()
         if state.get("version", 1) == 1:
             seen = set(state["seen"])
             if not seen.issubset(LEGACY_KEYS) or not set(remaining).issubset(KEYS[:6]):
@@ -122,17 +151,24 @@ class Box:
             remaining = remaining + list(KEYS[6:])
             rare = [k for k in RARE_KEYS if k not in seen]
         elif state["version"] == 2:
+            extra = tuple(state.get("series", ()))
+            if (len(extra) % PAGE_SIZE or not all(isinstance(k, str) for k in extra)
+                    or len(set(extra)) != len(extra) or set(extra) & CATS.keys()):
+                return
+            rare_keys = set(RARE_KEYS + extra[PAGE_SIZE-1::PAGE_SIZE])
+            all_keys = CATS.keys() | set(extra)
             obtained, rare = state["obtained"], state["rare_remaining"]
-            if (not isinstance(obtained, dict) or not obtained.keys() <= CATS.keys()
+            if (not isinstance(obtained, dict) or not obtained.keys() <= all_keys
                     or any(type(t) is not int or not 0 <= t < 32503680000 for t in obtained.values())
                     or not isinstance(rare, list) or len(rare) != len(set(rare))
-                    or not set(remaining).issubset(KEYS) or not set(rare).issubset(RARE_KEYS)):
+                    or not set(remaining) <= all_keys - rare_keys or not set(rare) <= rare_keys):
                 return
         else:
             return
         if last not in obtained or last in rare or type(count) is not int or not 1 <= count <= 12:
             return
         self.obtained, self.remaining, self.rare_remaining = obtained, remaining, rare
+        self.saved_keys = extra
         self.last, self.until_secret = last, count
 
     def draw(self):
@@ -140,8 +176,8 @@ class Box:
             self.until_secret = randint(1, 12)
         special = self.until_secret == 1
         bag = self.rare_remaining if special else self.remaining
-        if not bag:
-            bag.extend(RARE_KEYS if special else KEYS)
+        if not bag or bag == [self.last]:
+            bag[:] = self.catalog.rare if special else self.catalog.regular
         options = [k for k in bag if k != self.last]
         # After an upgrade, give uncollected newcomers priority over old favorites.
         key = choice([k for k in options if k not in self.obtained] or options)
@@ -152,9 +188,9 @@ class Box:
             if key not in self.obtained:
                 self.obtained[key] = int(self.clock())
             try:
-                write_json(self.path, {"version": 2, "obtained": self.obtained,
+                write_json(self.path, {"version": 2, "obtained": self.obtained, "series": self.saved_keys,
                                        "remaining": self.remaining, "rare_remaining": self.rare_remaining,
                                        "last": key, "until_secret": self.until_secret})
             except OSError as exc:
                 print(f"小猫图鉴暂时无法保存：{exc}", file=sys.stderr)
-        return CATS[key]
+        return self.catalog.cats[key]

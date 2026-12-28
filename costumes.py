@@ -378,7 +378,12 @@ def waving_paw():
 
 
 def kitten_svg(key):
-    coat, style, a, b, pose = OUTFITS[key]
+    outfit = OUTFITS[key]
+    return illustration(outfit, prop(key, outfit[2], outfit[3]))
+
+
+def illustration(outfit, accessory):
+    coat, style, a, b, pose = outfit
     art = ['<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" '
            'stroke-linecap="round" stroke-linejoin="round">']
     spark = path("M0-29Q2-4 23 0Q3 2 0 29Q-3 3-23 0Q-3-4 0-29",MILK,"none")
@@ -395,7 +400,7 @@ def kitten_svg(key):
         art.append(wave if pose==1 else '<g transform="translate(800 0) scale(-1 1)">'+wave+'</g>')
     art.append(path("M0 460Q75 386 401 399Q725 386 800 460Z","#fffdf7","none"))
     center = (400,453,347)[pose]
-    art.append(place(prop(key,a,b),center,377,(0,6,-6)[pose],.92))
+    art.append(place(accessory,center,377,(0,6,-6)[pose],.92))
     paw = oval(0,0,54,39,MILK,INK,7)+path("M-16 37V22M16 37V22","none",INK,5)
     if pose != 1:
         art.append(place(paw,center-113,399,-7))

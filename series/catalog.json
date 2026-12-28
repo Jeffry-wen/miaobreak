@@ -1,0 +1,20 @@
+{
+  "revision": 1,
+  "pages": [
+    {
+      "title": "星夜好眠",
+      "cats": [
+        ["night_pillow", "village", "枕头云朵", "给肩膀也放个小假吧～"],
+        ["night_lamp", "aurora", "提灯阿暖", "替你留一盏星星灯。"],
+        ["night_book", "cafe", "故事栗栗", "书签夹好啦，望望远处吧！"],
+        ["night_whale", "reef", "梦鲸泡芙", "跟小鲸鱼一起，慢慢呼气。"],
+        ["night_tea", "blossoms", "晚茶茉茉", "杯子暖暖的，喝口水吧。"],
+        ["night_clock", "sunset", "闹钟小憩", "叮！到伸懒腰的时间啦。"],
+        ["night_cloud", "snow", "软糖云", "眉头松开，云就飘过来啦。"],
+        ["night_planet", "harbor", "土星团团", "让目光绕远方转一圈吧！"],
+        ["night_note", "fields", "摇篮曲小满", "轻轻转一转肩膀，跟上节拍～"],
+        ["night_moon", "aurora", "月亮守梦人", "晚安好梦，星星替你值班。"]
+      ]
+    }
+  ]
+}
