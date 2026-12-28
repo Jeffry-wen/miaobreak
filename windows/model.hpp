@@ -1,8 +1,11 @@
 // MiaoBreak · Jeffry＆Lumos
 #pragma once
 #include <algorithm>
+#include <array>
 #include <bitset>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <cstdint>
 #include <ctime>
 #include <cstdio>
@@ -10,6 +13,40 @@
 #include <vector>
 
 namespace miao {
+inline constexpr wchar_t AppVersion[] = L"v1.4";
+using VersionParts = std::array<unsigned,3>;
+
+inline std::optional<VersionParts> versionParts(std::wstring_view tag) {
+    if (!tag.empty() && tag.front()==L'v') tag.remove_prefix(1);
+    VersionParts result{};
+    for (unsigned i=0;i<result.size();++i) {
+        auto n=tag.find(L'.');
+        auto digits=tag.substr(0,n);
+        if (digits.empty() || digits.size()>6) return std::nullopt;
+        for (auto c : digits) {
+            if (c<L'0' || c>L'9') return std::nullopt;
+            result[i]=result[i]*10+unsigned(c-L'0');
+        }
+        if (n==tag.npos) {
+            if (i==0) return std::nullopt;
+            return result;
+        }
+        tag.remove_prefix(n+1);
+    }
+    return std::nullopt;
+}
+
+inline std::wstring releaseStatus(std::wstring_view location) {
+    constexpr std::wstring_view prefix=L"https://github.com/Jeffry-wen/miaobreak/releases/tag/";
+    if (location.substr(0,prefix.size())!=prefix) return L"最新版本检查失败";
+    auto tag=location.substr(prefix.size());
+    auto latest=versionParts(tag), current=versionParts(AppVersion);
+    if (!latest || !current) return L"最新版本检查失败";
+    if (tag.front()==L'v') tag.remove_prefix(1);
+    auto note=*latest>*current ? L"有新版本" : *latest==*current ? L"已是最新" : L"本机版本较新";
+    return L"最新正式版 v"+std::wstring(tag)+L" · "+note;
+}
+
 using Tick = std::uint64_t;  // monotonic milliseconds
 constexpr int DefaultMinutes = 60;
 constexpr Tick BreakTime = 30000, Snooze = 300000;

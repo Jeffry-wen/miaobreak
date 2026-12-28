@@ -184,6 +184,7 @@ window#miaobreak, #miaobreak * {
 #miaobreak .reef { background-image: url("cats/reef.svg"); }
 #miaobreak .sunset { background-image: url("cats/sunset.svg"); }
 #miaobreak .page-title { color: #1e6351; font-size: 18px; font-weight: 700; }
+#miaobreak .version { color: #18745b; font-size: 14px; }
 #miaobreak .first-met { color: #526d63; font-size: 12px; }
 #miaobreak button.pager { min-height: 34px; min-width: 86px; border-radius: 17px; }
 #miaobreak button.pager * { font-size: 14px; }

@@ -27,7 +27,7 @@ struct App : View {
         tray.uCallbackMessage=TrayEvent;
         tray.hIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
         tray.uFlags=NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        wstring tip=wstring(AppName)+L" v1.4 · "+title(now());
+        wstring tip=wstring(AppName)+L" "+AppVersion+L" · "+title(now());
         if (focus.running) tip+=L" · 专注中";
         lstrcpynW(tray.szTip,tip.c_str(),128);
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY,&tray);
@@ -110,22 +110,18 @@ struct App : View {
         }
         if (next) SetTimer(window,Wake,UINT(next>time ? next-time : 1),nullptr);
     }
-    std::shared_ptr<Download> job;
-    HANDLE worker=nullptr;
+    Download<std::string,fetchSeries> seriesTask;
+    Download<wstring,fetchRelease> releaseTask;
 
     void startSync() {
         if (syncing || page!=Page::Album) return;
-        job=std::make_shared<Download>();
-        auto context=new std::shared_ptr<Download>(job);
-        worker=CreateThread(nullptr,0,Download::run,context,0,nullptr);
-        if (!worker) {
-            delete context;
-            syncMessage=L"无法开始更新，请稍后重试";
-            return;
-        }
-        syncing=true;
-        syncMessage=L"正在从 GitHub 检查新系列…";
-        SetTimer(window,SyncPoll,180,nullptr);
+        syncMessage=L"无法开始更新，请稍后重试";
+        versionMessage=L"最新版本检查失败";
+        if (!SetTimer(window,SyncPoll,180,nullptr)) return;
+        if (seriesTask.start()) syncMessage=L"正在从 GitHub 检查新系列…";
+        if (releaseTask.start()) versionMessage=L"正在检查最新版本…";
+        syncing=seriesTask.pending() || releaseTask.pending();
+        if (!syncing) KillTimer(window,SyncPoll);
     }
     void applySeries(const std::string& bytes) {
         Series next;
@@ -153,17 +149,17 @@ struct App : View {
         } else syncMessage=L"盲盒内容已更新";
     }
     void finishSync() {
-        if (!worker || WaitForSingleObject(worker,0)!=WAIT_OBJECT_0) return;
-        KillTimer(window,SyncPoll);
-        DWORD ok=0;
-        GetExitCodeThread(worker,&ok);
-        CloseHandle(worker);
-        worker=nullptr;
-        syncing=false;
-        if (ok==1) applySeries(job->bytes);
-        else syncMessage=L"更新失败，请检查网络后重试";
-        job.reset();
-        if (page==Page::Album || large()) InvalidateRect(window,nullptr,FALSE);
+        bool packDone=seriesTask.poll([&](const std::string* bytes) {
+            if (bytes) applySeries(*bytes);
+            else syncMessage=L"更新失败，请检查网络后重试";
+        });
+        bool checkDone=releaseTask.poll([&](const wstring* location) {
+            versionMessage=location ? releaseStatus(*location) : L"最新版本检查失败";
+        });
+        syncing=seriesTask.pending() || releaseTask.pending();
+        if (!syncing) KillTimer(window,SyncPoll);
+        if ((packDone && large()) || ((packDone || checkDone) && page==Page::Album))
+            InvalidateRect(window,nullptr,FALSE);
     }
     void timer(UINT id) {
         if (id==Subscribe) { subscribe(); return; }
@@ -392,7 +388,6 @@ struct App : View {
         case WM_QUERYENDSESSION: return TRUE;
         case WM_ENDSESSION: if (w) saveFocus(true); return 0;
         case WM_DESTROY:
-            if (worker) CloseHandle(worker);
             saveFocus(true);
             removeInput();
             if (subscribed) WTSUnRegisterSessionNotification(window);

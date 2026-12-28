@@ -135,43 +135,87 @@ struct HttpHandle {
     ~HttpHandle() { if (h) WinHttpCloseHandle(h); }
 };
 
-inline bool fetchSeries(std::string& bytes, bool fallback=false) {
-    bytes.clear();
+template<class ReadResponse>
+bool githubRequest(const wchar_t* host, const wchar_t* path, const wchar_t* method,
+                   DWORD expected, ReadResponse readResponse) {
     HttpHandle session{WinHttpOpen(L"MiaoBreak-Series/1",WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                                    WINHTTP_NO_PROXY_NAME,WINHTTP_NO_PROXY_BYPASS,0)};
     if (!session.h || !WinHttpSetTimeouts(session.h,6000,8000,12000,12000)) return false;
-    auto domain=fallback ? L"api.github.com" : L"raw.githubusercontent.com";
-    auto path=fallback ? L"/repos/Jeffry-wen/miaobreak/contents/series/collection.miao?ref=main"
-                       : L"/Jeffry-wen/miaobreak/main/series/collection.miao";
-    HttpHandle host{WinHttpConnect(session.h,domain,INTERNET_DEFAULT_HTTPS_PORT,0)};
-    if (!host.h) return false;
+    HttpHandle connection{WinHttpConnect(session.h,host,INTERNET_DEFAULT_HTTPS_PORT,0)};
+    if (!connection.h) return false;
     const wchar_t* accept[]={L"application/vnd.github.raw+json",nullptr};
-    HttpHandle request{WinHttpOpenRequest(host.h,L"GET",path,nullptr,WINHTTP_NO_REFERER,accept,
+    HttpHandle request{WinHttpOpenRequest(connection.h,method,path,nullptr,WINHTTP_NO_REFERER,
+                                        expected==200 ? accept : WINHTTP_DEFAULT_ACCEPT_TYPES,
                                         WINHTTP_FLAG_SECURE|WINHTTP_FLAG_REFRESH)};
     DWORD disable=WINHTTP_DISABLE_REDIRECTS|WINHTTP_DISABLE_COOKIES;
     if (!request.h || !WinHttpSetOption(request.h,WINHTTP_OPTION_DISABLE_FEATURE,&disable,sizeof(disable))
             || !WinHttpSendRequest(request.h,nullptr,0,nullptr,0,0,0)
             || !WinHttpReceiveResponse(request.h,nullptr)) return false;
     DWORD code=0,len=sizeof(code);
-    if (!WinHttpQueryHeaders(request.h,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,
-                            nullptr,&code,&len,nullptr) || code!=200) return false;
-    char buffer[32768];
-    DWORD read=0;
-    while (WinHttpReadData(request.h,buffer,sizeof(buffer),&read)) {
-        if (!read) return !bytes.empty();
-        if (bytes.size()+read>MaxBytes) return false;
-        bytes.append(buffer,read);
-    }
-    return false;
+    return WinHttpQueryHeaders(request.h,WINHTTP_QUERY_STATUS_CODE|WINHTTP_QUERY_FLAG_NUMBER,
+                               nullptr,&code,&len,nullptr) && code==expected && readResponse(request.h);
 }
 
-// The worker owns no window or application pointers. Quitting mid-download is safe.
-struct Download {
-    std::string bytes;
+inline bool fetchSeries(std::string& bytes) {
+    auto readPack=[&](HINTERNET request) {
+        bytes.clear();
+        char buffer[32768];
+        DWORD read=0;
+        while (WinHttpReadData(request,buffer,sizeof(buffer),&read)) {
+            if (!read) return !bytes.empty();
+            if (bytes.size()+read>MaxBytes) return false;
+            bytes.append(buffer,read);
+        }
+        return false;
+    };
+    return githubRequest(L"raw.githubusercontent.com",L"/Jeffry-wen/miaobreak/main/series/collection.miao",
+                         L"GET",200,readPack)
+        || githubRequest(L"api.github.com",L"/repos/Jeffry-wen/miaobreak/contents/series/collection.miao?ref=main",
+                         L"GET",200,readPack);
+}
+
+inline bool fetchRelease(wstring& location) {
+    // Only inspect the redirect header. Never follow its URL or fetch an installer.
+    return githubRequest(L"github.com",L"/Jeffry-wen/miaobreak/releases/latest",L"HEAD",302,
+        [&](HINTERNET request) {
+            wchar_t header[192]{};
+            DWORD size=sizeof(header);
+            if (!WinHttpQueryHeaders(request,WINHTTP_QUERY_LOCATION,nullptr,header,&size,nullptr)) return false;
+            location.assign(header,size/sizeof(wchar_t));
+            return true;
+        });
+}
+
+// Each worker owns its result independently of the window lifetime.
+template<class Data, bool (*Fetch)(Data&)>
+class Download {
+    HANDLE worker=nullptr;
+    std::shared_ptr<Data> data;
     static DWORD WINAPI run(void* context) {
-        std::unique_ptr<std::shared_ptr<Download>> job(static_cast<std::shared_ptr<Download>*>(context));
-        try { return (fetchSeries((*job)->bytes) || fetchSeries((*job)->bytes,true)) ? 1 : 0; }
+        std::unique_ptr<std::shared_ptr<Data>> result(static_cast<std::shared_ptr<Data>*>(context));
+        try { return Fetch(**result) ? 1 : 0; }
         catch (...) { return 0; }
+    }
+public:
+    ~Download() { if (worker) CloseHandle(worker); }
+    bool pending() const { return worker!=nullptr; }
+    bool start() {
+        if (pending()) return false;
+        data=std::make_shared<Data>();
+        auto context=new std::shared_ptr<Data>(data);
+        worker=CreateThread(nullptr,0,run,context,0,nullptr);
+        if (!worker) delete context;
+        return pending();
+    }
+    template<class OnFinish> bool poll(OnFinish finish) {
+        if (!worker || WaitForSingleObject(worker,0)!=WAIT_OBJECT_0) return false;
+        DWORD ok=0;
+        GetExitCodeThread(worker,&ok);
+        CloseHandle(worker);
+        worker=nullptr;
+        finish(ok==1 ? data.get() : nullptr);
+        data.reset();
+        return true;
     }
 };
 } // namespace miao

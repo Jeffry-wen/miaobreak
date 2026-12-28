@@ -5,6 +5,25 @@
 
 using namespace miao;
 
+void testVersions() {
+    assert(versionParts(L"v1.4")==versionParts(L"1.4.0"));
+    assert(versionParts(L"1.10")>versionParts(L"v1.9.999999"));
+    assert(versionParts(L"v1.4.1")>versionParts(L"1.4"));
+    assert(versionParts(L"000002.000000")>versionParts(L"1.999999.999999"));
+    for (auto bad : {L"",L"v",L"1",L"v.4",L"v1.",L"1..0",L"v1.4.",L"1.2.3.4",
+                     L"1.4-rc1",L"v1.4+foo",L"1.-4",L"1.1234567",L"V1.4",L"v1.４",L"1.4\n"})
+        assert(!versionParts(bad));
+    std::wstring base=L"https://github.com/Jeffry-wen/miaobreak/releases/tag/";
+    assert(releaseStatus(base+AppVersion)==L"最新正式版 "+std::wstring(AppVersion)+L" · 已是最新");
+    assert(releaseStatus(base+L"0.1")==L"最新正式版 v0.1 · 本机版本较新");
+    assert(releaseStatus(base+L"v999999.0")==L"最新正式版 v999999.0 · 有新版本");
+    for (auto bad : {L"http://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5",
+                     L"https://github.com/other/miaobreak/releases/tag/v1.5",
+                     L"https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5?test",
+                     L"/Jeffry-wen/miaobreak/releases/tag/v1.5",L""})
+        assert(releaseStatus(bad)==L"最新版本检查失败");
+}
+
 void testKittens() {
     static_assert(CatCount==50 && PageCount==5 && PageSize==10);
     std::minstd_rand rng(75);
@@ -104,6 +123,7 @@ void testKittens() {
 }
 
 int main() {
+    testVersions();
     testKittens();
     Schedule s;
     s.restart(0);
@@ -155,5 +175,5 @@ int main() {
     f.begin(110000,day+49);
     f.finish(110000);
     assert(f.past.size()==2);
-    std::puts("Windows kitten, reminder and focus model tests passed");
+    std::puts("Windows version, kitten, reminder and focus model tests passed");
 }

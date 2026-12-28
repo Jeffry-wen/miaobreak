@@ -93,7 +93,7 @@ struct View {
     wstring message;
     Series series;
     bool syncing=false;
-    wstring syncMessage;
+    wstring syncMessage, versionMessage;
     Sprite sprites[FirstExtra + MaxExtra - 101];
     std::vector<Button> controls;
     const wchar_t* typeface = L"Microsoft YaHei UI";
@@ -298,11 +298,14 @@ struct View {
         image(g,105,22,20,18,18);
         text(g,AppName,44,13,64,31,16,Ink,true);
         button(g,Hide,L"×",846,13,32,32,Mint,Green,21);
-        text(g,L"小猫图鉴",0,48,896,42,27,Ink,true);
+        text(g,L"小猫图鉴",0,30,896,40,27,Ink,true);
         unsigned discovered=0;
         for (unsigned i=0; i<collection.count; ++i) discovered+=collection.collected(i);
         text(g,L"已遇见 "+to_wstring(discovered)+L" / "+to_wstring(collection.count)
-             +L" 只  ·  "+(syncMessage.empty() ? L"点击已遇见的小猫，重温初遇" : syncMessage),0,93,896,28,15,Muted);
+             +L" 只  ·  "+(syncMessage.empty() ? L"点击已遇见的小猫，重温初遇" : syncMessage),0,71,896,26,15,Muted);
+        wstring version=wstring(L"当前 ")+AppVersion;
+        if (!versionMessage.empty()) version+=L" · "+versionMessage;
+        text(g,version,0,98,896,24,14,Green);
         text(g,series.title(albumPage)+L"   ·   "+to_wstring(albumPage+1)+L" / "
              +to_wstring(collection.count/PageSize),308,137,280,35,18,Green,true);
         if (albumPage>0) button(g,Previous,L"上一页",211,137,97,35,Mint,Green,14);

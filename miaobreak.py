@@ -21,6 +21,8 @@ from schedule import Schedule, BREAK_SECONDS
 from settings import load_interval, save_interval
 from surprise import Box, album_path
 
+APP_VERSION = "v1.4"
+
 
 class MiaoBreak:
     def __init__(self, bus, focus=None):
@@ -30,8 +32,9 @@ class MiaoBreak:
         catalog = load_catalog()
         self.box = Box(album_path(), catalog=catalog)
         self.preview_box = Box(catalog=catalog)
-        self.syncing = False
+        self.series_busy = self.version_busy = False
         self.sync_message = ""
+        self.version_message = ""
         self.focus_timer = self.clock_timer = 0
         self.window = None
         self.timer = self.preview_timer = 0
@@ -86,7 +89,7 @@ class MiaoBreak:
         self.window = Card(mode, self.title, self.command, self.focus, self.schedule.minutes,
                            kitten=kitten, collection=self.box)
         if mode == "album":
-            self.window.sync_status(self.syncing, self.sync_message)
+            self.refresh_sync_status()
         self.window.show_all()
         if mode == "resting":
             # Do not spend any of the break drawing the kitten or loading GTK.
@@ -99,17 +102,44 @@ class MiaoBreak:
         elif self.focus.running and mode in (*STATUS, "history"):
             self.clock_timer = GLib.timeout_add(1000, self.update_clock)
 
+    @property
+    def syncing(self):
+        return self.series_busy or self.version_busy
+
+    def refresh_sync_status(self):
+        if self.window and self.window.mode == "album":
+            version = f"当前 {APP_VERSION}"
+            if self.version_message:
+                version += f" · {self.version_message}"
+            self.window.sync_status(self.syncing, self.sync_message, version)
+
     def update_series(self):
         if self.syncing:
             return
         import threading
-        from series_sync import sync
+        from series_sync import latest_release, sync, version_number
         current, keys = self.box.catalog, self.box.saved_keys
-        self.syncing = True
+        self.series_busy = self.version_busy = True
         self.sync_message = "正在从 GitHub 检查新系列…"
-        self.window.sync_status(True, self.sync_message)
+        self.version_message = "正在检查最新版本…"
+        self.refresh_sync_status()
 
-        def worker():
+        def version_worker():
+            try:
+                latest = latest_release()
+                local, remote = version_number(APP_VERSION), version_number(latest)
+                if local < remote:
+                    result = "有新版本"
+                elif local > remote:
+                    result = "本机版本较新"
+                else:
+                    result = "已是最新"
+                message = f"最新正式版 {latest} · {result}"
+            except Exception:
+                message = "最新版本检查失败"
+            GLib.idle_add(self.finish_version, message)
+
+        def series_worker():
             catalog = None
             try:
                 catalog = sync(current, keys)
@@ -123,21 +153,27 @@ class MiaoBreak:
                 message = "更新失败，请检查网络或存储空间后重试"
             GLib.idle_add(self.finish_sync, catalog, message)
 
-        threading.Thread(target=worker, daemon=True).start()
+        threading.Thread(target=version_worker, daemon=True).start()
+        threading.Thread(target=series_worker, daemon=True).start()
+
+    def finish_version(self, message):
+        self.version_busy = False
+        self.version_message = message
+        self.refresh_sync_status()
+        return False
 
     def finish_sync(self, catalog, message):
-        self.syncing = False
+        self.series_busy = False
         self.sync_message = message
         first_new = len(self.box.catalog.titles)
         if catalog:
             self.box.set_catalog(catalog)
             self.preview_box.set_catalog(catalog)
-        if self.window and self.window.mode == "album":
-            if catalog:
+            if self.window and self.window.mode == "album":
                 self.window.catalog = catalog
                 page = first_new if first_new < len(catalog.titles) else self.window.page
                 self.window.turn_page(page)
-            self.window.sync_status(False, message)
+        self.refresh_sync_status()
         return False
 
     def update_clock(self):
@@ -333,7 +369,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
-    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.4")
+    parser.add_argument("--version", action="version", version=f"望远喵 · MiaoBreak {APP_VERSION}")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

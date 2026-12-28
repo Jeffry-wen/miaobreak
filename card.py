@@ -352,13 +352,16 @@ class Card(Gtk.Window):
         self.progress.set_fraction(max(0, min(1, remaining / BREAK_SECONDS)))
 
     def album(self, selected):
-        self.card.add(self.header())
+        header = self.header()
+        header.set_center_widget(style(Gtk.Label(label="小猫图鉴", margin_top=30), "title"))
+        self.card.add(header)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_start=24, margin_end=24)
         self.card.add(body)
-        body.add(style(Gtk.Label(label="小猫图鉴"), "title"))
         self.album_info = style(Gtk.Label(margin_top=3), "info")
         body.add(self.album_info)
-        row = Gtk.Box(halign=Gtk.Align.CENTER, spacing=18, margin_top=14)
+        self.version_info = style(Gtk.Label(margin_top=3), "version")
+        body.add(self.version_info)
+        row = Gtk.Box(halign=Gtk.Align.CENTER, spacing=18, margin_top=18)
         self.previous = style(Gtk.Button(label="上一页"), "pager")
         self.next_page = style(Gtk.Button(label="下一页"), "pager")
         self.previous.connect("clicked", lambda *_: self.turn_page(self.page - 1))
@@ -367,7 +370,7 @@ class Card(Gtk.Window):
         for widget in (self.previous, self.page_label, self.next_page):
             row.add(widget)
         body.add(row)
-        self.grid = Gtk.Grid(column_spacing=12, row_spacing=15, margin_top=17,
+        self.grid = Gtk.Grid(column_spacing=12, row_spacing=15, margin_top=22,
                              column_homogeneous=True, row_homogeneous=True)
         body.add(self.grid)
         area = card_monitor(self.get_display()).get_workarea()
@@ -382,11 +385,13 @@ class Card(Gtk.Window):
         row.add(button("试抽一只", "face-smile-symbolic", lambda: self.command("preview")))
         self.sync_button = button("更新盲盒", "view-refresh-symbolic",
                                   lambda: self.command("update-series"))
+        self.sync_button.set_tooltip_text("更新盲盒系列，同时检查望远喵的最新正式版")
         row.add(style(self.sync_button, "primary"))
-        self.sync_status(False, "")
+        self.sync_status(False, "", "")
 
-    def sync_status(self, busy, message):
+    def sync_status(self, busy, message, version):
         self.sync_button.set_sensitive(not busy)
+        self.version_info.set_text(version)
         subtitle = message or "点击已遇见的小猫，重温初遇动效"
         self.album_info.set_text(
             f"已遇见 {len(self.collection.seen)} / {len(self.catalog.album)} 只  ·  {subtitle}")

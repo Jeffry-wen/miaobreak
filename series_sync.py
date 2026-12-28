@@ -1,5 +1,5 @@
 # MiaoBreak · Jeffry＆Lumos
-"""Manual, data-only series updates. Neither downloaded code nor file paths are accepted."""
+"""Manual, data-only series updates and GitHub release checks."""
 import hashlib
 from io import BytesIO
 import re
@@ -10,20 +10,58 @@ from surprise import ALBUM, Catalog, Kitten, PAGE_SIZE, PAGE_TITLES, album_path
 
 SOURCE = "https://raw.githubusercontent.com/Jeffry-wen/miaobreak/main/series/collection.miao"
 FALLBACK = "https://api.github.com/repos/Jeffry-wen/miaobreak/contents/series/collection.miao?ref=main"
+RELEASES = "https://github.com/Jeffry-wen/miaobreak/releases"
 MAX_BYTES = 16 * 1024 * 1024
 MAX_EXTRA = 200
 SCENES = {cat.scene for cat in ALBUM}
 PNG_HEADER = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\x03\x20\0\0\x01\xcc\x08\x06"
 
 
-def download():
-    from urllib.request import build_opener, HTTPRedirectHandler, Request
+def github_opener():
+    from urllib.request import build_opener, HTTPRedirectHandler
 
     class NoRedirect(HTTPRedirectHandler):
         def redirect_request(self, *args):
             return None
 
-    opener = build_opener(NoRedirect)
+    return build_opener(NoRedirect)
+
+
+def version_number(tag):
+    """Compare numeric releases, treating a missing patch component as zero."""
+    if not re.fullmatch(r"v?[0-9]{1,6}(?:\.[0-9]{1,6}){1,2}", tag):
+        raise ValueError("Invalid release version")
+    parts = tuple(map(int, tag.lstrip("v").split(".")))
+    return parts if len(parts) == 3 else parts + (0,)
+
+
+def latest_release():
+    """GitHub points /latest at the release tag. Never follow or fetch that page."""
+    from urllib.error import HTTPError
+    from urllib.request import Request
+
+    request = Request(RELEASES + "/latest", method="HEAD",
+                      headers={"User-Agent": "MiaoBreak", "Cache-Control": "no-cache"})
+    try:
+        with github_opener().open(request, timeout=12):
+            raise ValueError("Missing release redirect")
+    except HTTPError as exc:
+        with exc:
+            if exc.code not in (301, 302, 303, 307, 308):
+                raise
+            location = exc.headers.get("Location", "")
+    prefix = RELEASES + "/tag/"
+    if not location.startswith(prefix):
+        raise ValueError("Unexpected release URL")
+    tag = location[len(prefix):]
+    version_number(tag)
+    return "v" + tag.lstrip("v")
+
+
+def download():
+    from urllib.request import Request
+
+    opener = github_opener()
     headers = {"User-Agent": "MiaoBreak-Series/1", "Cache-Control": "no-cache",
                "Accept": "application/vnd.github.raw+json"}
     for url in (SOURCE, FALLBACK):

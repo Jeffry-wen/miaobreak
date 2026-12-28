@@ -1,12 +1,14 @@
 """Exercise the exact public package offline, never the user's real album."""
 import hashlib
+from io import BytesIO
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
-from series_sync import cache_path, load_catalog, parse, sync
+from series_sync import RELEASES, cache_path, latest_release, load_catalog, parse, sync, version_number
 from surprise import Box, album_path, Catalog
 
 
@@ -17,6 +19,42 @@ def revised(revision, transform=lambda data: data):
     magic, _, body = PACK[:-32].split(b"\t", 2)
     body = magic + b"\t" + str(revision).encode() + b"\t" + transform(body)
     return body + hashlib.sha256(body).digest()
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_numeric_versions(self):
+        self.assertEqual(version_number("v1.4"), version_number("1.4.0"))
+        self.assertGreater(version_number("v1.10"), version_number("v1.9.99"))
+        self.assertGreater(version_number("1.4.1"), version_number("v1.4"))
+        for invalid in ("", "v1", "1.", ".2", "v1.4-beta", "v1.４", "v1.4+build",
+                        "1.2.3.4", "vv1.4", "1.1234567", "1.4\n"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                version_number(invalid)
+
+    def lookup(self, location, code=302):
+        url = RELEASES + "/latest"
+        with patch("series_sync.github_opener") as opener:
+            call = opener.return_value.open
+            call.side_effect = HTTPError(url, code, "", {"Location": location}, BytesIO())
+            latest = latest_release()
+            call.assert_called_once()
+            request = call.call_args.args[0]
+            self.assertEqual((request.full_url, request.get_method()), (url, "HEAD"))
+            self.assertIsNone(request.data)
+            return latest
+
+    def test_release_tag_from_our_repository_only(self):
+        self.assertEqual(self.lookup(RELEASES + "/tag/v1.10"), "v1.10")
+        self.assertEqual(self.lookup(RELEASES + "/tag/1.4.0"), "v1.4.0")
+        for location in ("", "https://example.org/releases/tag/v1.5",
+                         RELEASES + "/tag/v1.5?query", RELEASES + "/tag/v1.5-beta",
+                         RELEASES + "/download/v1.5"):
+            with self.subTest(location=location), self.assertRaises(ValueError):
+                self.lookup(location)
+        with self.assertRaises(HTTPError):
+            self.lookup(RELEASES + "/tag/v1.5", 503)
+        with patch("series_sync.github_opener"), self.assertRaises(ValueError):
+            latest_release()
 
 
 class UpdateTests(unittest.TestCase):
@@ -96,7 +134,7 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(self.catalog.extra_keys, load_catalog().extra_keys)
 
     def test_no_automatic_download(self):
-        with patch("series_sync.download") as fetch:
+        with patch("series_sync.github_opener") as fetch:
             box = Box(album_path(), catalog=load_catalog())
             box.draw()
             self.assertEqual(box.catalog.album, Catalog().album)
