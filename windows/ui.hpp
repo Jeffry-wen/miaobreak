@@ -1,14 +1,14 @@
 #pragma once
 #include "series.hpp"
+#include "unbox.hpp"
 #include <cmath>
 #include <memory>
 
 namespace miao {
 namespace gd = Gdiplus;
 using std::to_wstring;
-enum class Page { Hidden, Main, Settings, History, Album, Preview, Reminder };
+enum class Page { Hidden, Main, Settings, History, Album, Preview, Reminder, Gallery };
 constexpr int Parcel = 109;
-constexpr Tick RevealDuration = 260;
 constexpr unsigned Ink=0x173f37, Green=0x18745b, Muted=0x526d63, Cream=0xfffdf7,
                    White=0xffffff, Mint=0xe6f1e9, Light=0xedf5eb, Peach=0xffd892;
 inline gd::Color rgb(unsigned c) { return gd::Color(0xff000000u | c); }
@@ -83,10 +83,10 @@ struct View {
     Focus focus;
     KittenBox collection;
     unsigned kitten = 0, albumPage = 0;
-    Tick revealAt = 0;
+    Tick revealStart = 0;
     Page page = Page::Hidden;
     Tick previewEnd = 0;
-    bool blink = false;
+    bool animations = true, blink = false;
     int width = 432, height = 510, offset = 0;
     float scale = 1;
     int hover = 0, keyboard = 0, pressed = 0;
@@ -112,7 +112,7 @@ struct View {
         auto left = schedule.deadline > time ? schedule.deadline - time : 0;
         return L"下次提醒  " + stamp(std::time(nullptr) + left / 1000, L"%H:%M");
     }
-    bool large() const { return page==Page::Reminder || page==Page::Preview; }
+    bool large() const { return page==Page::Reminder || page==Page::Preview || page==Page::Gallery; }
     int hit(int x, int y) const {
         for (auto& b : controls) if (b.box.Contains(x/scale,y/scale)) return b.cmd;
         return 0;
@@ -141,8 +141,12 @@ struct View {
         controls.clear();
         hover = keyboard = pressed = offset = 0;
         message.clear();
+        if (next==Page::Album) {
+            unsigned selected=page==Page::Gallery ? kitten : collection.last;
+            albumPage=selected<collection.count ? selected/PageSize : 0;
+            if (page==Page::Gallery) keyboard=FirstTile+kitten;
+        }
         page = next;
-        if (next==Page::Album) albumPage=collection.last<collection.count ? collection.last/PageSize : 0;
         if (page == Page::Hidden) {
             ShowWindow(window, SW_HIDE);
             return;
@@ -298,7 +302,7 @@ struct View {
         unsigned discovered=0;
         for (unsigned i=0; i<collection.count; ++i) discovered+=collection.collected(i);
         text(g,L"已遇见 "+to_wstring(discovered)+L" / "+to_wstring(collection.count)
-             +L" 只  ·  "+(syncMessage.empty() ? L"卡片下方记录初遇时间" : syncMessage),0,93,896,28,15,Muted);
+             +L" 只  ·  "+(syncMessage.empty() ? L"点击已遇见的小猫，重温初遇" : syncMessage),0,93,896,28,15,Muted);
         text(g,series.title(albumPage)+L"   ·   "+to_wstring(albumPage+1)+L" / "
              +to_wstring(collection.count/PageSize),308,137,280,35,18,Green,true);
         if (albumPage>0) button(g,Previous,L"上一页",211,137,97,35,Mint,Green,14);
@@ -310,6 +314,14 @@ struct View {
             const auto& cat=series.cat(i);
             bool rare=special(i), known=collection.collected(i);
             const float x=24+172*(slot%5), y=190+154*(slot/5), w=160;
+            if (known) {
+                Command cmd=Command(FirstTile+i);
+                controls.push_back({cmd,gd::RectF(x,y,w,142)});
+                if (keyboard==cmd || hover==cmd || pressed==cmd) {
+                    box(g,x-4,y-4,w+8,150,20,keyboard==cmd ? 0xf2b25f : Green);
+                    box(g,x-1,y-1,w+2,144,17,pressed==cmd ? Mint : Light);
+                }
+            }
             gd::GraphicsPath tile;
             rounded(tile,x,y,w,92,16);
             auto state=g.Save();
@@ -332,34 +344,50 @@ struct View {
         if (syncing) text(g,L"正在更新…",548,507,172,46,15,Muted,true);
         else button(g,SyncSeries,L"更新盲盒",548,507,172,46,Green,White);
     }
-    void reminder(gd::Graphics& g, Tick time) {
+    void largeCard(gd::Graphics& g, Tick time) {
+        const bool gallery = page == Page::Gallery;
         const bool preview = page == Page::Preview;
-        const auto end = preview ? previewEnd : schedule.deadline;
-        const auto left = end>time ? end-time : 0;
         const float s=std::min(width/1060.f,height/900.f), center=width/2.f;
-        const float scene=std::min(height*.52f,width*.52f), unit=scene/460.f;
+        const float scene=gallery ? std::min(height*.68f,width*.535f) : std::min(height*.52f,width*.52f);
+        const float unit=scene/460.f;
         const auto& cat=series.cat(kitten);
-        const bool opening=time<revealAt;
-        float fade=opening ? 0.f : !revealAt ? 1.f : std::min(1.f,float(time-revealAt)/RevealDuration);
+        const Tick elapsed=animations ? time-revealStart : unbox::Duration;
+        const bool opening=elapsed<unbox::CaptionAt;
         image(g,cat.scene,0,0,width,scene);
-        portrait(g,Parcel,center,0,unit,1-fade);
-        portrait(g,cat.art,center,0,unit,fade,!blink);
+        if (elapsed<unbox::Duration) {
+            auto state=g.Save();
+            g.SetClip(gd::RectF(0,0,float(width),scene));
+            g.TranslateTransform(center-400*unit,0);
+            g.ScaleTransform(unit,unit);
+            unbox::paint(g,float(elapsed),
+                [&](int id,float alpha) { image(g,id,0,0,800,460,alpha); },
+                [&](float y,float size,float alpha) { portrait(g,cat.art,400,y,size,alpha,!blink); });
+            g.Restore(state);
+        } else portrait(g,cat.art,center,0,unit,1,!blink);
         box(g,30*s,22*s,142*s,48*s,24*s,Cream);
         image(g,105,45*s,33*s,26*s,26*s);
         text(g,AppName,74*s,24*s,86*s,43*s,23*s,Ink,true);
-        if (preview) button(g,Hide,L"×",width-62*s,20*s,42*s,42*s,Cream,Green,24*s);
+        if (preview || gallery) button(g,Hide,L"×",width-62*s,20*s,42*s,42*s,Cream,Green,24*s);
         else if (focus.running) {
             box(g,width-248*s,24*s,220*s,44*s,22*s,Cream);
             text(g,L"本次专注  "+duration(focus.elapsed(time)),width-248*s,24*s,220*s,44*s,18*s,Green,true);
         }
-        const float y = scene + (height-scene-352*s)/2 + 30*s;
+        const float y = scene + (height-scene-(gallery ? 236 : 352)*s)/2 + 30*s;
         bool rare=!opening && special(kitten);
         wstring tag=opening ? L"休息盲盒" : rare ? wstring(L"★ 隐藏款  ·  ")+cat.name
                          : (kitten<9 ? L"No. 0" : L"No. ")+to_wstring(kitten+1)+L"   ·   "+cat.name;
-        float tagWidth=(opening ? 118 : rare ? 236 : 202)*s;
+        float tagWidth=(opening ? 118 : rare ? 248 : 234)*s;
         box(g,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0xfff0c8 : Mint);
         text(g,tag,center-tagWidth/2,y-30*s,tagWidth,34*s,17*s,rare ? 0x8f5220 : Green,true);
         text(g,opening ? L"猜猜谁来啦？" : cat.greeting,0,y+8*s,width,65*s,43*s,Ink,true);
+        if (gallery) {
+            auto first=collection.obtained[kitten];
+            wstring date=first ? L"初遇  "+stamp(first,L"%Y-%m-%d %H:%M:%S") : L"旧版已收集";
+            text(g,series.title(kitten/PageSize)+L"   ·   "+date,0,y+74*s,width,36*s,20*s,Muted);
+            button(g,Album,L"返回图鉴",center-(animations ? 265 : 128)*s,y+136*s,256*s,60*s,Mint,Green,22*s);
+            if (animations) button(g,Replay,L"重播动效",center+9*s,y+136*s,256*s,60*s,Green,White,22*s);
+            return;
+        }
         const wchar_t* prompts[] = {L"看看远处",L"起身动一动",L"喝杯水"};
         const float positions[] = {-322, -86, 176};
         for (int i=0;i<3;i++) {
@@ -368,6 +396,8 @@ struct View {
             text(g,prompts[i],x+68*s,y+88*s,150*s,58*s,26*s,Ink,true,gd::StringAlignmentNear);
             if (i) box(g,x-31*s,y+104*s,2*s,26*s,s,0xd7e7dc);
         }
+        const auto end = preview ? previewEnd : schedule.deadline;
+        const auto left = end>time ? end-time : 0;
         auto sec=to_wstring((left+999)/1000);
         text(g,(preview ? L"试抽预览 · " : L"休息中 · ")+sec+L" 秒后自动关闭",
              0,y+170*s,width,40*s,21*s,Muted,true);
@@ -391,7 +421,7 @@ struct View {
             g.Clear(rgb(Cream));
             g.ScaleTransform(scale,scale);
             controls.clear();
-            if (large()) reminder(g,now());
+            if (large()) largeCard(g,now());
             else if (page==Page::Album) album(g);
             else small(g,now());
         }

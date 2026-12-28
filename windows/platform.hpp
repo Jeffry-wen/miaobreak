@@ -20,7 +20,8 @@ constexpr UINT Control = WM_APP + 10, TrayEvent = WM_APP + 11;
 enum Command {
     Ping = 1, Show, Settings, History, Preview, Pause, Resume, StartFocus, StopFocus,
     Rest, Quit, Album, Hide, SnoozeNow, SyncSeries, Save, Minus, Plus, Previous, Next, Back,
-    Preset20 = 120, Preset30 = 130, Preset45 = 145, Preset60 = 160
+    Replay, Preset20 = 120, Preset30 = 130, Preset45 = 145, Preset60 = 160,
+    FirstTile = 200, LastTile = FirstTile + MaxCats - 1
 };
 inline Tick now() { return GetTickCount64(); }
 

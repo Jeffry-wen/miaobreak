@@ -77,9 +77,8 @@ class MiaoBreak:
             self.window.destroy()
             self.window = None
 
-    def show(self, mode):
+    def show(self, mode, kitten=None):
         self.close()
-        kitten = None
         if mode == "resting":
             kitten = self.box.draw()
         elif mode == "preview":
@@ -240,7 +239,7 @@ class MiaoBreak:
         self.schedule.restart()
         self.refresh()
 
-    def command(self, action):
+    def command(self, action, key=None):
         phase = self.schedule.phase
         if action in ("focus-start", "focus-stop", "focus-toggle"):
             try:
@@ -272,6 +271,14 @@ class MiaoBreak:
             return self.title
         if action == "update-series" and self.window and self.window.mode == "album":
             self.update_series()
+        elif action == "gallery":
+            # Only an unlocked album card may select a kitten. Never draw here.
+            if self.window and self.window.mode == "album" and key in self.box.seen:
+                self.show("gallery", self.box.catalog.cats[key])
+        elif action == "replay" and self.window and self.window.mode == "gallery":
+            self.window.play_animation()
+        elif action in ("close", "album") and self.window and self.window.mode == "gallery":
+            self.show("album", self.window.kitten)
         elif action == "quit":
             self.finish_focus()
             Gtk.main_quit()
@@ -326,7 +333,7 @@ ACTIONS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="miaobreak", description="望远喵 · 定时提醒远眺")
-    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.3")
+    parser.add_argument("--version", action="version", version="望远喵 · MiaoBreak v1.4")
     group = parser.add_mutually_exclusive_group()
     for option, help_text in ACTIONS.items():
         group.add_argument("--" + option, action="store_const", const=option,

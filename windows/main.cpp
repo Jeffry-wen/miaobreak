@@ -10,7 +10,7 @@ struct App : View {
     NOTIFYICONDATAW tray{};
     UINT taskbar = RegisterWindowMessageW(L"TaskbarCreated");
     Tick checkpoint=0;
-    bool animations=true, subscribed=false;
+    bool subscribed=false;
     enum { Wake=1, Blink, SyncPoll, Subscribe };
 
     void notify(const wchar_t* note) {
@@ -27,7 +27,7 @@ struct App : View {
         tray.uCallbackMessage=TrayEvent;
         tray.hIcon=LoadIconW(GetModuleHandleW(nullptr),MAKEINTRESOURCEW(1));
         tray.uFlags=NIF_ICON | NIF_MESSAGE | NIF_TIP;
-        wstring tip=wstring(AppName)+L" v1.3 · "+title(now());
+        wstring tip=wstring(AppName)+L" v1.4 · "+title(now());
         if (focus.running) tip+=L" · 专注中";
         lstrcpynW(tray.szTip,tip.c_str(),128);
         Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY,&tray);
@@ -57,9 +57,6 @@ struct App : View {
                 checkpoint=now()+60000;
             }
         }
-        BOOL enabled=TRUE;
-        SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&enabled,0);
-        animations=enabled;
         subscribe();
         updateTray(true);
         arm();
@@ -71,19 +68,27 @@ struct App : View {
         if (!data.save(focus,time)) notify(L"专注记录无法保存，请检查本地存储空间。");
         checkpoint=finish ? 0 : time+60000;
     }
+    void playReveal() {
+        BOOL enabled=TRUE;
+        SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&enabled,0);
+        animations=enabled;
+        blink=false;
+        revealStart=now();
+        if (animations) SetTimer(window,Blink,2600,nullptr);
+        else KillTimer(window,Blink);
+    }
     void show(Page target) {
         KillTimer(window,Blink);
-        blink=false;
         if (target==Page::Preview || target==Page::Reminder) {
             const bool preview=target==Page::Preview;
             kitten=(preview ? previewBox : collection).draw(rng,preview);
             if (!preview && !data.saveAlbum(collection))
                 notify(L"小猫图鉴暂时无法保存，请检查本地存储空间。");
-            revealAt=animations ? now()+440 : 0;
         }
+        if (target==Page::Preview || target==Page::Reminder || target==Page::Gallery)
+            playReveal();
         layout(target);
         if (target==Page::Reminder) schedule.deadline=now()+BreakTime;
-        if (large() && animations) SetTimer(window,Blink,2600,nullptr);
     }
     // No polling in the background. Only wake for a scheduled event or a visible clock.
     void arm() {
@@ -94,11 +99,14 @@ struct App : View {
         wakeAt(checkpoint);
         if (focus.running && (page==Page::Main || page==Page::History)) wakeAt(time+1000);
         if (large()) {
-            if (revealAt && time < revealAt+RevealDuration)
-                wakeAt(time<revealAt ? revealAt : std::min(time+25,revealAt+RevealDuration));
-            Tick end=page==Page::Preview ? previewEnd : schedule.deadline;
-            if (end>time) wakeAt(time+1+(end-time-1)%1000);
-            else wakeAt(time+1);
+            if (animations && time < revealStart+unbox::Duration)
+                wakeAt(std::min(time+20,revealStart+unbox::Duration));
+            // Gallery replays have no countdown, including when reminders are paused.
+            if (page!=Page::Gallery) {
+                Tick end=page==Page::Preview ? previewEnd : schedule.deadline;
+                if (end>time) wakeAt(time+1+(end-time-1)%1000);
+                else wakeAt(time+1);
+            }
         }
         if (next) SetTimer(window,Wake,UINT(next>time ? next-time : 1),nullptr);
     }
@@ -155,12 +163,12 @@ struct App : View {
         if (ok==1) applySeries(job->bytes);
         else syncMessage=L"更新失败，请检查网络后重试";
         job.reset();
-        if (page==Page::Album) InvalidateRect(window,nullptr,FALSE);
+        if (page==Page::Album || large()) InvalidateRect(window,nullptr,FALSE);
     }
     void timer(UINT id) {
         if (id==Subscribe) { subscribe(); return; }
         if (id==Blink) {
-            if (!large()) return;
+            if (!large() || !animations) return;
             blink=!blink;
             SetTimer(window,Blink,blink ? 150 : 3250,nullptr);
             InvalidateRect(window,nullptr,FALSE);
@@ -192,7 +200,7 @@ struct App : View {
     }
     void closePage() {
         if (page==Page::Reminder) schedule.restart(now());
-        show(Page::Hidden);
+        show(page==Page::Gallery ? Page::Album : Page::Hidden);
     }
     LRESULT command(Command c) {
         if (c==Ping) return 1;
@@ -209,6 +217,10 @@ struct App : View {
         case Settings: show(Page::Settings); break;
         case History: show(Page::History); break;
         case Album: show(Page::Album); break;
+        case Replay:
+            if (page!=Page::Gallery) return 0;
+            playReveal();
+            break;
         case Preview: previewEnd=now()+BreakTime; show(Page::Preview); break;
         case Pause: case Resume:
             schedule.pause(c==Pause,now());
@@ -255,7 +267,14 @@ struct App : View {
         }
         case Minus: case Plus: setMinutes(minutes()+(c==Plus ? 1 : -1)); break;
         case Preset20: case Preset30: case Preset45: case Preset60: setMinutes(c-100); break;
-        default: return 0;
+        default: {
+            if (page!=Page::Album || c<FirstTile || c>LastTile) return 0;
+            unsigned id=c-FirstTile;
+            if (id>=collection.count || id/PageSize!=albumPage || !collection.collected(id)) return 0;
+            kitten=id;
+            show(Page::Gallery);
+            break;
+        }
         }
         if (page!=Page::Hidden) InvalidateRect(window,nullptr,FALSE);
         arm();

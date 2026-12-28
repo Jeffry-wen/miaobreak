@@ -1,6 +1,6 @@
 # 望远喵的安装与验证
 
-先阅读 README，按用户目标系统选用对应的安装步骤。Windows 和 Linux 当前版本均为 v1.3，安装包来自同一个 GitHub Release。安装到当前桌面用户，不需要切换到管理员或 root。从 README 的公开下载链接获取安装包和校验文件即可，无需登录 GitHub。下文的下载命令适用于已登录 GitHub CLI 的用户。
+先阅读 README，按用户目标系统选用对应的安装步骤。Windows 和 Linux 本地版均为 v1.4，安装包和 SHA256SUMS 位于 `dist/`。Linux 也可用源码直接安装，完整开盒动效使用 `python3-gi-cairo`。GitHub 已发布版本为 v1.3。安装到当前桌面用户，不需要切换到管理员或 root。从 README 的公开下载链接获取已发布的安装包和校验文件即可，无需登录 GitHub。下文的下载命令适用于已登录 GitHub CLI 的用户。
 
 ## Windows 10 / 11 x64
 

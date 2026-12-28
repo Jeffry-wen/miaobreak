@@ -115,6 +115,115 @@ class DesktopTests(unittest.TestCase):
         app.command("album")
         self.assertEqual(app.window.page, 5)
         self.assertEqual(len(app.box.seen), 1)
+        app.window.grid.get_child_at(0, 0).clicked()
+        self.assertEqual(app.window.mode, "gallery")
+        self.assertTrue(app.window.kitten.png)
+        self.click("返回图鉴")
+        self.assertEqual(app.window.page, 5)
+        self.assertEqual(len(app.box.seen), 1)
+
+    def test_unseen_tiles_do_not_open_gallery_or_disclose_the_cat(self):
+        app = self.app
+        app.command("album")
+        for tile in app.window.grid.get_children():
+            self.assertNotIsInstance(tile, Gtk.Button)
+        for key in (KEYS[0], SECRETS[0].key, "missing"):
+            app.command("gallery", key)
+            self.assertEqual(app.window.mode, "album")
+        self.assertFalse(album_path().exists())
+
+    def test_replay_preserves_album_draws_focus_deadline_and_selected_page(self):
+        app = self.app
+        settings = Gtk.Settings.get_default()
+        self.addCleanup(settings.set_property, "gtk-enable-animations",
+                        settings.get_property("gtk-enable-animations"))
+        settings.set_property("gtk-enable-animations", True)
+        app.command("focus-start")
+        app.box.draw()
+        saved = album_path().read_bytes()
+        deadline = app.schedule.deadline
+        app.box.obtained[SECRETS[2].key] = 1700000000
+        app.box.last = ALBUM[0].key
+        app.command("album")
+        app.window.turn_page(2)
+        with patch.object(app.box, "draw") as draw, patch.object(app.preview_box, "draw") as preview:
+            tile = app.window.grid.get_child_at(4, 1)
+            tile.grab_focus()
+            app.window.key_press(app.window, Mock(keyval=Gdk.KEY_Return))
+            card = app.window
+            self.assertEqual(card.mode, "gallery")
+            self.assertEqual(card.kitten, SECRETS[2])
+            self.assertIn("2023-", card.info.get_text())
+            self.assertIn(app.box.catalog.titles[2], card.info.get_text())
+            self.assertFalse(hasattr(card, "progress"))
+            self.assertFalse(app.preview_timer)
+            self.assertTrue(card.reveal_timer and card.blink_timer)
+            original = card.reveal_timer, card.blink_timer
+            self.click("重播动效")
+            self.assertIs(card, app.window)
+            self.assertEqual(card.stage.get_visible_child_name(), "parcel")
+            for source in original:
+                self.assertIsNone(GLib.MainContext.default().find_source_by_id(source))
+            card.key_press(card, Mock(keyval=Gdk.KEY_Escape))
+            self.assertFalse(card.reveal_timer or card.blink_timer)
+            self.assertEqual(app.window.page, 2)
+            self.assertEqual(app.box.last, ALBUM[0].key)
+            draw.assert_not_called()
+            preview.assert_not_called()
+        self.assertEqual(saved, album_path().read_bytes())
+        self.assertTrue(app.focus.running)
+        self.assertEqual(app.schedule.deadline, deadline)
+
+    def test_gallery_static_on_reduced_motion_and_real_break_has_priority(self):
+        app = self.app
+        settings = Gtk.Settings.get_default()
+        self.addCleanup(settings.set_property, "gtk-enable-animations",
+                        settings.get_property("gtk-enable-animations"))
+        settings.set_property("gtk-enable-animations", False)
+        app.box.obtained = {"wizard": 0}
+        app.command("album")
+        app.window.grid.get_child_at(4, 1).clicked()
+        card = app.window
+        self.assertEqual(card.stage.get_visible_child_name(), "cat")
+        self.assertIn("旧版已收集", card.info.get_text())
+        self.assertIn("隐藏款", card.tag.get_text())
+        self.assertFalse(card.blink_timer or card.reveal_timer)
+        self.assertIsNone(find_button(card, "重播动效"))
+        self.assertFalse(album_path().exists())
+        self.expire()
+        self.assertEqual(app.window.mode, "resting")
+        self.assertEqual(app.schedule.phase, "resting")
+        self.assertTrue(album_path().exists())
+
+    def test_opening_runs_once_releases_layers_and_cancels_on_close(self):
+        settings = Gtk.Settings.get_default()
+        self.addCleanup(settings.set_property, "gtk-enable-animations",
+                        settings.get_property("gtk-enable-animations"))
+        settings.set_property("gtk-enable-animations", True)
+        app = self.app
+        app.command("preview")
+        card = app.window
+        if not card.opening:
+            self.skipTest("requires the GTK Cairo bridge")
+        self.assertTrue(card.opening.frame)
+        self.assertEqual(card.stage.get_visible_child_name(), "parcel")
+        deadline = time.monotonic() + 4
+        while card.opening.frame and time.monotonic() < deadline:
+            GLib.MainContext.default().iteration(False)
+            time.sleep(.005)
+        self.assertFalse(card.opening.frame)
+        self.assertIsNone(card.opening.layers)
+        self.assertEqual(card.stage.get_visible_child_name(), "cat")
+        self.assertEqual(card.headline.get_text(), card.kitten.greeting)
+        self.assertFalse(album_path().exists())
+        app.command("break")
+        card = app.window
+        self.assertTrue(card.opening.frame)
+        self.assertAlmostEqual(app.schedule.remaining, 30, delta=1)
+        app.command("snooze")
+        self.assertFalse(card.opening.frame)
+        self.assertIsNone(card.opening.layers)
+        self.assertEqual(len(app.box.seen), 1)
 
     def test_download_error_after_closing_does_not_reopen_album(self):
         app = self.app
@@ -207,7 +316,8 @@ class DesktopTests(unittest.TestCase):
             tiles = win.grid.get_children()
             self.assertEqual(len(tiles), 10)
             for tile in tiles:
-                text = tile.get_children()[-1].get_text()
+                self.assertIsInstance(tile, Gtk.Button)
+                text = tile.get_child().get_children()[-1].get_text()
                 self.assertRegex(text, r"^(旧版已收集|\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)$")
             if page:
                 self.click("上一页")

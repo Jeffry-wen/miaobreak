@@ -9,7 +9,7 @@ app="$data/miaobreak"
 bin="$HOME/.local/bin/miaobreak"
 desktop="$data/applications/$id.desktop"
 autostart="$config/autostart/$id.desktop"
-files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py costumes.py series_sync.py)
+files=(miaobreak.py card.py desktop.py schedule.py settings.py focus.py surprise.py costumes.py series_sync.py opening.py)
 cats=(assets/cats/*.svg)
 assets=(assets/{style.css,paw.svg,valley.svg,miaobreak.svg,meadow.svg,kitten.svg,eyes.svg,look.svg,stretch.svg,water.svg})
 
@@ -35,7 +35,7 @@ if [[ ${1:-} == --uninstall ]]; then
     if [[ $(readlink "$bin" || true) == "$app/miaobreak.py" ]]; then rm -f -- "$bin"; fi
     rm -f -- "$desktop" "$autostart"
     for file in "${files[@]}" "${assets[@]}" "${cats[@]}" .installed; do rm -f -- "$app/$file"; done
-    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise,costumes,series_sync}.cpython-*.pyc
+    rm -f -- "$app"/__pycache__/{card,desktop,schedule,settings,miaobreak,focus,surprise,costumes,series_sync,opening}.cpython-*.pyc
     rmdir -- "$app/__pycache__" "$app/assets/cats" "$app/assets" "$app" 2>/dev/null || true
     echo "已移除望远喵及登录自启动项，保留提醒设置、小猫图鉴和本地专注记录。"
     exit 0
@@ -50,7 +50,7 @@ if [[ -e "$bin" || -L "$bin" ]] && [[ $(readlink "$bin" || true) != "$app/miaobr
 fi
 if ! /usr/bin/python3 -c 'import gi; gi.require_version("Gtk", "3.0")' 2>/dev/null; then
     echo "请安装 Python 3、PyGObject 和 GTK 3。Ubuntu / Debian 可运行" >&2
-    echo "sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common" >&2
+    echo "sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 librsvg2-common" >&2
     exit 1
 fi
 /usr/bin/python3 miaobreak.py --check

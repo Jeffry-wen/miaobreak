@@ -29,7 +29,8 @@ def render(name, width):
 
 
 for name, width in (("miaobreak", 256), ("valley", 864), ("eyes", 378), ("paw", 80),
-                    ("look", 136), ("stretch", 136), ("water", 136), ("parcel", 1200)):
+                    ("look", 136), ("stretch", 136), ("water", 136), ("parcel", 1200),
+                    ("parcel-base", 1200), ("parcel-lid", 1200)):
     render(name, width)
 
 with Image.open(out / "miaobreak.png") as icon:

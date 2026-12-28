@@ -17,6 +17,16 @@
   <a href="https://github.com/Jeffry-wen/miaobreak/compare">提交 PR</a>
 </p>
 
+## 本地版 v1.4 · 重温初遇
+
+打开 **小猫图鉴**，点击一只已收集的小猫，就能放大查看它的场景、问候语和初遇时间。按 **重播动效** 可以再看一次开盒，按 **返回图鉴** 或 Esc 回到刚才的页码。未收集的卡片仍会保密。回看不会抽取新猫、改动图鉴或重置提醒和专注计时。
+
+正式休息、试抽和图鉴回放都使用同一段约 1.5 秒的开盒动画。礼盒轻晃，盒盖弹起，小猫从星光里探出头。动画在弹窗上半部播放，计入原有的 30 秒休息时间。图鉴回放没有倒计时。关闭系统动画后会直接显示小猫。
+
+程序使用当前本地插画重现初遇，不保存录像。若系列作者日后替换了插画，回放会使用更新后的版本。Linux 需要 `python3-gi-cairo` 才能展示完整开盒动画，缺少它时会使用简化的淡入效果。
+
+本地安装包为 `dist/MiaoBreak-linux-v1.4.tar.gz` 和 `dist/MiaoBreak.exe`，校验文件为 `dist/SHA256SUMS`。下方 GitHub 下载链接和安装提示词仍对应已发布的 v1.3。
+
 ## v1.3 · 小猫图鉴可以更新了
 
 在 Windows 或 Linux 上打开 **小猫图鉴 → 更新盲盒**。第一期「星夜好眠」会带来 10 只新小猫，图鉴从 50 只扩展到 60 只。下载完成会自动翻到新的一页。每只小猫仍需通过正式休息来遇见，已收集的小猫和初遇时间都会保留。
@@ -155,7 +165,7 @@ cd MiaoBreak-linux-v1.3 &&
 Ubuntu / Debian 若缺少依赖，可按需安装。
 
 ```bash
-sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 librsvg2-common
 ```
 
 托盘可选，需要桌面支持 AppIndicator 以及 `libayatana-appindicator3-1` 或兼容库。即使桌面没有托盘，也可以使用应用菜单和命令行。

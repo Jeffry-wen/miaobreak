@@ -74,7 +74,7 @@ window#miaobreak, #miaobreak * {
 }
 #miaobreak button.close:hover { background-color: #fffdf7; }
 #miaobreak .large { padding: 0; }
-#miaobreak .scene, #miaobreak .kitten, #miaobreak .eyes, #miaobreak .badge {
+#miaobreak .scene, #miaobreak .parcel, #miaobreak .eyes, #miaobreak .badge {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-position: center;
@@ -89,14 +89,7 @@ window#miaobreak, #miaobreak * {
 #miaobreak .snow { background-image: url("cats/snow.svg"); }
 #miaobreak .village { background-image: url("cats/village.svg"); }
 #miaobreak .aurora { background-image: url("cats/aurora.svg"); }
-#miaobreak .kitten { background-image: url("kitten.svg"); }
 #miaobreak .parcel { background-image: url("cats/parcel.svg"); }
-#miaobreak .captain { background-image: url("cats/captain.svg"); }
-#miaobreak .baker { background-image: url("cats/baker.svg"); }
-#miaobreak .gardener { background-image: url("cats/gardener.svg"); }
-#miaobreak .spa { background-image: url("cats/spa.svg"); }
-#miaobreak .postman { background-image: url("cats/postman.svg"); }
-#miaobreak .wizard { background-image: url("cats/wizard.svg"); }
 #miaobreak .large .brand {
   background-color: alpha(#fffdf7,.86);
   border-radius: 28px;
@@ -195,3 +188,7 @@ window#miaobreak, #miaobreak * {
 #miaobreak button.pager { min-height: 34px; min-width: 86px; border-radius: 17px; }
 #miaobreak button.pager * { font-size: 14px; }
 #miaobreak button.pager:disabled { opacity: .38; }
+#miaobreak button.album-tile { padding: 0; background-color: transparent; border-radius: 15px; }
+#miaobreak button.album-tile:hover, #miaobreak button.album-tile:focus { background-color: #e6f1e9; }
+#miaobreak button.album-tile:active { background-color: #c4dfce; }
+#miaobreak button.album-tile .first-met { font-size: 12px; font-weight: 400; color: #526d63; }
