@@ -6,19 +6,33 @@
 
 <p align="center">让小猫陪你专注，定时提醒你看看远处、起身动一动、喝杯水。</p>
 
+## 给 Codex 一句话安装
+
+### Windows 10 / 11（x64）
+
+```text
+请从 https://github.com/Jeffry-wen/miaobreak 的 Windows Release 下载 MiaoBreak.exe 和 SHA256SUMS，
+按 README 校验后用 --install 安装到当前用户，启用登录自启动，
+确认托盘进程在运行且 --check 返回 0，测试时不要真的锁屏。
+```
+
+### Linux 桌面
+
+```text
+请从 https://github.com/Jeffry-wen/miaobreak 获取望远喵，
+按 README 用 ./install.sh 安装到这台 Linux 的当前用户，启用登录自启动并立即在后台运行，
+用 --check 和 --status 验证，测试时不要真的锁屏。
+```
+
+私有仓库需要在目标机器上登录有访问权限的 GitHub 账号。可以直接复制对应系统的整句给 Codex。
+
 <p align="center">
   <img src="docs/reminder.png" width="880" alt="小猫举起肉垫，头顶一只小黄鸟，提醒你远眺、活动、喝水。可以推迟 5 分钟或立即锁屏。">
 </p>
 
-## 给 Codex 一句话
-
-> 请从 https://github.com/Jeffry-wen/miaobreak 获取望远喵，按 README 安装到这台 Linux 的当前用户，启用登录自启动并立即在后台运行，验证运行状态和锁屏接口，测试时不要真的锁屏。
-
-需要当前机器有权访问此仓库。如果已经下载了源码，在仓库目录里运行 `./install.sh` 即可。
-
 ## 怎么用
 
-- 登录桌面后静默运行。在顶栏点击猫咪图标，或在应用菜单搜索 **望远喵**，可以查看下次提醒时间、暂停或恢复。
+- 登录桌面后静默运行。在 Windows 通知区域左键点击小猫打开状态窗口，右键打开菜单。Linux 可以点击顶栏小猫。两个系统都可以搜索 **望远喵**，可以查看下次提醒时间、暂停或恢复。
 - 提醒会在鼠标所在的显示器上居中，约占屏幕面积的 80%。小猫偶尔眨一下眼睛。关闭桌面动画后它会保持静止。
 - 收到提醒后可以 **立即锁屏**，也可以 **推迟 5 分钟**。如果没有操作，20 秒后调用桌面锁屏。按 Esc 可推迟已获得焦点的提醒。
 - 正在开会时可以暂停。恢复提醒、解锁或从休眠中唤醒后按已保存的间隔重新计时。暂停后可手动恢复，也可点 **现在休息** 开始新一轮提醒。
@@ -27,11 +41,11 @@
 
 ## 提醒设置
 
-点击顶栏小猫，选择 **提醒设置**，或点击状态窗口右上角的齿轮。默认间隔为 **60 分钟**。可选 20、30、45、60 分钟，也可以输入 1 到 1440 之间的整数，点击 **保存设置** 或按回车。
+在托盘菜单选择 **提醒设置**，或点击状态窗口右上角的设置按钮。默认间隔为 **60 分钟**。可选 20、30、45、60 分钟，也可以输入 1 到 1440 之间的整数，点击 **保存设置** 或按回车。
 
 更改间隔后从保存时重新计时，专注计时不受影响。暂停时保存会保持暂停。取消或保存原值不会重置本轮计时。锁屏前的倒计时仍为 20 秒。
 
-设置存放在 `${XDG_CONFIG_HOME:-$HOME/.config}/miaobreak/settings.json`。下次启动自动读取，更新和卸载均保留。配置缺失或无效时使用默认值。
+Windows 的设置存放在 `%LOCALAPPDATA%\MiaoBreak\interval.txt`，Linux 的设置存放在 `${XDG_CONFIG_HOME:-$HOME/.config}/miaobreak/settings.json`。下次启动自动读取，更新和卸载均保留。配置缺失或无效时使用默认值。
 
 <p align="center"><img src="docs/settings.png" width="380" alt="可直接输入提醒间隔，或选择常用分钟数"></p>
 
@@ -47,9 +61,37 @@
 
 - 专注计时和护眼提醒独立运行。开始专注不会推迟下一次提醒。推迟或暂停提醒也会保留正在进行的专注。
 - 锁屏、休眠或正常退出会结束并保存当前这段专注。解锁后可以手动开启下一段。跨午夜的记录保留为一段，每日时长按本地日期分别计算。
-- 记录只保存在 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/focus.sqlite3`。计时期间约每分钟保存一次进度，意外退出时保留最近一次写入的时长。更新和卸载都保留记录。
+- 专注记录仅保存在本机。Windows 使用 `%LOCALAPPDATA%\MiaoBreak\focus.tsv`，Linux 使用 `${XDG_STATE_HOME:-$HOME/.local/state}/miaobreak/focus.sqlite3`。计时期间约每分钟保存一次进度，意外退出时保留最近一次写入的时长。更新和卸载都保留记录。
 
-## 手动安装
+## Windows 手动安装
+
+[下载 Windows x64 版与校验文件](https://github.com/Jeffry-wen/miaobreak/releases/tag/windows-v1.0.0)。这是一个独立的原生桌面程序，内置插画，无需安装 Python、GTK 或其他运行时。发布的 EXE 未做代码签名。程序已在 Linux 上交叉编译，并在 Wine 的隔离桌面测试。原生 Windows 机器的锁屏、休眠和重新登录仍需实机验证。
+
+在有仓库访问权限的机器上下载 `MiaoBreak.exe` 和 `SHA256SUMS`，在它们所在的目录打开 PowerShell。已登录 GitHub CLI 的用户也可在空目录执行以下下载命令。
+
+```powershell
+gh release download windows-v1.0.0 -R Jeffry-wen/miaobreak -p MiaoBreak.exe -p SHA256SUMS
+```
+
+核对文件，安装并验证。请用当前桌面用户执行。
+
+```powershell
+$exe = (Resolve-Path .\MiaoBreak.exe).Path
+$expected = ((Get-Content .\SHA256SUMS -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash $exe -Algorithm SHA256).Hash -ne $expected) { throw "校验失败" }
+$installer = [System.Diagnostics.Process]::Start($exe, '--install')
+if (-not $installer.WaitForExit(30000) -or $installer.ExitCode -ne 0) { throw "安装失败" }
+$installed = Join-Path $env:LOCALAPPDATA 'Programs\MiaoBreak\MiaoBreak.exe'
+$check = [System.Diagnostics.Process]::Start($installed, '--check')
+if (-not $check.WaitForExit(15000) -or $check.ExitCode -ne 0) { throw "检查失败" }
+```
+
+- `--install` 会复制程序，在当前用户的开始菜单和启动文件夹创建快捷方式，并立即启动托盘进程。更新时从下载目录重新运行安装命令。
+- `--check` 检查安装文件、两个快捷方式、后台进程和锁屏接口，成功时退出码为 0，不会触发锁屏。`--status` 只检查当前会话的实例是否响应。图形程序不输出终端文本。
+- 直接双击下载的 EXE 也可以打开状态窗口，但只有 `--install` 会配置自启动。可用 `--preview`、`--settings`、`--history`、`--pause`、`--resume`、`--focus-start`、`--focus-stop` 和 `--quit` 控制应用。
+- 卸载时在**下载目录**执行 `.\MiaoBreak.exe --uninstall`，程序会退出并移除安装文件和快捷方式，保留个人设置及专注记录。
+
+## Linux 手动安装
 
 在已登录的 Linux 图形桌面打开终端，使用当前用户执行。
 
@@ -71,7 +113,7 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 
 程序离线运行，不收集键盘、鼠标或屏幕内容。空闲时通过 GLib 等待计时或系统事件。安装脚本复制运行文件，不依赖源码目录长期保留。再次运行脚本即可更新并重新开始计时。
 
-## 验证与管理
+### Linux 验证与管理
 
 ```bash
 ~/.local/bin/miaobreak --check       # 检查桌面和锁屏服务，不发出锁屏请求
@@ -92,9 +134,23 @@ sudo apt install python3-gi gir1.2-gtk-3.0 librsvg2-common
 
 ## 开发与测试
 
+### Linux
+
 定时参数集中在 [schedule.py](schedule.py)。以下测试使用模拟时钟或模拟桌面服务，不会触发真实锁屏。界面测试需要额外的 `xvfb`、`xauth` 和 `dbus-run-session`。
 
 ```bash
 python3 -m unittest discover -s tests -v
 PYTHONPATH=. xvfb-run -a dbus-run-session -- python3 tests/check_desktop.py -v
+```
+
+### Windows
+
+在 Linux 上使用 MinGW-w64 交叉编译。构建脚本把共享的 SVG 插画编译成 Windows 内置资源，输出 `dist/MiaoBreak.exe` 和 `dist/SHA256SUMS`。逻辑测试使用模拟时间，不调用系统锁屏接口。
+
+```bash
+# Ubuntu / Debian 构建依赖
+sudo apt install g++ g++-mingw-w64-x86-64 binutils-mingw-w64-x86-64 python3-gi gir1.2-gdkpixbuf-2.0 librsvg2-common python3-pil
+./windows/build.sh
+g++ -std=c++17 tests/windows_model.cpp -o dist/test-model
+./dist/test-model
 ```

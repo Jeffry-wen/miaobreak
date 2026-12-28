@@ -1,0 +1,105 @@
+#pragma once
+#include <algorithm>
+#include <cstdint>
+#include <ctime>
+#include <vector>
+
+namespace miao {
+using Tick = std::uint64_t;  // monotonic milliseconds
+constexpr int DefaultMinutes = 60;
+constexpr Tick Warning = 20000, Snooze = 300000;
+inline bool valid(int minutes) { return minutes >= 1 && minutes <= 1440; }
+
+enum class Phase { Waiting, Snoozed, Warning, Paused, Locked };
+enum class Event { None, Remind, Lock };
+
+struct Schedule {
+    int minutes = DefaultMinutes;
+    bool paused = false, locked = false;
+    Phase phase = Phase::Waiting;
+    Tick deadline = 0;
+
+    void restart(Tick now) {
+        phase = paused ? Phase::Paused : locked ? Phase::Locked : Phase::Waiting;
+        deadline = phase == Phase::Waiting ? now + minutes * 60000ULL : 0;
+    }
+    void configure(int value, Tick now) {
+        if (!valid(value) || minutes == value) return;
+        minutes = value;
+        if (phase != Phase::Warning) restart(now);
+    }
+    void pause(bool value, Tick now) {
+        if (paused == value) return;
+        paused = value;
+        restart(now);
+    }
+    void screen(bool value, Tick now) {
+        if (locked == value) return;
+        locked = value;
+        restart(now);
+    }
+    void remind(Tick now) {
+        if (locked || phase == Phase::Warning) return;
+        paused = false;
+        phase = Phase::Warning;
+        deadline = now + Warning;
+    }
+    void snooze(Tick now) {
+        if (phase != Phase::Warning) return;
+        phase = Phase::Snoozed;
+        deadline = now + Snooze;
+    }
+    Event tick(Tick now) {
+        if (!deadline || now < deadline) return Event::None;
+        if (phase == Phase::Warning) {
+            restart(now);
+            return Event::Lock;
+        }
+        remind(now);
+        return Event::Remind;
+    }
+};
+
+struct Session {
+    std::time_t start;
+    long long seconds;
+};
+
+struct Focus {
+    std::vector<Session> past;
+    bool running = false;
+    std::time_t start = 0;
+    Tick began = 0;
+
+    void begin(Tick now, std::time_t wall) {
+        if (running) return;
+        running = true;
+        start = wall;
+        began = now;
+    }
+    long long elapsed(Tick now) const {
+        return running && now >= began ? static_cast<long long>((now - began) / 1000) : 0;
+    }
+    void finish(Tick now) {
+        auto seconds = elapsed(now);
+        if (seconds) past.push_back({start, seconds});
+        running = false;
+    }
+    long long today(Tick now, std::time_t wall) const {
+        auto date = *std::localtime(&wall);
+        date.tm_hour = date.tm_min = date.tm_sec = 0;
+        date.tm_isdst = -1;
+        const auto midnight = std::mktime(&date);
+        date.tm_mday++;
+        date.tm_isdst = -1;
+        const auto tomorrow = std::mktime(&date);
+        auto overlap = [&](const Session& s) -> long long {
+            return std::max(0LL, std::min<long long>(tomorrow, s.start + s.seconds)
+                                  - std::max<long long>(midnight, s.start));
+        };
+        long long total = running ? overlap({start, elapsed(now)}) : 0;
+        for (auto& s : past) total += overlap(s);
+        return total;
+    }
+};
+} // namespace miao

@@ -1,0 +1,305 @@
+#pragma once
+#include "platform.hpp"
+#include <cmath>
+#include <memory>
+
+namespace miao {
+namespace gd = Gdiplus;
+using std::to_wstring;
+enum class Page { Hidden, Main, Settings, History, Preview, Reminder, Error };
+constexpr unsigned Ink=0x173f37, Green=0x18745b, Muted=0x526d63, Cream=0xfffdf7,
+                   White=0xffffff, Mint=0xe6f1e9, Light=0xedf5eb, Peach=0xffd892;
+inline gd::Color rgb(unsigned c) { return gd::Color(0xff000000u | c); }
+inline int roundi(float n) { return static_cast<int>(std::lround(n)); }
+inline wstring duration(long long n) {
+    wchar_t b[40]{};
+    swprintf(b, 40, L"%02d:%02d:%02d", int(n/3600), int(n/60%60), int(n%60));
+    return b;
+}
+inline wstring stamp(std::time_t t, const wchar_t* fmt) {
+    wchar_t b[64]{};
+    auto tm = std::localtime(&t);
+    if (tm) std::wcsftime(b, 64, fmt, tm);
+    return b;
+}
+
+struct Sprite {
+    IStream* stream = nullptr;
+    std::unique_ptr<gd::Bitmap> bitmap;
+    void release() {
+        bitmap.reset();
+        if (stream) stream->Release();
+        stream = nullptr;
+    }
+    ~Sprite() { release(); }
+    void draw(gd::Graphics& g, int id, float x,float y,float w,float h) {
+        if (!stream) {
+            auto res = FindResourceW(nullptr, MAKEINTRESOURCEW(id), RT_RCDATA);
+            if (!res) return;
+            const auto bytes = static_cast<const BYTE*>(LockResource(LoadResource(nullptr, res)));
+            stream = SHCreateMemStream(bytes, SizeofResource(nullptr, res));
+            if (stream) bitmap.reset(gd::Bitmap::FromStream(stream));
+        }
+        if (bitmap) g.DrawImage(bitmap.get(), gd::RectF(x,y,w,h));
+    }
+};
+
+struct Button {
+    Command cmd;
+    gd::RectF box;
+};
+struct View {
+    HWND window = nullptr, input = nullptr;
+    HFONT inputFont = nullptr;
+    Schedule schedule;
+    Focus focus;
+    Page page = Page::Hidden;
+    Tick previewEnd = 0;
+    bool blink = false;
+    int width = 432, height = 510, offset = 0;
+    float scale = 1;
+    int hover = 0, keyboard = 0, pressed = 0;
+    wstring message;
+    Sprite sprites[8];
+    std::vector<Button> controls;
+    const wchar_t* typeface = L"Microsoft YaHei UI";
+
+    void chooseFont() {
+        for (auto name : {L"Microsoft YaHei UI", L"Microsoft YaHei", L"Noto Sans CJK SC",
+                          L"SimHei", L"Arial"}) {
+            gd::FontFamily family(name);
+            if (family.IsAvailable()) { typeface = name; break; }
+        }
+    }
+    wstring title(Tick time) const {
+        if (schedule.paused) return L"已暂停提醒";
+        if (schedule.locked) return L"屏幕已锁定";
+        if (schedule.phase == Phase::Warning) return L"休息倒计时中";
+        auto left = schedule.deadline > time ? schedule.deadline - time : 0;
+        return L"下次提醒  " + stamp(std::time(nullptr) + left / 1000, L"%H:%M");
+    }
+    bool large() const { return page==Page::Reminder || page==Page::Preview; }
+    int hit(int x, int y) const {
+        for (auto& b : controls) if (b.box.Contains(x/scale,y/scale)) return b.cmd;
+        return 0;
+    }
+    int minutes() const {
+        wchar_t value[8]{};
+        GetWindowTextW(input, value, 8);
+        wchar_t* end = nullptr;
+        long n = std::wcstol(value, &end, 10);
+        return *end || !valid(n) ? 0 : int(n);
+    }
+    void setMinutes(int n) {
+        SetWindowTextW(input, to_wstring(std::clamp(n,1,1440)).c_str());
+        SendMessageW(input, EM_SETSEL, 0, -1);
+    }
+    void removeInput() {
+        if (input) DestroyWindow(input);
+        if (inputFont) DeleteObject(inputFont);
+        input = nullptr;
+        inputFont = nullptr;
+    }
+    void layout(Page next) {
+        removeInput();
+        controls.clear();
+        hover = keyboard = pressed = offset = 0;
+        message.clear();
+        page = next;
+        if (page == Page::Hidden) {
+            ShowWindow(window, SW_HIDE);
+            for (auto& sprite : sprites) sprite.release();
+            return;
+        }
+        POINT cursor{};
+        GetCursorPos(&cursor);
+        auto monitor = MonitorFromPoint(cursor, MONITOR_DEFAULTTONEAREST);
+        MONITORINFO m{};
+        m.cbSize = sizeof(m);
+        GetMonitorInfoW(monitor, &m);
+        const int workW = m.rcWork.right-m.rcWork.left, workH = m.rcWork.bottom-m.rcWork.top;
+        if (large()) {
+            width = std::min(workW, roundi((m.rcMonitor.right-m.rcMonitor.left)*.8944272f));
+            height = std::min(workH, roundi((m.rcMonitor.bottom-m.rcMonitor.top)*.8944272f));
+            scale = 1;
+        } else {
+            UINT dpi = 96, y = 96;
+            GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi, &y);
+            int baseH = page==Page::Main ? 510 : page==Page::Error ? 402 : 566;
+            scale = std::min({dpi/96.f, workW/432.f, workH/float(baseH)});
+            width = roundi(432*scale);
+            height = roundi(baseH*scale);
+        }
+        int corner = roundi(44*scale);
+        SetWindowRgn(window, CreateRoundRectRgn(0,0,width+1,height+1,corner,corner), FALSE);
+        if (page == Page::Settings) {
+            input = CreateWindowExW(0, L"EDIT", L"", WS_CHILD|WS_VISIBLE|ES_CENTER|ES_NUMBER|
+                    ES_AUTOHSCROLL|WS_TABSTOP, roundi(140*scale),roundi(330*scale),
+                    roundi(102*scale),roundi(40*scale), window, nullptr, GetModuleHandleW(nullptr), nullptr);
+            inputFont = CreateFontW(-roundi(26*scale),0,0,0,FW_BOLD,0,0,0,DEFAULT_CHARSET,0,0,
+                                    CLEARTYPE_QUALITY,0,typeface);
+            SendMessageW(input, WM_SETFONT, reinterpret_cast<WPARAM>(inputFont), TRUE);
+            SendMessageW(input, EM_SETLIMITTEXT, 6, 0);
+            setMinutes(schedule.minutes);
+        }
+        const bool quiet = page == Page::Reminder;
+        SetWindowPos(window, HWND_TOPMOST, m.rcWork.left+(workW-width)/2, m.rcWork.top+(workH-height)/2,
+                     width, height, SWP_SHOWWINDOW|(quiet ? SWP_NOACTIVATE : 0));
+        if (!quiet) { SetForegroundWindow(window); SetFocus(input ? input : window); }
+        InvalidateRect(window, nullptr, FALSE);
+        UpdateWindow(window);
+    }
+
+    void image(gd::Graphics& g,int id,float x,float y,float w,float h) {
+        sprites[id-101].draw(g,id,x,y,w,h);
+    }
+    void box(gd::Graphics& g,float x,float y,float w,float h,float r,unsigned color) {
+        if (w <= 0 || h <= 0) return;
+        gd::SolidBrush brush(rgb(color));
+        float d = std::min({2*r,w,h});
+        gd::GraphicsPath p;
+        p.AddArc(x,y,d,d,180,90);
+        p.AddArc(x+w-d,y,d,d,270,90);
+        p.AddArc(x+w-d,y+h-d,d,d,0,90);
+        p.AddArc(x,y+h-d,d,d,90,90);
+        p.CloseFigure();
+        g.FillPath(&brush,&p);
+    }
+    void text(gd::Graphics& g,const wstring& t,float x,float y,float w,float h,float px,
+              unsigned color=Ink,bool bold=false,gd::StringAlignment align=gd::StringAlignmentCenter) {
+        gd::Font font(typeface, px, bold ? gd::FontStyleBold : gd::FontStyleRegular, gd::UnitPixel);
+        gd::SolidBrush brush(rgb(color));
+        gd::StringFormat fmt;
+        fmt.SetAlignment(align);
+        fmt.SetLineAlignment(gd::StringAlignmentCenter);
+        fmt.SetFormatFlags(gd::StringFormatFlagsNoWrap);
+        g.DrawString(t.c_str(),-1,&font,gd::RectF(x,y,w,h),&fmt,&brush);
+    }
+    void button(gd::Graphics& g, Command cmd, const wstring& label, float x,float y,float w,float h,
+                unsigned bg=Mint, unsigned fg=Green,float px=15) {
+        controls.push_back({cmd,gd::RectF(x,y,w,h)});
+        const float r=h*.32f;
+        if (keyboard==cmd) box(g,x-3,y-3,w+6,h+6,r+3,0xf2b25f);
+        if (hover==cmd || pressed==cmd) bg=bg==Green ? 0x105e4b : bg==Peach ? 0xffc267 : 0xcde7d9;
+        box(g,x,y,w,h,r,bg);
+        text(g,label,x,y,w,h,px,fg,true);
+    }
+
+    void small(gd::Graphics& g, Tick time) {
+        image(g,101,0,0,432,220);
+        image(g,105,20,19,18,18);
+        text(g,AppName,42,12,64,31,16,Ink,true);
+        if (page==Page::Main) button(g,Settings,L"设置",315,13,57,32,Cream,Green,14);
+        button(g,Hide,L"×",383,13,32,32,Cream,Green,21);
+        auto heading = page == Page::Main ? title(time) : page == Page::Settings ? L"提醒间隔" :
+                       page == Page::History ? L"专注记录" : L"这次没能锁屏";
+        text(g,heading,8,231,416,39,26,Ink,true);
+        const auto today = L"今日专注  " + duration(focus.today(time,std::time(nullptr)));
+        if (page == Page::Main) {
+            wstring info = focus.running ? L"我陪你一起专注，慢慢来喵～" : schedule.paused
+                ? L"恢复后重新计时 " + to_wstring(schedule.minutes) + L" 分钟"
+                : L"每 " + to_wstring(schedule.minutes) + L" 分钟提醒一次，倒计时 20 秒后锁屏";
+            text(g,message.empty()?info:message,10,272,412,26,15,Muted);
+            box(g,28,313,376,104,19,Light);
+            text(g,duration(focus.elapsed(time)),42,324,167,45,30,Green,true,gd::StringAlignmentNear);
+            if (focus.running) button(g,StopFocus,L"■  结束专注",266,326,120,40,0xffded0,0x924425);
+            else button(g,StartFocus,L"▶  开始专注",266,326,120,40,Peach,0x69411b);
+            text(g,today,45,373,205,32,14,Muted,false,gd::StringAlignmentNear);
+            button(g,History,L"专注记录  ›",277,373,110,32,Light,Green,14);
+            button(g,schedule.paused ? Resume : Pause, schedule.paused ? L"恢复提醒" : L"暂停提醒",28,437,182,46);
+            button(g,Rest,L"现在休息",222,437,182,46,Green,White);
+        } else if (page == Page::Settings) {
+            text(g,L"选一个常用间隔，或直接输入分钟数",10,272,412,26,15,Muted);
+            box(g,28,313,376,122,19,Light);
+            box(g,135,325,112,50,12,White);
+            text(g,L"分钟",250,325,54,50,16,Ink,true);
+            button(g,Minus,L"−",75,328,44,44,0xd4e9da,Green,22);
+            button(g,Plus,L"+",315,328,44,44,0xd4e9da,Green,22);
+            int i=0;
+            for (int n : {20,30,45,60}) {
+                bool selected = n==minutes();
+                button(g,Command(100+n),to_wstring(n)+L" 分钟",44+88*i++,386,80,35,
+                       selected ? Peach : Cream, selected ? 0x69411b : Green,14);
+            }
+            auto note = !message.empty() ? message : minutes() ? L"更改间隔后重新计时，专注不受影响"
+                                                               : L"请输入 1 到 1440 之间的整数";
+            text(g,note,10,444,412,30,14,message.empty() && minutes() ? Muted : 0xac3724);
+            button(g,Back,L"取消",28,492,182,46);
+            button(g,Save,L"保存设置",222,492,182,46,Green,White);
+        } else if (page == Page::History) {
+            text(g,today,10,272,412,26,15,Muted);
+            int total = std::min(30,int(focus.past.size()));
+            if (!total) text(g,L"结束专注后，记录会出现在这里。",10,365,412,40,15,Muted);
+            for (int i=0;i<5 && i+offset<total;++i) {
+                const auto& row = focus.past[focus.past.size()-1-offset-i];
+                text(g,stamp(row.start,L"%Y-%m-%d   %H:%M"),40,306+i*35,210,35,15,Muted,false,gd::StringAlignmentNear);
+                text(g,duration(row.seconds),250,306+i*35,135,35,15,Green,true,gd::StringAlignmentFar);
+            }
+            if (offset>0) button(g,Previous,L"上一页",28,495,104,43);
+            button(g,Back,L"返回",149,495,134,43,Green,White);
+            if (offset+5<total) button(g,Next,L"下一页",300,495,104,43);
+        } else {
+            text(g,L"请手动锁屏，稍微放松一下眼睛吧。",10,272,412,26,15,Muted);
+            button(g,Hide,L"关闭",28,328,182,46);
+            button(g,LockNow,L"重试锁屏",222,328,182,46,Green,White);
+        }
+    }
+
+    void reminder(gd::Graphics& g, Tick time) {
+        const bool preview = page == Page::Preview;
+        const auto end = preview ? previewEnd : schedule.deadline;
+        const auto left = end>time ? end-time : 0;
+        const float s=std::min(width/1060.f,height/900.f), center=width/2.f;
+        const float scene=std::min(height*.52f,width*.52f), unit=scene/460.f;
+        image(g,102,0,0,width,scene);
+        image(g,103,center-400*unit,0,800*unit,scene);
+        if (!blink) image(g,104,center-105*unit,216*unit,210*unit,64*unit);
+        image(g,105,32*s,28*s,26*s,26*s);
+        text(g,AppName,62*s,19*s,90*s,43*s,23*s,Ink,true);
+        if (preview) button(g,Hide,L"×",width-62*s,20*s,42*s,42*s,Cream,Green,24*s);
+        else if (focus.running) {
+            box(g,width-248*s,24*s,220*s,44*s,22*s,Cream);
+            text(g,L"本次专注  "+duration(focus.elapsed(time)),width-248*s,24*s,220*s,44*s,18*s,Green,true);
+        }
+        const float y = scene + (height-scene-322*s)/2;
+        text(g,L"喵～该休息一下啦！",0,y,width,66*s,48*s,Ink,true);
+        const wchar_t* prompts[] = {L"看看远处",L"起身动一动",L"喝杯水"};
+        const float positions[] = {-322, -86, 176};
+        for (int i=0;i<3;i++) {
+            float x=center+positions[i]*s;
+            image(g,106+i,x,y+88*s,58*s,58*s);
+            text(g,prompts[i],x+68*s,y+88*s,150*s,58*s,26*s,Ink,true,gd::StringAlignmentNear);
+            if (i) box(g,x-31*s,y+104*s,2*s,26*s,s,0xd7e7dc);
+        }
+        auto sec=to_wstring((left+999)/1000);
+        text(g,preview ? L"预览还剩 "+sec+L" 秒 · 本次不会锁屏" : sec+L" 秒后自动锁屏",
+             0,y+170*s,width,40*s,21*s,Muted,true);
+        box(g,center-288*s,y+221*s,576*s,8*s,4*s,Mint);
+        box(g,center-288*s,y+221*s,576*s*std::min(1.f,float(left)/Warning),8*s,4*s,0x58aa8a);
+        button(g,preview ? Preview : SnoozeNow,preview ? L"重新预览" : L"推迟 5 分钟",
+               center-288*s,y+256*s,279*s,64*s,Mint,Green,22*s);
+        button(g,preview ? Hide : LockNow,preview ? L"结束预览" : L"立即锁屏",
+               center+9*s,y+256*s,279*s,64*s,Green,White,22*s);
+    }
+    void paint(HDC dc) {
+        if (page==Page::Hidden) return;
+        HDC buffer=CreateCompatibleDC(dc);
+        HBITMAP bitmap=CreateCompatibleBitmap(dc,width,height);
+        auto old=SelectObject(buffer,bitmap);
+        {
+            gd::Graphics g(buffer);
+            g.SetSmoothingMode(gd::SmoothingModeAntiAlias);
+            g.SetInterpolationMode(gd::InterpolationModeBilinear);
+            g.SetTextRenderingHint(gd::TextRenderingHintAntiAliasGridFit);
+            g.Clear(rgb(Cream));
+            g.ScaleTransform(scale,scale);
+            controls.clear();
+            if (large()) reminder(g,now()); else small(g,now());
+        }
+        BitBlt(dc,0,0,width,height,buffer,0,0,SRCCOPY);
+        SelectObject(buffer,old);
+        DeleteObject(bitmap);
+        DeleteDC(buffer);
+    }
+};
+} // namespace miao
