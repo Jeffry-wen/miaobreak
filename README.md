@@ -12,6 +12,10 @@
 </p>
 
 <p align="center">
+  <strong>部署成本</strong>　1 句 Prompt ＋ 程序文件不到 9 MiB ＋ 运行内存约 61 MiB（Linux 刚启动时）
+</p>
+
+<p align="center">
   <a href="https://github.com/Jeffry-wen/miaobreak/releases/tag/v1.5">下载 v1.5 · Windows、macOS 和 Linux</a> ·
   <a href="#给-codex-一句话安装或升级">一句话安装</a> ·
   <a href="#更新日志">更新日志</a>
@@ -21,6 +25,21 @@
   <img src="docs/series.png" width="47%" alt="小猫图鉴第六页「星夜好眠」，收集进度为示例">
   <img src="docs/replay.png" width="51%" alt="点开已收集的枕头云朵，查看初遇时间并重播开盒动效">
 </p>
+
+<details>
+<summary>查看 v1.5 各系统的存储和运行内存占用</summary>
+
+| 系统 | 安装后程序文件 | 刚启动时的后台内存（RSS） |
+| --- | ---: | ---: |
+| Windows x64 | 约 8.1 MiB | 约 45 MiB（Wine 6.0.3 下测得，原生 Windows 待测） |
+| macOS（Apple 芯片和 Intel） | 约 8.4 MiB | 待实机测量 |
+| Linux x64 | 约 0.3 MiB | 约 61 MiB（Ubuntu 22.04） |
+
+存储按安装后的文件大小合计，不含系统依赖、额外下载的盲盒和个人记录。内存按望远喵进程的常驻内存（RSS）统计，包含共享内存。
+
+**打开过弹窗后，内存占用会变化。** 在 Linux 虚拟桌面（Xvfb）上，首次提醒关闭后，1080p 下约为 92 MiB，4K 下约为 107 MiB。在一台使用 4K 显示器的 Linux 电脑上，提醒结束后继续专注时，后台内存约为 227 MiB。
+
+</details>
 
 ## 给 Codex 一句话安装或升级
 
