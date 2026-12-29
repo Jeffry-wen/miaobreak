@@ -11,16 +11,20 @@ from gi.repository import GdkPixbuf
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent))
-import night
+from series import night, visitors
 from series_sync import parse
 from surprise import PAGE_SIZE
 
 
-def image(key):
-    if key not in night.outfits:
+def image(key, rare=False):
+    if key in night.outfits:
+        svg = night.portrait(key)
+    elif key in visitors.artists:
+        svg = visitors.portrait(key, rare)
+    else:
         return (here / "art" / (key + ".png")).read_bytes()
     loader = GdkPixbuf.PixbufLoader.new_with_type("svg")
-    loader.write(night.portrait(key))
+    loader.write(svg)
     loader.close()
     return loader.get_pixbuf().save_to_bufferv("png", ["compression"], ["9"])[1]
 
@@ -32,10 +36,10 @@ def build():
     for page in pages:
         if len(page["cats"]) != PAGE_SIZE:
             raise ValueError("每页需提供 10 只小猫，最后一只是隐藏款")
-        for key, scene, name, greeting in page["cats"]:
+        for slot, (key, scene, name, greeting) in enumerate(page["cats"]):
             if not key.isidentifier() or not key.isascii():
                 raise ValueError("Invalid key")
-            png = image(key)
+            png = image(key, slot == PAGE_SIZE - 1)
             data.extend(f"{page['title']}\t{key}\t{scene}\t{name}\t{greeting}\t{len(png)}\n".encode())
             data.extend(png)
     data.extend(hashlib.sha256(data).digest())

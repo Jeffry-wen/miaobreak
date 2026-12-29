@@ -11,6 +11,7 @@ from card import ROYAL_SCENES, scene_name
 from desktop import Screen
 from focus import Focus
 from miaobreak import APP_VERSION, GLib, Gtk, MiaoBreak
+from series_sync import parse
 from settings import load_interval
 from surprise import ALBUM, KEYS, SECRETS, Box, album_path
 from gi.repository import Gdk
@@ -146,7 +147,6 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(album_path().exists())
 
     def test_hidden_card_theme_on_every_page_including_downloads(self):
-        from series_sync import parse
         app = self.app
         pack = Path(__file__).resolve().parents[1] / "series" / "collection.miao"
         catalog = parse(pack.read_bytes())
@@ -302,7 +302,7 @@ class DesktopTests(unittest.TestCase):
         self.assertIn("新来了", app.window.album_info.get_text())
         self.assertEqual(app.window.version_info.get_text(), f"当前 {APP_VERSION} · 最新版本检查失败")
         self.assertTrue(app.window.sync_button.get_sensitive())
-        self.assertEqual(len(app.box.catalog.album), 60)
+        self.assertEqual(app.box.catalog.extra_keys, parse(pack.read_bytes()).extra_keys)
 
     def test_download_error_after_closing_does_not_reopen_album(self):
         app = self.app

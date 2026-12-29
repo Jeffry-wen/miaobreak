@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from series_sync import RELEASES, cache_path, latest_release, load_catalog, parse, sync, version_number
-from surprise import Box, album_path, Catalog
+from surprise import Box, album_path, Catalog, PAGE_SIZE
 
 
 PACK = (Path(__file__).resolve().parents[1] / "series" / "collection.miao").read_bytes()
@@ -71,6 +71,39 @@ class UpdateTests(unittest.TestCase):
         with patch("series_sync.download", return_value=data):
             return sync(load_catalog(), keys)
 
+    def test_first_series_upgrade_keeps_early_collectors_progress(self):
+        # Reconstruct the first release without keeping a second binary fixture.
+        rows = BytesIO(PACK)
+        rows.readline()
+        start = rows.tell()
+        for _ in range(PAGE_SIZE):
+            size = int(rows.readline().rsplit(b"\t", 1)[1])
+            rows.seek(size, 1)
+        first = b"MIAO1\t1\t10\n" + PACK[start:rows.tell()]
+        first += hashlib.sha256(first).digest()
+        box = Box(album_path(), clock=lambda: 1700000000, catalog=self.install(first))
+        box.rare_remaining = ["night_moon"]
+        box.until_secret = 1
+        box.draw()
+        before = album_path().read_bytes()
+        updated = self.install(keys=box.saved_keys)
+        self.assertEqual(album_path().read_bytes(), before)
+        restored = Box(album_path(), catalog=load_catalog())
+        self.assertEqual(restored.catalog.extra_keys, updated.extra_keys)
+        self.assertEqual(restored.obtained, {"night_moon": 1700000000})
+        self.assertEqual(restored.seen, {"night_moon"})
+        self.assertEqual(restored.until_secret, box.until_secret)
+        self.assertEqual(restored.last, "night_moon")
+        self.assertEqual(restored.catalog.rare[5], "night_moon")
+
+    def test_series_art_and_labels_are_distinct(self):
+        album = self.catalog.album
+        for field in ("name", "greeting"):
+            labels = [getattr(cat, field) for cat in album]
+            self.assertEqual(len(set(labels)), len(labels), field)
+        portraits = {cat.png for cat in album if cat.png}
+        self.assertEqual(len(portraits), len(self.catalog.extra_keys))
+
     def test_new_series_persists_draws_and_offline_restarts(self):
         old = Box(album_path())
         for _ in range(34):
@@ -97,7 +130,7 @@ class UpdateTests(unittest.TestCase):
 
     def test_damaged_cache_preserves_old_and_downloaded_first_dates(self):
         box = Box(album_path(), catalog=self.install())
-        for _ in range(100):
+        for _ in range(len(self.catalog.album)*2):
             box.draw()
         cache_path().write_bytes(b"corrupt")
         offline = Box(album_path(), catalog=load_catalog())

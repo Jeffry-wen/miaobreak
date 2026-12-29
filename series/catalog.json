@@ -1,5 +1,5 @@
 {
-  "revision": 1,
+  "revision": 2,
   "pages": [
     {
       "title": "星夜好眠",
@@ -14,6 +14,216 @@
         ["night_planet", "harbor", "土星团团", "让目光绕远方转一圈吧！"],
         ["night_note", "fields", "摇篮曲小满", "轻轻转一转肩膀，跟上节拍～"],
         ["night_moon", "aurora", "月亮守梦人", "晚安好梦，星星替你值班。"]
+      ]
+    },
+    {
+      "title": "蘑菇森林",
+      "cats": [
+        ["grove_spots", "meadow", "红伞点点", "再坐就要长蘑菇啦，起来走走！"],
+        ["grove_snail", "blossoms", "蜗牛慢递", "我慢慢爬，你慢慢伸个懒腰。"],
+        ["grove_acorn", "fields", "橡果阿斗", "橡果掉哪儿了？去窗边找找。"],
+        ["grove_hedgehog", "sunset", "刺球小栗", "别跟我一样蜷成球呀～"],
+        ["grove_berries", "fields", "采莓铃铃", "我摘满一篮啦，你的水杯满吗？"],
+        ["grove_beetle", "meadow", "独角将军", "松松手指，准备振翅！"],
+        ["grove_nest", "blossoms", "啾啾三兄弟", "听听窗外，今天有几只鸟？"],
+        ["grove_stump", "village", "年轮圈圈", "树有年轮，我有散步的小圈圈。"],
+        ["grove_firefly", "village", "萤火阿闪", "一闪一闪，陪我眨眨眼。"],
+        ["grove_lodge", "aurora", "蘑菇旅店主", "树根下的秘密房间，留给你歇脚。"]
+      ]
+    },
+    {
+      "title": "海底邻居",
+      "cats": [
+        ["tide_turtle", "reef", "海龟悠悠", "游到礁石边，歇歇你的肩。"],
+        ["tide_crab", "harbor", "双钳阿横", "起身横着走两步，学我呀！"],
+        ["tide_octopus", "reef", "章鱼卷卷", "八只手都放下了，你的呢？"],
+        ["tide_jelly", "aurora", "水母软糖", "肩膀放松，像水母一样飘一会儿。"],
+        ["tide_puffer", "harbor", "河豚咕嘟", "呼——把鼓鼓的脸颊放松啦。"],
+        ["tide_seahorse", "reef", "海马弯弯", "尾巴卷起来，腰背舒展开。"],
+        ["tide_starfish", "sunset", "海星橘子", "张开双臂，摆个海星造型！"],
+        ["tide_ray", "reef", "鳐鱼飞毯", "远处那片蓝，借你飞一圈。"],
+        ["tide_shrimp", "harbor", "虾米跳跳", "别再弯成小虾米啦，慢慢伸个懒腰吧！"],
+        ["tide_pearl", "aurora", "珍珠守护者", "贝壳偷偷开了一条缝，海在发光。"]
+      ]
+    },
+    {
+      "title": "云朵气象站",
+      "cats": [
+        ["sky_sun", "meadow", "晴间多云", "云缝里透光啦，看看远处的树。"],
+        ["sky_rainbow", "fields", "七色弧光", "在窗外挑一种你喜欢的颜色吧。"],
+        ["sky_umbrella", "blossoms", "伞下小雨", "屋檐滴三下，你喝三小口。"],
+        ["sky_windsock", "harbor", "风向尾巴", "到窗边看看，树梢往哪儿摆？"],
+        ["sky_flash", "stadium", "霹雳小响", "咔嚓！闪电替你按了暂停键。"],
+        ["sky_flake", "snow", "六角初雪", "张开手心，接一片想象中的雪。"],
+        ["sky_balloon", "sunset", "探空气球", "气球升高啦，你的肩膀可以落下啦。"],
+        ["sky_cups", "fields", "测风小勺", "小勺转三圈，手腕也轻轻转。"],
+        ["sky_twister", "village", "旋风团子", "带上水杯，去厨房兜个圈！"],
+        ["sky_dew", "aurora", "星露收藏家", "我接住一滴星光，和你碰杯。"]
+      ]
+    },
+    {
+      "title": "花园来信",
+      "cats": [
+        ["bloom_letter", "blossoms", "花瓣信封", "拆开这封信，你有半分钟的春天。"],
+        ["bloom_tulip", "fields", "郁金香小束", "跟花苞一样，慢慢把手指展开。"],
+        ["bloom_bee", "meadow", "蜜蜂快递", "嗡嗡！请到窗边签收一阵风。"],
+        ["bloom_can", "fields", "细雨水壶", "花圃浇好啦，轮到你喝水咯。"],
+        ["bloom_dove", "harbor", "白鸽小羽", "跟着白鸽，把目光送远一点。"],
+        ["bloom_card", "sunset", "落霞明信片", "今天的天空，和卡片上一样吗？"],
+        ["bloom_stamp", "blossoms", "雏菊邮票", "盖个小花章，批准你出去走走！"],
+        ["bloom_box", "village", "邮筒圆圆", "请投递一张纸条，写上今晚几点睡。"],
+        ["bloom_clover", "meadow", "四叶好运", "找到第四片叶子的人，今天早点睡。"],
+        ["bloom_rose", "aurora", "永昼玫瑰", "这朵花只在你休息时盛开。"]
+      ]
+    },
+    {
+      "title": "面包街角",
+      "cats": [
+        ["bake_croissant", "cafe", "牛角酥酥", "我弯成月牙，你伸个懒腰！"],
+        ["bake_toast", "village", "爪印吐司", "按个爪印，给小手放假啦。"],
+        ["bake_pretzel", "fields", "碱水小结", "打结的事先搁着，松松肩吧。"],
+        ["bake_baguette", "harbor", "法棍阿长", "谁的懒腰能伸得比我长？"],
+        ["bake_donut", "blossoms", "糖针圈圈", "透过甜甜圈，看看远处的树。"],
+        ["bake_roll", "meadow", "草莓卷卷", "别和我一样卷着，起来走走～"],
+        ["bake_sandwich", "sunset", "三明治小叠", "给今天夹一层松软的休息吧。"],
+        ["bake_cookie", "snow", "可可脆片", "饼干有点干，陪我喝口水吧。"],
+        ["bake_pie", "cafe", "苹果派派", "派还烫着呢，去窗边吹吹风。"],
+        ["bake_castle", "aurora", "麦香城堡主", "城门开啦，欢迎来散步！"]
+      ]
+    },
+    {
+      "title": "果味冰铺",
+      "cats": [
+        ["ice_berry", "blossoms", "莓果冰棍", "冰棍在融化，肩膀也放软吧。"],
+        ["ice_lime", "fields", "青柠冰块", "叮当！往杯里添点水吧。"],
+        ["ice_pineapple", "harbor", "菠萝小伞", "小伞撑好啦，来杯水吗？"],
+        ["ice_kiwi", "meadow", "奇异果圆圆", "数黑籽太累，数远处的云吧！"],
+        ["ice_cherry", "reef", "樱桃双双", "左右晃一晃，跟我俩打招呼～"],
+        ["ice_cone", "village", "蜜桃甜筒", "歇一会儿，我替你托住小桃子。"],
+        ["ice_coconut", "sunset", "椰椰半夏", "举杯吧，敬刚才专注的你！"],
+        ["ice_blueberry", "snow", "蓝莓夹心", "小手离开键盘，手指伸展开。"],
+        ["ice_orange", "cafe", "橘子刨冰", "我堆了座冰山，你看看远山吧。"],
+        ["ice_rainbow", "aurora", "彩虹圣代师", "抬头找一找，天边缺哪种颜色？"]
+      ]
+    },
+    {
+      "title": "巷口夜市",
+      "cats": [
+        ["market_haw", "snow", "山楂串串", "背挺直啦，像这串糖葫芦！"],
+        ["market_bun", "cafe", "小笼包仔", "揭开蒸笼，和我一起呼口气～"],
+        ["market_squid", "harbor", "鱿鱼须须", "我挥挥须须，你甩甩手腕！"],
+        ["market_tako", "village", "丸子烧烧", "小丸子翻身啦，你也换个姿势。"],
+        ["market_fish", "reef", "金鱼尾尾", "小鱼摆摆尾，你也动动脚吧。"],
+        ["market_floss", "blossoms", "棉花糖绵绵", "哪一朵云最像我手里这朵？"],
+        ["market_lantern", "sunset", "灯笼小红", "巷子那头亮灯了，望一眼吧。"],
+        ["market_yam", "fields", "烤薯暖手宝", "手心搓热啦，来接小红薯！"],
+        ["market_bubbles", "stadium", "泡泡摊主", "轻轻呼气，吹个大泡泡～"],
+        ["market_lion", "village", "醒狮阿喜", "锣鼓一响，起身抖抖精神！"]
+      ]
+    },
+    {
+      "title": "玩具阁楼",
+      "cats": [
+        ["toy_bear", "cafe", "抱抱小熊", "小熊托我给你一个大拥抱。"],
+        ["toy_duck", "reef", "发条鸭鸭", "发条松啦，小步走一圈吧！"],
+        ["toy_blocks", "village", "积木阿搭", "搭到屋顶啦，去看看真的屋顶！"],
+        ["toy_kite", "meadow", "风筝小辫", "线放长一点，目光跟我飞。"],
+        ["toy_yoyo", "stadium", "悠悠球手", "球收回来，手腕轻轻转一转。"],
+        ["toy_boat", "harbor", "纸船小折", "小船要下水，你的杯子有水吗？"],
+        ["toy_jack", "blossoms", "弹簧兔蹦蹦", "嘭！一起从椅子上站起来吧！"],
+        ["toy_puzzle", "fields", "拼图小片", "今天还缺一块散步的时间。"],
+        ["toy_robot", "snow", "铁皮哔哔", "电量告急，请向水杯靠拢。"],
+        ["toy_carousel", "aurora", "木马巡游官", "旋转木马开场，邀你绕桌一圈！"]
+      ]
+    },
+    {
+      "title": "屋顶乐队",
+      "cats": [
+        ["band_guitar", "sunset", "吉他弦弦", "我拨弦，你松松敲键盘的手。"],
+        ["band_drum", "stadium", "小鼓咚咚", "咚次哒次，起来踩两下拍子！"],
+        ["band_keys", "village", "琴键黑白", "今天的间奏，交给窗外的鸟吧。"],
+        ["band_brass", "harbor", "号手阿亮", "嘟——把这口气慢慢呼完。"],
+        ["band_shakers", "fields", "沙锤双双", "沙沙沙，肩膀跟着轻轻晃。"],
+        ["band_record", "cafe", "黑胶慢慢", "唱片翻个面，你换个姿势吧。"],
+        ["band_mic", "blossoms", "主唱桃桃", "再唱一首？先陪我润润嗓子～"],
+        ["band_accordion", "meadow", "风琴蓬蓬", "像风箱那样，把双臂慢慢打开。"],
+        ["band_triangle", "snow", "三角铁叮叮", "叮——闭上眼，听到余音散去。"],
+        ["band_lyre", "aurora", "天琴座领奏", "星星落在弦上了，抬头找找看？"]
+      ]
+    },
+    {
+      "title": "巧手工坊",
+      "cats": [
+        ["craft_yarn", "snow", "毛线球绒绒", "线团滚远啦！走，陪我找找。"],
+        ["craft_shears", "fields", "花剪小咔", "咔嚓，剪下一小段空闲送给你。"],
+        ["craft_lamb", "village", "毛毡小咩", "咩～让肩膀像羊毛一样松软。"],
+        ["craft_button", "meadow", "纽扣豆豆", "松开小爪子，数数有几颗纽扣？"],
+        ["craft_cabin", "harbor", "木匠松松", "小屋盖好啦，看看远处的屋顶吧！"],
+        ["craft_vase", "blossoms", "陶匠小釉", "瓶里装满了花，你的水杯呢？"],
+        ["craft_spool", "sunset", "线轴绕绕", "绕一圈，再松一圈，手腕也来试试。"],
+        ["craft_hoop", "fields", "绣娘针针", "我绣一片叶，你找一片远处的绿。"],
+        ["craft_machine", "cafe", "缝纫机嗒嗒", "踏板歇工啦，脚尖也抬一抬～"],
+        ["craft_wings", "aurora", "织梦彩蝶", "翅膀缝好啦，伸个懒腰试飞吧！"]
+      ]
+    },
+    {
+      "title": "纸上文具店",
+      "cats": [
+        ["paper_pencils", "fields", "彩铅三兄妹", "窗外的天空，该用哪支蓝呢？"],
+        ["paper_clip", "harbor", "回形针弯弯", "别跟我一样弯着呀，舒展一下！"],
+        ["paper_sharpener", "meadow", "卷笔小旋风", "笔尖转几圈，换你起来转一圈！"],
+        ["paper_eraser", "snow", "橡皮白白", "帮你擦掉眉心的小皱褶～"],
+        ["paper_paints", "blossoms", "水彩七七", "调色要加水，画家也要喝水呀。"],
+        ["paper_ruler", "stadium", "直尺阿衡", "站起来量量，今天有没有长高？"],
+        ["paper_notebook", "village", "手账小记", "今天这一页，给自己留点白。"],
+        ["paper_tape", "cafe", "花胶带圈圈", "撕一截花边，贴在休息时间上。"],
+        ["paper_stamp", "sunset", "印章小爪", "啪嗒！今天的散步券盖好章啦。"],
+        ["paper_quill", "aurora", "银河执笔官", "把夜空蘸进笔尖，写下一个好梦。"]
+      ]
+    },
+    {
+      "title": "光影剧场",
+      "cats": [
+        ["film_slate", "harbor", "场记咔哒", "卡！这条过了，演员请离座活动。"],
+        ["film_popcorn", "stadium", "爆米花噗噗", "噗！像玉米粒一样，伸展开来～"],
+        ["film_ticket", "village", "检票员小票", "凭票入场，今天放映窗外的风景。"],
+        ["film_reel", "sunset", "胶片卷卷", "换卷要一会儿，来回走两步吧。"],
+        ["film_horn", "meadow", "导演大嗓门", "全场注意，下一幕是举杯喝水！"],
+        ["film_glasses", "reef", "立体眼镜仔", "摘下我的红蓝镜，看看远处的真颜色。"],
+        ["film_mask", "blossoms", "花面小狐", "面具摘下来，脸颊也松一松。"],
+        ["film_curtain", "cafe", "红幕丝绒", "幕布合上啦，眼睛也合一会儿吧。"],
+        ["film_spot", "fields", "灯光师小束", "灯光追上你啦，起来谢个幕！"],
+        ["film_projector", "aurora", "时光放映师", "这一格先停住，好好看看身边的光。"]
+      ]
+    },
+    {
+      "title": "星际补给站",
+      "cats": [
+        ["cosmo_rocket", "sunset", "火箭尾焰", "三、二、一，起立！小火箭升空啦。"],
+        ["cosmo_probe", "aurora", "卫星小翼", "两边的太阳能板，该展开晒晒啦。"],
+        ["cosmo_rover", "fields", "月球车滚滚", "探路回来啦，从这儿到窗边一路畅通。"],
+        ["cosmo_saucer", "village", "飞碟访客", "地球人，你们的水杯是怎么用的呀？"],
+        ["cosmo_scope", "harbor", "观星小镜", "这次不用镜头，看看最远的屋顶。"],
+        ["cosmo_comet", "snow", "彗尾流光", "我就路过一下，记得松开眉头呀。"],
+        ["cosmo_earth", "reef", "蓝星团子", "绕地球一圈太远，绕桌子一圈刚好。"],
+        ["cosmo_suit", "stadium", "太空服小白", "舱门打开啦，出来换口气吧！"],
+        ["cosmo_dipper", "aurora", "北斗小勺", "用七颗星星，舀一勺清凉给你。"],
+        ["cosmo_eclipse", "aurora", "日冕守灯人", "太阳也有休息的时候，换我点灯啦。"]
+      ]
+    },
+    {
+      "title": "山海奇遇",
+      "cats": [
+        ["myth_koi", "reef", "锦鲤跃跃", "我摆摆尾巴，你也起来活动一下？"],
+        ["myth_fan", "blossoms", "团扇清风", "扇来一阵风，把肩头的紧张吹走。"],
+        ["myth_gourd", "meadow", "小葫芦仙", "猜猜我的葫芦里装了啥？白开水！"],
+        ["myth_crane", "snow", "云间白鹤", "借你一双翅膀，伸个大懒腰吧。"],
+        ["myth_jade", "fields", "玉兔捣捣", "小药杵先搁下，你的鼠标也歇一歇。"],
+        ["myth_peak", "sunset", "青山入画", "画卷快展开了，陪我望一望远山。"],
+        ["myth_boat", "harbor", "龙舟鼓手", "咚、咚，跟着鼓点走两步吧！"],
+        ["myth_knot", "village", "如意绳结", "慢慢松开手指，结就交给我来打。"],
+        ["myth_fox", "blossoms", "九尾小雪", "九条尾巴都伸直啦，轮到你咯。"],
+        ["myth_dragon", "aurora", "衔星小青龙", "我从云海衔来一颗星，给你照亮回家的路。"]
       ]
     }
   ]
